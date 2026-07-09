@@ -12,21 +12,21 @@ if APP_GRAPHICS
 
 if PLATFORM_IMX
 
-config GFX_CLUTTER_GST
-	bool "Clutter-GST integration library"
-	default y
-	depends on SOC_IMX8 || SOC_IMX95
-	depends on MM_GST_PLUGINS_BAD && GFX_COGL && GFX_LIBDRM
-	help
-	  GStreamer integration library for Clutter
+#config GFX_CLUTTER_GST
+#    bool "Clutter-GST integration library"
+#    default n
+#    depends on SOC_IMX8 || SOC_IMX95
+#    depends on MM_GST_PLUGINS_BAD && GFX_COGL && GFX_LIBDRM
+#    help
+#      GStreamer integration library for Clutter
 
-config GFX_COGL
-	bool "Cogl 3D graphics API"
-	default y
-    depends on (SOC_IMX8 && GFX_GPU_VIV) || (SOC_IMX95 && GFX_MALI_IMX)
-    depends on GFX_LIBDRM && GFX_WAYLAND_PROTOCOLS
-	help
-	  Modern 3D graphics API for Clutter
+#config GFX_COGL
+#    bool "Cogl 3D graphics API"
+#    default n
+#    depends on (SOC_IMX8 && GFX_GPU_VIV) || (SOC_IMX95 && GFX_MALI_IMX)
+#    depends on GFX_LIBDRM && GFX_WAYLAND_PROTOCOLS
+#    help
+#      Modern 3D graphics API for Clutter
 
 config GFX_GPUTOP
 	bool "gputop GPU profiling tool"

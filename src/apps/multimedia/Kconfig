@@ -31,13 +31,13 @@ config MM_ALSA_STATE
 #	help
 #	  Basler industrial camera support
 
-config MM_CHEESE
-	bool "Cheese webcam application"
-	default y
-	depends on SOC_IMX8 || SOC_IMX95
-	depends on MM_GSTREAMER && MM_GST_PLUGINS_BAD && GFX_CLUTTER_GST
-	help
-	  GNOME webcam application
+#config MM_CHEESE
+#   bool "Cheese webcam application"
+#   default n
+#   depends on SOC_IMX8 || SOC_IMX95
+#   depends on MM_GSTREAMER && MM_GST_PLUGINS_BAD && GFX_CLUTTER_GST
+#   help
+#     GNOME webcam application
 
 config MM_GSTREAMER
 	bool "GStreamer multimedia framework"

@@ -59,13 +59,17 @@ config SOC_LS104
     bool
     default y if SOC_LS1046ARDB || SOC_LS1043ARDB
 
+config SOC_LS
+    bool
+    default y if SOC_LS1028ARDB || SOC_LS104 || SOC_LX2160ARDB
+
 config PLATFORM_IMX
     bool
     default y if SOC_IMX8 || SOC_IMX91 || SOC_IMX93 || SOC_IMX95
 
 config PLATFORM_LS
     bool
-    default y if SOC_LS1028ARDB || SOC_LS104 || SOC_LX2160ARDB
+    default y if SOC_LS
 
 config MACHINE_NAME
     string

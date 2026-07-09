@@ -9,17 +9,7 @@ KEYRING="/usr/share/keyrings/debian-archive-keyring.gpg"
 DEBIAN_MIRRORS="${DEBIAN_MIRRORS:-http://deb.debian.org/debian}"
 IFS=' ' read -r -a MIRRORS <<< "$DEBIAN_MIRRORS"
 
-DEFAULT_PACKAGES=(
-  init udev sudo vim apt file zstd parted fdisk dosfstools iputils-ping isc-dhcp-client
-  wget curl ca-certificates systemd systemd-sysv psmisc ethtool iproute2 openssh-server
-  openssh-client patchelf htop util-linux lshw keyutils wpasupplicant strongswan-starter
-  tcpdump mtd-utils pciutils hdparm libssl-dev usbutils sysstat lsb-release kexec-tools iptables
-  libhugetlbfs0 strongswan-charon dmidecode flex systemd-timesyncd initramfs-tools fbset
-  mmc-utils i2c-tools lm-sensors rt-tests linuxptp mosquitto xterm bluez pipewire pipewire-audio
-  pipewire-pulse wireplumber locales libspa-0.2-bluetooth net-tools
-)
-
-PACKAGES=("${DEFAULT_PACKAGES[@]}")
+PACKAGES=()
 if [ $# -gt 1 ]; then
   EXTRA_PACKAGES=("${@:2}")
   PACKAGES+=("${EXTRA_PACKAGES[@]}")

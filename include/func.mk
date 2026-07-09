@@ -45,8 +45,14 @@ docker:
 	fi
 	@$(BLD) docker || true
 
-rfs $(RFS_FILE):
-	@/bin/bash -e $(FBDIR)/tools/distro_debian
+rfs rfs-dev $(RFS_FILE):
+	@RFS_MODE=dev /bin/bash -e $(FBDIR)/tools/distro_debian
+
+rfs-base:
+	@RFS_MODE=base /bin/bash -e $(FBDIR)/tools/distro_debian
+
+rfs-runtime:
+	@RFS_MODE=runtime /bin/bash -e $(FBDIR)/tools/distro_debian
 
 wic:
 	@$(BLD) wic

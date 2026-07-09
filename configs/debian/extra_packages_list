@@ -1,68 +1,493 @@
-# Copyright 2017-2025 NXP
+# Copyright 2017-2026 NXP
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # Shengzhou Liu <shengzhou.liu@nxp.com>
 #
+# Package lists for NXP iMX & Layerscape MPU platforms.
+#
 
 
+# ---------------------------------------------------------------------------
+# ls_dev: compile-time sysroot for Layerscape apps.
+# Only -dev libs and build tools actually consumed by LS app components.
+# ML / multimedia / gopoint all depend on PLATFORM_IMX and do NOT build for LS.
+# ---------------------------------------------------------------------------
+ls_dev=(
+    # SSL / TLS (dpdk needs libcrypto.so from openssl)
+    libssl-dev
 
-# To install extra devel packages dependencies needed for compiling NXP-specific
-# packages/components from source code against Debian rootfs libraries/headers
-# during build-time for NXP iMX & Layerscape MPU platforms.
+    # XML / JSON / config (fmc/spc need libxml2; tsntool needs cjson and libnl)
+    libxml2-dev libcjson-dev
 
-base_pkgs=(
-	wpasupplicant bridge-utils tcpdump mtd-utils pciutils
-	hdparm psmisc libssl-dev usbutils sysstat lsb-release kexec-tools
-	iptables libhugetlbfs0 strongswan libcharon-extra-plugins dmidecode
-	flex rdate initramfs-tools fbset mmc-utils i2c-tools
-	lm-sensors rt-tests linuxptp mosquitto xterm bluez pipewire pipewire-audio
-	pipewire-pulse wireplumber locales libspa-0.2-bluetooth net-tools
-)
+    # Network / packet capture (dpdk: libssl/pcap/numa; tsntool: libnl; ovs_dpdk: libmnl)
+    libpcap-dev libnl-3-dev libnl-genl-3-dev libmnl-dev libnuma-dev
 
+    # Build toolchain helpers
+    dh-autoreconf uuid-dev libffi-dev
 
-ls_pkgs=(
-    efitools libxml2-dev libtinyxml2-dev libssl-dev libsbc-dev libsndfile1-dev libwebp-dev
-    dh-autoreconf libnuma-dev libpcap-dev libtclap-dev libncurses-dev
-    libnl-genl-3-dev libreadline-dev libffi-dev libudev-dev libinput-dev libpixman-1-dev
-    libxkbcommon-dev libpng-dev libcairo2-dev libpam0g-dev liblua5.4-dev libsystemd-dev
-    libxcb-composite0-dev libxcursor-dev libxcb-cursor-dev libseat-dev seatd
-    libusb-1.0-0-dev libexif-dev libxv-dev libtheora-dev libcjson-dev libmnl-dev
-    uuid-dev libpython3.13-dev python3-pip python3-pybind11 python3-pil
-    python3-flatbuffers python3-decorator python3-numpy python3-attr python3-psutil
-    python3-lxml libwaffle-dev libpciaccess-dev clinfo libcogl-pango-dev
-    liborc-0.4-dev libbluetooth-dev libpangocairo-1.0-0 libvorbis-dev
-    libjpeg62-turbo-dev libjsoncpp-dev dbus-user-session hostapd
-    libtraceevent-dev libtracefs-dev libslang2-dev libperl-dev binutils-dev
+    # CLI / terminal libs (fmc/spc: libtclap; dpdk testpmd: libreadline; pktgen: liblua)
+    libtclap-dev libncurses-dev libreadline-dev liblua5.4-dev libbsd-dev
+
+    # System / udev / input (weston)
+    libsystemd-dev libudev-dev libinput-dev libseat-dev seatd libpam0g-dev
+
+    # Wayland / display (weston with gpu_viv on ls1028ardb)
+    libpixman-1-dev libxkbcommon-dev libpng-dev libcairo2-dev
+    libxcb-composite0-dev libxcursor-dev libxcb-cursor-dev
+    libxv-dev libepoxy-dev
+    libwayland-dev libjpeg62-turbo-dev
+    libpciaccess-dev libpango1.0-dev
+
+    # DBus
+    libdbus-1-dev
+
+    # perf kernel tool build deps
+    libtraceevent-dev libreadline-dev libtracefs-dev libperl-dev binutils-dev
     libelf-dev libdw-dev libunwind-dev
 )
 
 
+# ---------------------------------------------------------------------------
+# ls_runtime: runtime-only packages for LS target rootfs.
+# Derived from ls_dev: for each -dev package whose .so is linked by a
+# compiled app (not itself compiled from source), the corresponding runtime
+# package must be present on the target board so the binary can be executed.
+#
+# Build-only (no .so needed at runtime):
+#   libtclap-dev      - header-only template library, no .so
+#   x11proto-dev      - protocol headers only, no .so
+#   binutils-dev      - provides libiberty used only at link time
+#   dh-autoreconf     - build helper script, no runtime artifact
+#
+# Provided by compiled-from-source components (DESTDIR/RFSDIR, not from Debian):
+#   libwayland-dev    - wayland is compiled from source; runtime .so in DESTDIR
+#
+# Packages from ls_dev mapped to their runtime counterpart:
+#   libssl-dev          -> libssl3       (dpdk ipsec-secgw / l2fwd-crypto)
+#   libxml2-dev         -> libxml2       (fmc, spc)
+#   libcjson-dev        -> libcjson1     (tsntool)
+#   libpcap-dev         -> libpcap0.8    (dpdk pcap PMD)
+#   libnl-3-dev         -> libnl-3-200   (tsntool)
+#   libnl-genl-3-dev    -> libnl-genl-3-200 (tsntool)
+#   libmnl-dev          -> libmnl0       (ovs_dpdk)
+#   libnuma-dev         -> libnuma1      (dpdk)
+#   uuid-dev            -> libuuid1      (dpdk)
+#   libffi-dev          -> libffi8       (wayland client libs at runtime)
+#   libncurses-dev      -> libncursesw6  (dpdk testpmd, perf)
+#   libreadline-dev     -> libreadline8  (dpdk testpmd)
+#   liblua5.4-dev       -> liblua5.4-0   (pktgen_dpdk)
+#   libsystemd-dev      -> libsystemd0   (weston)
+#   libudev-dev         -> libudev1      (weston)
+#   libinput-dev        -> libinput10    (weston)
+#   libseat-dev + seatd -> libseat1 + seatd (weston seat management)
+#   libpam0g-dev        -> libpam0g      (weston pam autologin)
+#   libpixman-1-dev     -> libpixman-1-0 (weston renderer)
+#   libxkbcommon-dev    -> libxkbcommon0 (weston / keyboard)
+#   libpng-dev          -> libpng16-16   (weston image-jpeg/png backend)
+#   libcairo2-dev       -> libcairo2     (weston)
+#   libxcb-composite0-dev -> libxcb-composite0 (weston xcb backend)
+#   libxcb-cursor-dev   -> libxcb-cursor0 (weston)
+#   libxv-dev           -> libxv1        (weston xvideo)
+#   libepoxy-dev        -> libepoxy0     (weston GL renderer)
+#   libjpeg62-turbo-dev -> libjpeg62-turbo (weston image-jpeg)
+#   libdbus-1-dev       -> libdbus-1-3   (perf)
+#   libtraceevent-dev   -> libtraceevent1 (perf)
+#   libtracefs-dev      -> libtracefs1   (perf)
+#   libelf-dev          -> libelf1       (perf)
+#   libdw-dev           -> libdw1        (perf)
+#   libunwind-dev       -> libunwind8    (perf)
+#   libperl-dev         -> libperl5.40   (perf script support)
+# ---------------------------------------------------------------------------
+# ls_runtime is split into three groups for clarity and reuse:
+#   ls_runtime_weston - libs and tools for the weston compositor stack
+#   ls_runtime_libs   - all remaining runtime shared libraries
+#   ls_runtime_tools  - all remaining runtime tools / applications
 
-imx_pkgs=(
-	libinput-tools libqt6core6t64 qt6-base-dev qt6-wayland qt6-declarative-dev
-	qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-window
-	qml6-module-qtquick-templates qml6-module-qtquick-layouts qml6-module-qtqml-workerscript
-	qml6-module-qt5compat-graphicaleffects glmark2-es2-wayland wayland-utils
-	v4l-utils mesa-utils alsa-utils qt6-svg-plugins network-manager
-    libcjson-dev libxshmfence-dev x11proto-dev libxfont-dev libxkbfile-dev libxv-dev
-    libbsd-dev libxcb-dri3-dev libxcb-present-dev libepoxy-dev libdbus-1-dev
-    libwayland-bin libasound2-dev gstreamer1.0-libav libgstrtspserver-1.0-0 libgudev-1.0-dev
-    libcanberra-dev libcanberra-gtk3-dev libv4l-dev libmpg123-dev libmpeg2-4-dev
-    libx264-dev libflac-dev libsoup-3.0-dev libxcvt-dev libbz2-dev libmp3lame-dev
-    libpulse-dev libspeex-dev x264 libtag1-dev libvulkan-dev libglm-dev libassimp-dev
-    libxkbcommon-x11-dev libusb-1.0-0-dev librsvg2-dev libcurl4-openssl-dev libtheora-dev
-    libxv-dev libx11-xcb-dev libjson-glib-dev python3-opencv python3-packaging
-    python3-venv libgtest-dev libdbus-glib-1-dev libprotobuf-dev libevent-dev
-    qt6-tools-dev libqt6svg6 qt6-svg-dev libfmt-dev libdevil-dev nfs-common
-    python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-gstreamer-1.0
-    iw python-gi-dev qtwayland5 libyaml-dev libjson-c-dev
+# --- Weston compositor runtime deps (libs + tools) ---
+ls_runtime_weston=(
+    libsystemd0
+    libudev1
+    libinput10
+    libseat1
+    seatd
+    libpam0g
+    libpixman-1-0
+    libxkbcommon0
+    xkb-data
+    libpng16-16
+    libcairo2
+    libxcb-composite0
+    libxcb-cursor0
+    libxcursor1
+    libxv1
+    libepoxy0
+    libjpeg62-turbo
+    libbsd0
+    libpango-1.0-0
+    libpciaccess0
+)
+
+# --- All remaining runtime shared libraries ---
+ls_runtime_libs=(
+    # SSL / crypto (dpdk ipsec / crypto examples)
+    libssl3
+
+    # XML / JSON (fmc, spc, tsntool)
+    libxml2
+    libcjson1
+
+    # Network libs (dpdk, tsntool, ovs_dpdk)
+    libpcap0.8
+    libnl-3-200
+    libnl-genl-3-200
+    libmnl0
+    libnuma1
+
+    # General system libs
+    libuuid1
+    libffi8
+    libhugetlbfs0
+
+    # Terminal / readline (dpdk testpmd, pktgen, perf)
+    libncursesw6
+    libreadline8
+    liblua5.4-0
+
+    # VPN / security (strongswan charon plugins)
+    libcharon-extra-plugins
+
+    # perf runtime deps
+    libdbus-1-3
+    libtraceevent1
+    libtracefs1
+    libelf1
+    libdw1
+    libunwind8
+    libperl5.40
+)
+
+# --- All remaining runtime tools / applications ---
+ls_runtime_tools=(
+    # EFI / platform tools
+    efitools       # EFI variable tool, board management
+    hostapd        # WiFi access point daemon
+    clinfo         # OpenCL platform info tool
+
+    # System / admin tools
+    bridge-utils
+    mtd-utils
+    pciutils
+    usbutils
+    initramfs-tools
+    fbset
+    mmc-utils
+    i2c-tools
+    hdparm
+    psmisc
+    lsb-release
+    net-tools
+    iptables
+    locales
+    linuxptp
+    xterm
+    lm-sensors
+    rt-tests
+    kexec-tools
+    systemd-resolved
+
+    # VPN / security
+    strongswan
 )
 
 
-gnome_pkgs=(
-	libgnome-desktop-3-dev chromium dmz-cursor-theme gnome-core
-	libclutter-1.0-dev libclutter-gst-3.0-dev libclutter-gtk-1.0-dev
-    gnome-sound-recorder rhythmbox libopencv-dev
+# ---------------------------------------------------------------------------
+# imx_dev: compile-time sysroot for iMX apps.
+# Self-contained - includes only what the iMX app components actually consume.
+# Derived from imx8mp.list: all "debian:" entries (non-commented) deduplicated.
+# libdrm, wayland, gstreamer and weston are all compiled from source and
+# installed into the sysroot (RFSDIR/DESTDIR) by their own make targets;
+# their Debian -dev packages are NOT needed here.
+# ---------------------------------------------------------------------------
+imx_dev=(
+    # SSL / TLS (gst_plugins_bad hls-crypto=openssl)
+    libssl-dev
+
+    # GLib (gstreamer)
+    libglib2.0-dev
+
+    # Protobuf (nnstreamer -Dprotobuf-support=enabled)
+    libprotobuf-dev
+
+    # DBus (perf tool)
+    libdbus-1-dev
+
+    # XML / JSON / config (imx_isp: tinyxml2/jsoncpp; tsntool: cjson/libnl)
+    libtinyxml2-dev libjsoncpp-dev libcjson-dev
+    libnl-3-dev libnl-genl-3-dev
+
+    # System / udev / input (weston)
+    libsystemd-dev libudev-dev libinput-dev libseat-dev seatd libpam0g-dev
+
+    # Build helpers (perf binutils)
+    binutils-dev
+
+    # Wayland / display stack (libdrm built from source; libdrm-dev NOT needed)
+    libwayland-dev libwayland-bin
+    libpixman-1-dev libxkbcommon-dev libxkbcommon-x11-dev
+    libpng-dev libcairo2-dev libgbm-dev
+    libxcb-composite0-dev libxcb-cursor-dev libxcursor-dev
+    libxcb-dri3-dev libxcb-present-dev libxshmfence-dev
+    libxdamage-dev libxcvt-dev libx11-xcb-dev libbsd-dev
+    libxv-dev libepoxy-dev
+    libpciaccess-dev
+    libjpeg62-turbo-dev
+
+    # Qt6 (imx_demo_experience, imx_smart_kitchen, imx_ebike_vit, imx_camera_rotation,
+    #       gst_plugins_good)
+    qt6-base-dev qt6-wayland qt6-declarative-dev qt6-tools-dev
+
+    # Audio / ALSA / codec (gst_plugins_base/good/bad)
+    libasound2-dev liborc-0.4-dev libvorbis-dev libtheora-dev
+    libmpg123-dev libmp3lame-dev libpulse-dev libspeex-dev libtag1-dev
+    libflac-dev libsbc-dev libsndfile1-dev libbluetooth-dev
+
+    # GStreamer plugin sysroot deps
+    libgudev-1.0-dev libv4l-dev libsoup-3.0-dev
+    libwebp-dev librsvg2-dev libcurl4-openssl-dev libbz2-dev
+    libgdk-pixbuf-2.0-dev libgtk-3-dev libusb-1.0-0-dev
+
+    # libcamera
+    libevent-dev libyaml-dev libgnutls28-dev
+
+    # Vulkan / 3D / GPU (gtec_demo_framework)
+    libvulkan-dev libglm-dev libassimp-dev libopencv-dev libfmt-dev libdevil-dev
+
+
+    # Network (dpdk, tsntool)
+    libpcap-dev
+
+    # perf kernel tool build deps
+    libelf-dev libdw-dev libunwind-dev libncurses-dev libperl-dev
+    libreadline-dev libtraceevent-dev libtracefs-dev
+
+    # Python dev (tflite, nnstreamer, libcamera, gst_python)
+    libpython3.13-dev python3-pip python3-pybind11
+    python3-flatbuffers python3-numpy python3-venv
+    python-gi-dev
+)
+
+
+# ---------------------------------------------------------------------------
+# imx_runtime: runtime-only packages for iMX target rootfs.
+# GStreamer, weston, libdrm, wayland are compiled from source - their Debian
+# runtime packages are intentionally NOT included here.
+# Only packages whose runtime .so is NOT provided by any compiled component.
+#
+# imx_runtime is split into three groups for clarity and reuse:
+#   imx_runtime_gpu   - GPU / 3D / OpenGL / Vulkan related libs and tools
+#   imx_runtime_libs  - all remaining runtime shared libraries
+#   imx_runtime_tools - all remaining runtime tools / applications
+# ---------------------------------------------------------------------------
+
+# --- GPU / 3D / OpenGL / Vulkan runtime (libs + tools) ---
+imx_runtime_gpu=(
+    libvulkan1
+    libepoxy0
+    libqt6opengl6
+    glmark2-es2-wayland
+    mesa-utils
+)
+
+# --- All remaining runtime shared libraries ---
+imx_runtime_libs=(
+    # SSL / crypto
+    libssl3
+
+    # System libs
+    libhugetlbfs0
+
+    # Bluetooth / wireless
+    libspa-0.2-bluetooth
+
+    # GLib runtime (gstreamer, GTK, and other components link libglib)
+    libglib2.0-0
+
+    # Display runtime libs
+    libpixman-1-0
+    libpng16-16
+    libcairo2
+    libcairo-gobject2
+    libpango-1.0-0
+    libpangocairo-1.0-0
+    libharfbuzz0b
+    libx11-6
+    libx11-xcb1
+    libxkbcommon0
+    libxkbcommon-x11-0
+    libxcursor1
+    libxcb-composite0
+    libxcb-cursor0
+    libxcb-dri3-0
+    libxcb-present0
+    libxshmfence1
+    libxdamage1
+    libxcvt0
+    libxv1
+    libbsd0
+    libpciaccess0
+
+    # GTK runtime
+    libgtk-3-0
+    librsvg2-2
+    librsvg2-common
+    libgdk-pixbuf-2.0-0
+
+    # Weston compositor system deps (weston compiled from source but links these)
+    libsystemd0
+    libudev1
+    libseat1
+    libpam0g
+
+    # Input / event handling
+    libinput10
+    libevdev2
+    xkb-data
+
+    # XML / JSON / config runtime (imx_isp, tsntool, nnstreamer)
+    libcjson1
+    libtinyxml2-11
+    libjsoncpp26
+    libprotobuf32
+
+    # Network libs runtime (tsntool, dpdk/pcap)
+    libnl-3-200
+    libnl-genl-3-200
+    libpcap0.8
+
+    # Audio runtime libs
+    libasound2
+    libsbc1
+    libpulse0
+    libflac14
+    libmpg123-0
+    libmp3lame0
+    libspeex1
+    libogg0
+    libvorbis0a
+    libtheora0
+    libsndfile1
+    libbluetooth3
+    libpipewire-0.3-0
+
+    # libcamera runtime deps (libcamera compiled from source but links these)
+    libusb-1.0-0
+    libevent-2.1-7
+    libyaml-0-2
+    libgnutls30
+
+    # Multimedia codec / container runtime libs
+    libsoup-3.0-0
+    libwebp7
+    libbz2-1.0
+    libjpeg62-turbo
+    libcurl4
+    liborc-0.4-0
+    libtag2
+    libgudev-1.0-0
+    libv4l-0
+
+    # 3D / GPU demo framework runtime libs (gtec_demo_framework)
+    libfmt10
+    libdevil1c2
+
+    # OpenCV runtime (not compiled from source)
+    libopencv-core410
+    libopencv-highgui410
+    libopencv-imgcodecs410
+    libopencv-imgproc410
+    libopencv-video410
+    libopencv-videoio410
+
+    # Qt runtime
+    qtwayland5
+    libqt6core6 libqt6gui6 libqt6widgets6 libqt6waylandclient6
+    libqt6qml6 libqt6quick6 libqt6qmlmodels6
+
+    # Python GObject bindings (runtime, for nnstreamer python support)
+    python3-gi
+    python3-gi-cairo
+    gir1.2-gtk-3.0
+    python3-opencv
+
+    # Python runtime deps (tflite, nnstreamer)
+    libpython3.13
+    python3-numpy
+    python3-flatbuffers
+
+    # perf runtime deps (perf tool builds for both iMX and LS)
+    libreadline8
+    libdbus-1-3
+    libtraceevent1
+    libtracefs1
+    libelf1
+    libdw1
+    libunwind8
+    libperl5.40
+    libncursesw6
+)
+
+# --- All remaining runtime tools / applications ---
+imx_runtime_tools=(
+    # Wayland utilities (weston compiled from source; tools below are not)
+    wayland-utils
+
+    # System / admin tools
+    bridge-utils
+    wpasupplicant
+    mtd-utils
+    pciutils
+    usbutils
+    initramfs-tools
+    fbset
+    mmc-utils
+    i2c-tools
+    hdparm
+    psmisc
+    lsb-release
+    net-tools
+    iptables
+    locales
+    linuxptp
+    xterm
+    lm-sensors
+    rt-tests
+    kexec-tools
+
+    # Bluetooth / wireless
+    bluez
+
+    # PipeWire audio stack
+    pipewire-audio
+    pipewire-pulse
+    pipewire
+    pipewire-alsa
+    wireplumber
+
+    # Weston seat management
+    seatd
+
+    # Audio tools / config
+    alsa-utils
+    alsa-ucm-conf
+    alsa-topology-conf
+
+    # Video / v4l tools
+    v4l-utils
+
+    # Network management tools
+    chromium
+    systemd-resolved
+    iw
 )
 

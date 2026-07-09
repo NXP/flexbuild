@@ -9,6 +9,42 @@
 
 
 # ---------------------------------------------------------------------------
+# base_pkgs: minimal package set for a lean bootstrap rootfs (RFS_MODE=base).
+# Matches the package list previously in configs/debian/debian_base_arm64.sh.
+# mmdebstrap is invoked with --variant=minbase for this set.
+# ---------------------------------------------------------------------------
+base_pkgs=(
+    # Init / service management
+    init systemd systemd-sysv systemd-timesyncd
+
+    # Core system / device utilities
+    udev util-linux psmisc lshw file zstd
+
+    # Disk / filesystem tools
+    parted fdisk dosfstools
+
+    # Networking (clients, tools, DHCP)
+    iputils-ping isc-dhcp-client iproute2 net-tools ethtool wget curl
+
+    # SSH remote access
+    openssh-server openssh-client
+
+    # Security / credentials
+    ca-certificates sudo keyutils
+
+    # Localization
+    locales
+
+    # Editors / interactive tools
+    vim htop
+
+    # Package management / binary helpers
+    apt patchelf
+)
+
+
+
+# ---------------------------------------------------------------------------
 # ls_dev: compile-time sysroot for Layerscape apps.
 # Only -dev libs and build tools actually consumed by LS app components.
 # ML / multimedia / gopoint all depend on PLATFORM_IMX and do NOT build for LS.

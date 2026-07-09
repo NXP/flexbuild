@@ -73,25 +73,25 @@ define _download_repo_logic
 
 	_PKG_FILE=${FBDIR}/dl/${1}_$${_VER}.tar.gz
 
-	_NEED_DL=1
-	if [ -s "$${_PKG_FILE}" ] && tar -tzf "$${_PKG_FILE}" >/dev/null 2>&1; then
-		echo "[INFO] Package exists and valid: $(1)_$${_VER} " $(LOG_MUTE)
-		 _NEED_DL=0
-	fi
-
-	if [ "$${_NEED_DL}" = "1" ]; then
-		rm -f "$${_PKG_FILE}"
-		if [ "$(CONFIG_KEEP_GIT)" = "y" ]; then
-			$(call rawgit,$(1),$${_URL},$${_VER},git)
-		else
-			case "$(3)" in
-				submod|git) $(call rawgit,$(1),$${_URL},$${_VER},$(3)) ;;
-				*)          $(call dl_from_github,$(1),$${_URL},$${_VER}) ;;
-			esac
-		fi || exit 1
-	fi
-
 	if [ ! -d "$(PKGDIR)/$(2)/$(1)" ]; then
+		_NEED_DL=1
+		if [ -s "$${_PKG_FILE}" ] && tar -tzf "$${_PKG_FILE}" >/dev/null 2>&1; then
+			echo "[INFO] Package exists and valid: $(1)_$${_VER} " $(LOG_MUTE)
+			_NEED_DL=0
+		fi
+
+		if [ "$${_NEED_DL}" = "1" ]; then
+			rm -f "$${_PKG_FILE}"
+			if [ "$(CONFIG_KEEP_GIT)" = "y" ]; then
+				$(call rawgit,$(1),$${_URL},$${_VER},git)
+			else
+				case "$(3)" in
+					submod|git) $(call rawgit,$(1),$${_URL},$${_VER},$(3)) ;;
+					*)          $(call dl_from_github,$(1),$${_URL},$${_VER}) ;;
+				esac
+			fi || exit 1
+		fi
+
 		echo "[INFO] Extracting: $(1) "
 		mkdir -p $(PKGDIR)/$(2)
 		tar -xf "$${_PKG_FILE}" -C "$(PKGDIR)/$(2)" || exit 1

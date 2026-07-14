@@ -59,8 +59,10 @@ log_mute() {
   esac
 }
 
-# Show output one line at a time (useful for progress indicators)
+# Show output with a rolling window of the last few lines (useful for progress indicators)
+# SHOW_LINES controls how many lines stay visible (default 3)
 show_one_line() {
+  local nlines="${SHOW_LINES:-3}"
   case "${LOG_LEVEL:-2}" in
     0)
       "$@"
@@ -69,9 +71,23 @@ show_one_line() {
       "$@" >/dev/null
       ;;
     2)
-      echo
+      local -a buf=()
+      local i
+      # Reserve nlines blank rows for the rolling window
+      for ((i = 0; i < nlines; i++)); do
+        echo
+      done
       "$@" 2>&1 | while IFS= read -r line; do
-        printf "\033[1A\033[2K\r%s\n" "$line"
+        # Keep only the most recent nlines lines
+        buf+=("$line")
+        if [ "${#buf[@]}" -gt "$nlines" ]; then
+          buf=("${buf[@]:1}")
+        fi
+        # Move cursor up to the top of the window, then redraw each buffered line
+        printf "\033[%dA" "$nlines"
+        for ((i = 0; i < nlines; i++)); do
+          printf "\033[2K\r%s\n" "${buf[i]:-}"
+        done
       done
       ;;
     *)
@@ -80,3 +96,4 @@ show_one_line() {
       ;;
   esac
 }
+

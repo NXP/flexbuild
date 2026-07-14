@@ -247,16 +247,69 @@ umount_device() {
 }
 
 
+wait_for_device_ready() {
+    local device="$1"
+    local max_wait="${2:-10}"
+    local count=0
+
+    # Phase 1: Wait for device node to appear in /dev
+    while [ $count -lt $max_wait ]; do
+        [ -b "$device" ] && break
+        sleep 1
+        count=$((count + 1))
+        [ $((count % 5)) -eq 0 ] && sudo udevadm settle --timeout=3 &>/dev/null || true
+    done
+
+    [ ! -b "$device" ] && return 1
+
+    # Phase 2: Verify device is readable byh querying its size
+    # This ensure the device is not just a stale node but actually accessible
+    local size=$(sudo blockdev --getsize64 "$device" 2>/dev/null)
+
+    # If size is empty or zero, the device may not be fully initialized
+    if [ -z "$size" ] || [ "$size" -eq 0 ]; then
+        local parent_dev=$(echo $device | sed 's/[0-9]*$//')
+        [ -b "$parent_dev" ] && sudo blockdev --rereadpt "$parent_dev" &>/dev/null || true
+        sleep 1
+        size=$(sudo blockdev --getsize64 "$device" 2>/dev/null)
+    fi
+
+    [ -n "$size" ] && [ "$size" -gt 0 ]
+}
+
+
 mount_device() {
     [ $pnum -ge 5 ] && max=$[ $pnum + 1 ] || max=$pnum
+
     for i in $(seq 1 $max); do
-	[ $pnum -ge 5 -a $i = 4 ] && continue
-	sudo mkdir -p $mntdir/${devpartname}$i
-	if ! mount | grep -q ${devpartname}$i; then
-	    sudo mount /dev/${devpartname}$i $mntdir/${devpartname}$i 1>/dev/null 2>&1 || true
-	fi
+        [ $pnum -ge 5 -a $i = 4 ] && continue
+
+        local devpath="/dev/${devpartname}$i"
+        local mntpoint="$mntdir/${devpartname}$i"
+
+        wait_for_device_ready "$devpath" 20 || continue
+
+        sudo mkdir -p "$mntpoint"
+        mount | grep -q "^$devpath " && continue
+
+        if ! sudo mount "$devpath" "$mntpoint" 2>/dev/null; then
+            local err=$(sudo mount "$devpath" "$mntpoint" 2>&1)
+            if echo "$err" | grep -qi "I/O error"; then
+                print_e "Hardware I/O error on $devpath"
+                return 1
+            fi
+            print_w "Mount failed: $err"
+            sleep 1
+            sudo mount "$devpath" "$mntpoint" 2>/dev/null || continue
+        fi
+
+        mountpoint -q "$mntpoint" || {
+            print_w "Mount verification failed for $devpath"
+            continue
+        }
     done
-    sudo udevadm settle &>/dev/null || true
+
+    return 0
 }
 
 

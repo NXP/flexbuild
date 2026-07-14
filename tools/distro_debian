@@ -7,37 +7,6 @@
 
 source "${FBDIR}/include/console.sh"
 
-rfs_umount() {
-	for mnt in dev/pts dev sys/kernel/security sys proc; do
-		if mountpoint -q "$1/$mnt"; then
-			if ! umount "$1/$mnt"; then
-				sleep 2
-				umount -f "$1/$mnt" || true
-				log_mute echo umount $1/$mnt failed
-			else
-				log_mute echo umount $mnt successfully
-			fi
-		else
-			log_mute echo $mnt is not mounted.
-		fi
-	done
-}
-
-rfs_mount() {
-	if ! mountpoint -q "$1/proc"; then
-		mount -t proc /proc "$1/proc"
-	fi
-	if ! mountpoint -q "$1/sys"; then
-		mount -t sysfs /sys "$1/sys"
-	fi
-	if ! mountpoint -q "$1/dev"; then
-		mount --bind /dev "$1/dev"
-	fi
-	if ! mountpoint -q "$1/dev/pts"; then
-		mount --bind /dev/pts "$1/dev/pts"
-	fi
-}
-
 build_distro_rfs_debian() {
     # Parse --rfs-mode argument; fall back to RFS_MODE env var, then default "dev"
     # Valid values: base | dev | runtime
@@ -59,17 +28,11 @@ build_distro_rfs_debian() {
 
     . $FBDIR/configs/debian/extra_packages_list
 
-    # Well-known base rootfs directory used as a seed for dev and runtime builds.
-    local BASE_RFSDIR=$FBOUTDIR/rfs/rootfs_${DISTRIB_VERSION}_debian_base_arm64
-
-    # All three modes use the same two-stage flow:
-    #   Stage 1: populate rootfs skeleton (mmdebstrap or cp -al from base)
-    #   Stage 2: chroot apt-get install PKGS
-    #
     # PKGS composition per mode:
     #   base    : base_pkgs
-    #   dev     : imx_dev  (IMX)  or  ls_dev  (LS)  -- no base_pkgs
-    #   runtime : imx_runtime_*  or  ls_runtime_*  -- no base_pkgs (already in base)
+    #   dev     : imx_dev  (IMX)  or  ls_dev  (LS)
+    #   runtime : imx_runtime_libs + imx_runtime_tools  (all IMX platforms)
+    #             ls_runtime_libs + ls_runtime_tools [+ ls_runtime_weston]  (LS platforms)
 
     case "$RFS_MODE" in
         # --------------------------------------------------------------------
@@ -77,7 +40,7 @@ build_distro_rfs_debian() {
         # --------------------------------------------------------------------
         base)
             PKGS=("${base_pkgs[@]}")
-            NEWRFSDIR=$BASE_RFSDIR
+            NEWRFSDIR=$FBOUTDIR/rfs/rootfs_${DISTRIB_VERSION}_debian_base_arm64
             ;;
 
         # --------------------------------------------------------------------
@@ -95,146 +58,153 @@ build_distro_rfs_debian() {
                     PKGS=("${ls_dev[@]}")
                     log_mute echo "dev packages: ls_dev"
                     ;;
-                *)
-                    PKGS=("${imx_dev[@]}")
-                    log_mute echo "dev packages: imx_dev (default)"
-                    ;;
             esac
-            NEWRFSDIR=$FBOUTDIR/rfs/rootfs_${DISTRIB_VERSION}_debian_sysroot
+            NEWRFSDIR=$FBOUTDIR/rfs/rootfs_${DISTRIB_VERSION}_debian_${SOCFAMILY}_sysroot
             ;;
 
         # --------------------------------------------------------------------
-        # runtime: target board rootfs = runtime packages on top of base rootfs
-        #   imx8 / imx95    : imx_runtime_libs + imx_runtime_tools + imx_runtime_gpu
-        #   imx91 / imx93   : imx_runtime_libs + imx_runtime_tools (no GPU)
-        #   ls1028ardb      : ls_runtime_libs + ls_runtime_tools + ls_runtime_weston
-        #   other LS boards : ls_runtime_libs + ls_runtime_tools
+        # runtime: target board rootfs built from scratch via mmdebstrap
+        #   all IMX platforms : imx_runtime_libs + imx_runtime_tools
+        #   ls1028ardb        : ls_runtime_libs + ls_runtime_tools + ls_runtime_weston
+        #   other LS boards   : ls_runtime_libs + ls_runtime_tools
         # --------------------------------------------------------------------
         runtime)
-            case "${CONFIG_SOC_IMX8}:${CONFIG_SOC_IMX95}:${CONFIG_SOC_IMX91}:${CONFIG_SOC_IMX93}:${CONFIG_SOC_LS1028ARDB}:${CONFIG_PLATFORM_LS}" in
-                y:*|*:y:*:*:*:*)
-                    PKGS=("${imx_runtime_libs[@]}" "${imx_runtime_tools[@]}" "${imx_runtime_gpu[@]}")
-                    log_mute echo "runtime packages: imx_runtime_libs + imx_runtime_tools + imx_runtime_gpu"
-                    ;;
-                *:*:y:*:*:*|*:*:*:y:*:*)
+            case "${CONFIG_PLATFORM_IMX}:${CONFIG_SOC_LS1028ARDB}:${CONFIG_PLATFORM_LS}" in
+                y:*:*)
                     PKGS=("${imx_runtime_libs[@]}" "${imx_runtime_tools[@]}")
-                    log_mute echo "runtime packages: imx_runtime_libs + imx_runtime_tools (no GPU)"
+                    log_mute echo "runtime packages: imx_runtime_libs + imx_runtime_tools"
                     ;;
-                *:*:*:*:y:*)
+                *:y:*)
                     PKGS=("${ls_runtime_libs[@]}" "${ls_runtime_tools[@]}" "${ls_runtime_weston[@]}")
                     log_mute echo "runtime packages: ls_runtime_libs + ls_runtime_tools + ls_runtime_weston"
                     ;;
-                *:*:*:*:*:y)
+                *:*:y)
                     PKGS=("${ls_runtime_libs[@]}" "${ls_runtime_tools[@]}")
                     log_mute echo "runtime packages: ls_runtime_libs + ls_runtime_tools"
                     ;;
-                *)
-                    PKGS=("${imx_runtime_libs[@]}" "${imx_runtime_tools[@]}" "${imx_runtime_gpu[@]}")
-                    log_mute echo "runtime packages: imx_runtime_libs + imx_runtime_tools + imx_runtime_gpu (default)"
-                    ;;
             esac
-            NEWRFSDIR=$RFSDIR
+            NEWRFSDIR=$FBOUTDIR/rfs/rootfs_${DISTRIB_VERSION}_debian_${SOCFAMILY}_runtime
             ;;
     esac
 
     # Already fully built - nothing to do.
     [ -f "$NEWRFSDIR/etc/buildinfo" ] && fbprint_n "$NEWRFSDIR already exists!" && exit 0
 
-    # Stamp file written at the end of stage 1.
-    # Its presence means stage 1 completed and can be skipped on resume.
-    local STAGE1_STAMP="$NEWRFSDIR/.stage1_done"
+    # Remove any previous partial build to guarantee a clean slate.
+    if [ -d "$NEWRFSDIR" ]; then
+        rm -rf "$NEWRFSDIR" || { echo "Error: failed to remove $NEWRFSDIR"; exit 1; }
+    fi
+    mkdir -p "$NEWRFSDIR"
 
     # -------------------------------------------------------------------------
-    # Stage 1: populate the rootfs skeleton.
+    # Two-stage gradual build (CONFIG_RFS_GRADUAL=y):
+    #   Stage 1 - build (or reuse) a cached base rootfs with base_pkgs only.
+    #   Stage 2 - copy the base rootfs to NEWRFSDIR, then install the
+    #             mode-specific packages inside the copy via apt-get.
+    #   This path is only taken for dev and runtime modes; base mode always
+    #   follows the original single-stage path below.
     #
-    # base    : always run mmdebstrap (DEFAULT_PACKAGES).
-    # dev     : always run mmdebstrap independently (no relation to base).
-    # runtime : requires base; auto-build base if missing, then cp -al (hard-link).
-    #
-    # The stamp file guards against re-running stage 1 when resuming a failed build.
+    # Single-stage bootstrap (default):
+    #   mmdebstrap installs all PKGS in one shot.
+    #   debian_server_arm64.sh accepts the target dir as $1 and the package
+    #   list as $2..$N, passing them to mmdebstrap --include=.
     # -------------------------------------------------------------------------
-    if [ ! -f "$STAGE1_STAMP" ]; then
-        rfs_umount "$NEWRFSDIR"
-        if [ -d "$NEWRFSDIR" ]; then
-            rm -rf "$NEWRFSDIR" || { echo "Error: failed to remove $NEWRFSDIR (check for leftover mounts)"; exit 1; }
+
+    if [ "${CONFIG_RFS_GRADUAL:-}" = "y" ] && [ "$RFS_MODE" != "base" ]; then
+        # ------------------------------------------------------------------
+        # Stage 1: bootstrap a minimal rootfs (no extra packages) directly
+        # into NEWRFSDIR using mmdebstrap.
+        # ------------------------------------------------------------------
+        fbprint_n "Gradual build stage 1/2: bootstrapping minimal rootfs into $NEWRFSDIR"
+        /bin/bash "$RFSCMD" "$NEWRFSDIR"
+
+        # ------------------------------------------------------------------
+        # Stage 2: install mode-specific packages on top of the minimal rootfs.
+        # chroot is used instead of systemd-nspawn because this build runs
+        # inside a Docker container where systemd and D-Bus are unavailable.
+        # binfmt_misc provides arm64 emulation via qemu-user-static so the
+        # arm64 binaries inside the rootfs execute transparently on the host.
+        # /proc, /dev, and /sys are bind-mounted before entering the chroot
+        # and unconditionally unmounted afterwards via a trap.
+        # Up to 3 attempts are made; on each failure run apt-get update
+        # --fix-missing before retrying to recover from partial downloads.
+        # ------------------------------------------------------------------
+        fbprint_n "Gradual build stage 2/2: installing $RFS_MODE packages into $NEWRFSDIR"
+
+        # Ensure DNS resolution is available inside the chroot.
+        cp /etc/resolv.conf "$NEWRFSDIR/etc/resolv.conf" 2>/dev/null || true
+
+        # Copy qemu-aarch64-static so arm64 binaries can run via binfmt_misc.
+        if [ -f /usr/bin/qemu-aarch64-static ]; then
+            cp /usr/bin/qemu-aarch64-static "$NEWRFSDIR/usr/bin/qemu-aarch64-static"
         fi
 
-        case "$RFS_MODE" in
-            base)
-                # base: always run mmdebstrap from scratch
-                mkdir -p "$NEWRFSDIR"
-                fbprint_n "Stage 1: bootstrapping base rootfs via mmdebstrap: $NEWRFSDIR"
-                /bin/bash $RFSCMD "$NEWRFSDIR"
-                ;;
-            runtime)
-                # runtime: requires base rootfs; build it first if missing
-                if [ ! -f "$BASE_RFSDIR/etc/buildinfo" ]; then
-                    fbprint_n "Base rootfs not found, building it first..."
-                    RFS_MODE=base /bin/bash -e "$FBDIR/tools/distro_debian"
-                fi
-                fbprint_n "Stage 1: hard-link copying base rootfs to $NEWRFSDIR"
-                cp -al "$BASE_RFSDIR" "$NEWRFSDIR"
-                ;;
-            dev)
-                # dev: always run mmdebstrap from scratch (independent of base)
-                mkdir -p "$NEWRFSDIR"
-                fbprint_n "Stage 1: bootstrapping dev sysroot via mmdebstrap: $NEWRFSDIR"
-                /bin/bash $RFSCMD "$NEWRFSDIR"
-                ;;
-        esac
+        # Bind-mount virtual filesystems; unmount on exit regardless of outcome.
+        mount --bind /proc "$NEWRFSDIR/proc"
+        mount --bind /dev  "$NEWRFSDIR/dev"
+        mount --bind /sys  "$NEWRFSDIR/sys"
+        _chroot_cleanup() {
+            umount "$NEWRFSDIR/proc" 2>/dev/null || true
+            umount "$NEWRFSDIR/dev"  2>/dev/null || true
+            umount "$NEWRFSDIR/sys"  2>/dev/null || true
+        }
+        trap _chroot_cleanup EXIT
 
-        touch "$STAGE1_STAMP"
-    else
-        fbprint_n "Stage 1 already done, resuming from stage 2: $NEWRFSDIR"
-    fi
+        # Refresh package index inside the chroot before installing.
+        # mmdebstrap cleans the apt cache after Stage 1, so the index is empty.
+        fbprint_n "Gradual build stage 2/2: running apt-get update inside chroot"
+        show_one_line chroot "$NEWRFSDIR" /usr/bin/env LC_ALL=C LANG=C apt-get update
 
-    # -------------------------------------------------------------------------
-    # Stage 2: install PKGS into the rootfs via chroot.
-    # -------------------------------------------------------------------------
-    fbprint_n "Stage 2: installing packages for RFS_MODE=$RFS_MODE"
-    rfs_mount "$NEWRFSDIR"
-
-    show_one_line chroot "$NEWRFSDIR" apt-get update
-
-    local install_success=false
-    local MAX_RETRIES=3
-    for ((attempt=1; attempt<=MAX_RETRIES; attempt++)); do
-        log_mute echo "Installing packages (attempt $attempt/$MAX_RETRIES)..."
-        if show_one_line chroot "$NEWRFSDIR" apt-get install --no-install-recommends -y "${PKGS[@]}"; then
-            install_success=true
-            break
-        else
-            if [ "$attempt" -lt "$MAX_RETRIES" ]; then
-                sleep 5
-                show_one_line chroot "$NEWRFSDIR" apt-get update --fix-missing > /dev/null 2>&1 || true
+        local PKG_LIST _attempt _ok=0
+        PKG_LIST="$(IFS=' '; printf '%s' "${PKGS[*]}")"
+        for _attempt in 1 2 3; do
+            fbprint_n "Gradual build stage 2/2: apt-get install attempt $_attempt/3"
+            if show_one_line chroot "$NEWRFSDIR" \
+                    /usr/bin/env LC_ALL=C LANG=C \
+                    apt-get install -y --no-install-recommends $PKG_LIST; then
+                _ok=1
+                break
             fi
+            echo "Warning: apt-get install failed on attempt $_attempt/3, running apt-get update --fix-missing"
+            show_one_line chroot "$NEWRFSDIR" \
+                /usr/bin/env LC_ALL=C LANG=C \
+                apt-get update --fix-missing > /dev/null || true
+        done
+
+        trap - EXIT
+        _chroot_cleanup
+
+        [ "$_ok" -eq 1 ] || { echo "Error: apt-get install failed after 3 attempts"; exit 1; }
+
+        if [ "$RFS_MODE" = "runtime" ]; then
+            ln -sf /lib/systemd/system/platcfg.service \
+                "$NEWRFSDIR"/etc/systemd/system/multi-user.target.wants/platcfg.service
         fi
-    done
 
-    log_mute chroot "$NEWRFSDIR" apt-get clean
-    log_mute chroot "$NEWRFSDIR" apt-get autoclean
-    log_mute chroot "$NEWRFSDIR" apt-get autoremove -y
+        echo "Build: $(date --rfc-3339 seconds)" > "$NEWRFSDIR/etc/buildinfo"
+    else
+        # ------------------------------------------------------------------
+        # Single-stage bootstrap: original behavior, unchanged.
+        # ------------------------------------------------------------------
+        fbprint_n "Bootstrapping rootfs for RFS_MODE=$RFS_MODE: $NEWRFSDIR"
+        /bin/bash "$RFSCMD" "$NEWRFSDIR" "${PKGS[@]}"
 
-    rfs_umount "$NEWRFSDIR"
+        # Post-configuration.
+        # debian_post_config.sh runs for base mode.
+        # runtime mode additionally installs the platcfg systemd service symlink.
+        # dev mode skips post-config (sysroot only, no init system).
+        if [ "$RFS_MODE" = "base" ]; then
+            /bin/bash $FBDIR/configs/debian/debian_post_config.sh "$NEWRFSDIR"
+        fi
+        if [ "$RFS_MODE" = "runtime" ]; then
+            ln -sf /lib/systemd/system/platcfg.service \
+                "$NEWRFSDIR"/etc/systemd/system/multi-user.target.wants/platcfg.service
+        fi
 
-    if ! $install_success; then
-        echo "Stage 2 failed after $MAX_RETRIES attempts. Re-run to resume from this stage."
-        exit 1
+        if [ "$RFS_MODE" = "dev" ] || [ "$RFS_MODE" = "runtime" ]; then
+            echo "Build: $(date --rfc-3339 seconds)" > "$NEWRFSDIR/etc/buildinfo"
+        fi
     fi
-
-    # -------------------------------------------------------------------------
-    # Stage 3: post-configuration and final stamp.
-    # debian_post_config.sh runs only for base mode; dev and runtime inherit
-    # the already-configured base rootfs and only need the platcfg symlink.
-    # -------------------------------------------------------------------------
-    if [ "$RFS_MODE" = "base" ]; then
-        /bin/bash $FBDIR/configs/debian/debian_post_config.sh "$NEWRFSDIR"
-    elif [ "$RFS_MODE" = "runtime" ]; then
-        ln -sf /lib/systemd/system/platcfg.service "$NEWRFSDIR"/etc/systemd/system/multi-user.target.wants/platcfg.service
-    fi
-
-    # Remove the interim stage-1 stamp now that the full build succeeded.
-    rm -f "$STAGE1_STAMP"
 
     fbprint_d $NEWRFSDIR
 }

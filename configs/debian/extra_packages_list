@@ -18,7 +18,7 @@ base_pkgs=(
     init systemd systemd-sysv systemd-timesyncd
 
     # Core system / device utilities
-    udev util-linux psmisc lshw file zstd
+    udev psmisc lshw file zstd
 
     # Disk / filesystem tools
     parted fdisk dosfstools
@@ -39,7 +39,7 @@ base_pkgs=(
     vim htop
 
     # Package management / binary helpers
-    apt patchelf
+    patchelf
 )
 
 
@@ -63,7 +63,7 @@ ls_dev=(
     dh-autoreconf uuid-dev libffi-dev
 
     # CLI / terminal libs (fmc/spc: libtclap; dpdk testpmd: libreadline; pktgen: liblua)
-    libtclap-dev libncurses-dev libreadline-dev liblua5.4-dev libbsd-dev
+    libtclap-dev libncurses-dev liblua5.4-dev libbsd-dev
 
     # System / udev / input (weston)
     libsystemd-dev libudev-dev libinput-dev libseat-dev seatd libpam0g-dev
@@ -142,16 +142,13 @@ ls_dev=(
 
 # --- Weston compositor runtime deps (libs + tools) ---
 ls_runtime_weston=(
-    libsystemd0
-    libudev1
     libinput10
     libseat1
     seatd
-    libpam0g
     libpixman-1-0
     libxkbcommon0
     xkb-data
-    libpng16-16
+    libpng16-16t64
     libcairo2
     libxcb-composite0
     libxcb-cursor0
@@ -159,22 +156,20 @@ ls_runtime_weston=(
     libxv1
     libepoxy0
     libjpeg62-turbo
-    libbsd0
     libpango-1.0-0
     libpciaccess0
+    clinfo
+
 )
 
 # --- All remaining runtime shared libraries ---
 ls_runtime_libs=(
-    # SSL / crypto (dpdk ipsec / crypto examples)
-    libssl3
-
     # XML / JSON (fmc, spc, tsntool)
     libxml2
     libcjson1
 
     # Network libs (dpdk, tsntool, ovs_dpdk)
-    libpcap0.8
+    libpcap0.8t64
     libnl-3-200
     libnl-genl-3-200
     libmnl0
@@ -187,7 +182,6 @@ ls_runtime_libs=(
 
     # Terminal / readline (dpdk testpmd, pktgen, perf)
     libncursesw6
-    libreadline8
     liblua5.4-0
 
     # VPN / security (strongswan charon plugins)
@@ -197,18 +191,112 @@ ls_runtime_libs=(
     libdbus-1-3
     libtraceevent1
     libtracefs1
-    libelf1
-    libdw1
+    libdw1t64
     libunwind8
     libperl5.40
+
+    # Extra system libraries (Debian standard installation baseline)
+    libapparmor1
+    libbpf1
+    libcap2-bin
+    libcbor0.10
+    libc-l10n
+    libcom-err2
+    libedit2
+    libelf1t64
+    libexpat1
+    libext2fs2t64
+    libfdisk1
+    libfido2-1
+    libfstrm0
+    libgdbm6t64
+    libgdbm-compat4t64
+    libgnutls30t64
+    libgssapi-krb5-2
+    libidn2-0
+    libjansson4
+    libjemalloc2
+    libjson-c5
+    libk5crypto3
+    libkeyutils1
+    libkmod2
+    libkrb5-3
+    libkrb5support0
+    liblmdb0
+    liblocale-gettext-perl
+    liblockfile-bin
+    liblsof0
+    libmagic1t64
+    libmagic-mgc
+    libmaxminddb0
+    libnewt0.52
+    libnftables1
+    libnftnl11
+    libnghttp2-14
+    libnss-systemd
+    libp11-kit0
+    libpam-systemd
+    libpam-wtmpdb
+    libpci3
+    libpipeline1
+    libpopt0
+    libproc2-0
+    libprotobuf-c1
+    libpsl5t64
+    libpython3.13-minimal
+    libpython3.13-stdlib
+    libpython3-stdlib
+    libreadline8t64
+    libslang2
+    libss2
+    libsystemd-shared
+    libtasn1-6
+    libtext-charwidth-perl
+    libtext-iconv-perl
+    libtext-wrapi18n-perl
+    libtirpc3t64
+    libtirpc-common
+    libuchardet0
+    libunistring5
+    liburcu8t64
+    libuv1t64
+    libwtmpdb0
+    libxtables12
 )
 
 # --- All remaining runtime tools / applications ---
 ls_runtime_tools=(
-    # EFI / platform tools
-    efitools       # EFI variable tool, board management
-    hostapd        # WiFi access point daemon
-    clinfo         # OpenCL platform info tool
+    # -----------------------------------------------------------------------
+    # Packages from base_pkgs (minimal functional rootfs base)
+    # -----------------------------------------------------------------------
+    # Init / service management
+    init systemd systemd-sysv systemd-timesyncd
+
+    # Core system / device utilities
+    udev lshw file zstd
+    # psmisc - already present below
+
+    # Disk / filesystem tools
+    parted fdisk dosfstools
+
+    # Networking (clients, tools, DHCP)
+    iputils-ping isc-dhcp-client iproute2 ethtool wget curl
+    # net-tools - already present below
+
+    # SSH remote access
+    openssh-server openssh-client
+
+    # Security / credentials
+    ca-certificates sudo keyutils
+
+    # locales - already present below
+
+    # Editors / interactive tools
+    vim htop
+
+    # Package management / binary helpers
+    patchelf
+    # -----------------------------------------------------------------------
 
     # System / admin tools
     bridge-utils
@@ -234,6 +322,83 @@ ls_runtime_tools=(
 
     # VPN / security
     strongswan
+
+    # Extra tools / applications (Debian standard installation baseline)
+    adduser
+    apt-listchanges
+    apt-utils
+    bash-completion
+    bind9-dnsutils
+    bind9-host
+    bsdextrautils
+    bzip2
+    cpio
+    cron
+    cron-daemon-common
+    dbus
+    dbus-bin
+    dbus-daemon
+    dbus-session-bus-common
+    dbus-system-bus-common
+    debconf-i18n
+    debian-faq
+    dhcpcd-base
+    distro-info-data
+    dmidecode
+    doc-debian
+    e2fsprogs
+    gettext-base
+    groff-base
+    ifupdown
+    inetutils-telnet
+    kmod
+    krb5-locales
+    less
+    linux-sysctl-defaults
+    logrotate
+    logsave
+    lsof
+    man-db
+    manpages
+    media-types
+    nano
+    ncurses-term
+    netbase
+    netcat-traditional
+    nftables
+    openssl
+    pci.ids
+    perl
+    perl-modules-5.40
+    procps
+    python3
+    python3.13
+    python3.13-minimal
+    python3-apt
+    python3-certifi
+    python3-chardet
+    python3-charset-normalizer
+    python3-debconf
+    python3-debian
+    python3-debianbts
+    python3-idna
+    python3-minimal
+    python3-reportbug
+    python3-requests
+    python3-urllib3
+    python-apt-common
+    readline-common
+    reportbug
+    sensible-utils
+    traceroute
+    ucf
+    util-linux-extra
+    vim-common
+    vim-tiny
+    wamerican
+    whiptail
+    wtmpdb
+    xz-utils
 )
 
 
@@ -320,25 +485,17 @@ imx_dev=(
 # runtime packages are intentionally NOT included here.
 # Only packages whose runtime .so is NOT provided by any compiled component.
 #
-# imx_runtime is split into three groups for clarity and reuse:
-#   imx_runtime_gpu   - GPU / 3D / OpenGL / Vulkan related libs and tools
-#   imx_runtime_libs  - all remaining runtime shared libraries
-#   imx_runtime_tools - all remaining runtime tools / applications
+# imx_runtime is split into two groups for clarity and reuse:
+#   imx_runtime_libs  - all runtime shared libraries
+#   imx_runtime_tools - all runtime tools / applications
 # ---------------------------------------------------------------------------
 
-# --- GPU / 3D / OpenGL / Vulkan runtime (libs + tools) ---
-imx_runtime_gpu=(
+# --- All runtime shared libraries ---
+imx_runtime_libs=(
+    # GPU / 3D / OpenGL / Vulkan runtime libs
     libvulkan1
     libepoxy0
     libqt6opengl6
-    glmark2-es2-wayland
-    mesa-utils
-)
-
-# --- All remaining runtime shared libraries ---
-imx_runtime_libs=(
-    # SSL / crypto
-    libssl3
 
     # System libs
     libhugetlbfs0
@@ -347,11 +504,11 @@ imx_runtime_libs=(
     libspa-0.2-bluetooth
 
     # GLib runtime (gstreamer, GTK, and other components link libglib)
-    libglib2.0-0
+    libglib2.0-0t64
 
     # Display runtime libs
     libpixman-1-0
-    libpng16-16
+    libpng16-16t64
     libcairo2
     libcairo-gobject2
     libpango-1.0-0
@@ -370,20 +527,16 @@ imx_runtime_libs=(
     libxdamage1
     libxcvt0
     libxv1
-    libbsd0
     libpciaccess0
 
     # GTK runtime
-    libgtk-3-0
+    libgtk-3-0t64
     librsvg2-2
     librsvg2-common
     libgdk-pixbuf-2.0-0
 
     # Weston compositor system deps (weston compiled from source but links these)
-    libsystemd0
-    libudev1
     libseat1
-    libpam0g
 
     # Input / event handling
     libinput10
@@ -394,19 +547,19 @@ imx_runtime_libs=(
     libcjson1
     libtinyxml2-11
     libjsoncpp26
-    libprotobuf32
+    libprotobuf32t64
 
     # Network libs runtime (tsntool, dpdk/pcap)
     libnl-3-200
     libnl-genl-3-200
-    libpcap0.8
+    libpcap0.8t64
 
     # Audio runtime libs
-    libasound2
+    libasound2t64
     libsbc1
     libpulse0
     libflac14
-    libmpg123-0
+    libmpg123-0t64
     libmp3lame0
     libspeex1
     libogg0
@@ -414,24 +567,22 @@ imx_runtime_libs=(
     libtheora0
     libsndfile1
     libbluetooth3
-    libpipewire-0.3-0
+    libpipewire-0.3-0t64
 
     # libcamera runtime deps (libcamera compiled from source but links these)
     libusb-1.0-0
-    libevent-2.1-7
+    libevent-2.1-7t64
     libyaml-0-2
-    libgnutls30
 
     # Multimedia codec / container runtime libs
     libsoup-3.0-0
     libwebp7
-    libbz2-1.0
     libjpeg62-turbo
-    libcurl4
-    liborc-0.4-0
+    libcurl4t64
+    liborc-0.4-0t64
     libtag2
     libgudev-1.0-0
-    libv4l-0
+    libv4l-0t64
 
     # 3D / GPU demo framework runtime libs (gtec_demo_framework)
     libfmt10
@@ -447,7 +598,7 @@ imx_runtime_libs=(
 
     # Qt runtime
     qtwayland5
-    libqt6core6 libqt6gui6 libqt6widgets6 libqt6waylandclient6
+    libqt6core6t64 libqt6gui6 libqt6widgets6 libqt6waylandclient6
     libqt6qml6 libqt6quick6 libqt6qmlmodels6
 
     # Python GObject bindings (runtime, for nnstreamer python support)
@@ -462,19 +613,117 @@ imx_runtime_libs=(
     python3-flatbuffers
 
     # perf runtime deps (perf tool builds for both iMX and LS)
-    libreadline8
     libdbus-1-3
     libtraceevent1
     libtracefs1
-    libelf1
-    libdw1
+    libdw1t64
     libunwind8
     libperl5.40
     libncursesw6
+
+    # Extra system libraries (Debian standard installation baseline)
+    libapparmor1
+    libbpf1
+    libcap2-bin
+    libcbor0.10
+    libc-l10n
+    libcom-err2
+    libedit2
+    libelf1t64
+    libexpat1
+    libext2fs2t64
+    libfdisk1
+    libfido2-1
+    libfstrm0
+    libgdbm6t64
+    libgdbm-compat4t64
+    libgnutls30t64
+    libgssapi-krb5-2
+    libidn2-0
+    libjansson4
+    libjemalloc2
+    libjson-c5
+    libk5crypto3
+    libkeyutils1
+    libkmod2
+    libkrb5-3
+    libkrb5support0
+    liblmdb0
+    liblocale-gettext-perl
+    liblockfile-bin
+    liblsof0
+    libmagic1t64
+    libmagic-mgc
+    libmaxminddb0
+    libnewt0.52
+    libnftables1
+    libnftnl11
+    libnghttp2-14
+    libnss-systemd
+    libp11-kit0
+    libpam-systemd
+    libpam-wtmpdb
+    libpci3
+    libpipeline1
+    libpopt0
+    libproc2-0
+    libprotobuf-c1
+    libpsl5t64
+    libpython3.13-minimal
+    libpython3.13-stdlib
+    libpython3-stdlib
+    libreadline8t64
+    libslang2
+    libss2
+    libsystemd-shared
+    libtasn1-6
+    libtext-charwidth-perl
+    libtext-iconv-perl
+    libtext-wrapi18n-perl
+    libtirpc3t64
+    libtirpc-common
+    libuchardet0
+    libunistring5
+    liburcu8t64
+    libuv1t64
+    libwtmpdb0
+    libxtables12
 )
 
 # --- All remaining runtime tools / applications ---
 imx_runtime_tools=(
+    # -----------------------------------------------------------------------
+    # Packages from base_pkgs (minimal functional rootfs base)
+    # -----------------------------------------------------------------------
+    # Init / service management
+    init systemd systemd-sysv systemd-timesyncd
+
+    # Core system / device utilities
+    udev lshw file zstd
+    # psmisc - already present below
+
+    # Disk / filesystem tools
+    parted fdisk dosfstools
+
+    # Networking (clients, tools, DHCP)
+    iputils-ping isc-dhcp-client iproute2 ethtool wget curl
+    # net-tools - already present below
+
+    # SSH remote access
+    openssh-server openssh-client
+
+    # Security / credentials
+    ca-certificates sudo keyutils
+
+    # locales - already present below
+
+    # Editors / interactive tools
+    vim htop
+
+    # Package management / binary helpers
+    patchelf
+    # -----------------------------------------------------------------------
+
     # Wayland utilities (weston compiled from source; tools below are not)
     wayland-utils
 
@@ -525,5 +774,81 @@ imx_runtime_tools=(
     chromium
     systemd-resolved
     iw
-)
 
+    # Extra tools / applications (Debian standard installation baseline)
+    adduser
+    apt-listchanges
+    apt-utils
+    bash-completion
+    bind9-dnsutils
+    bind9-host
+    bsdextrautils
+    bzip2
+    cpio
+    cron
+    cron-daemon-common
+    dbus
+    dbus-bin
+    dbus-daemon
+    dbus-session-bus-common
+    dbus-system-bus-common
+    debconf-i18n
+    debian-faq
+    dhcpcd-base
+    distro-info-data
+    dmidecode
+    doc-debian
+    e2fsprogs
+    gettext-base
+    groff-base
+    ifupdown
+    inetutils-telnet
+    kmod
+    krb5-locales
+    less
+    linux-sysctl-defaults
+    logrotate
+    logsave
+    lsof
+    man-db
+    manpages
+    media-types
+    nano
+    ncurses-term
+    netbase
+    netcat-traditional
+    nftables
+    openssl
+    pci.ids
+    perl
+    perl-modules-5.40
+    procps
+    python3
+    python3.13
+    python3.13-minimal
+    python3-apt
+    python3-certifi
+    python3-chardet
+    python3-charset-normalizer
+    python3-debconf
+    python3-debian
+    python3-debianbts
+    python3-idna
+    python3-minimal
+    python3-reportbug
+    python3-requests
+    python3-urllib3
+    python-apt-common
+    readline-common
+    reportbug
+    sensible-utils
+    traceroute
+    ucf
+    util-linux-extra
+    vim-common
+    vim-tiny
+    wamerican
+    whiptail
+    wtmpdb
+    xz-utils
+)

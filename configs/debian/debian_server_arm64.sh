@@ -9,12 +9,20 @@ KEYRING="/usr/share/keyrings/debian-archive-keyring.gpg"
 DEBIAN_MIRRORS="${DEBIAN_MIRRORS:-http://deb.debian.org/debian}"
 IFS=' ' read -r -a MIRRORS <<< "$DEBIAN_MIRRORS"
 
-PACKAGES=()
+
 if [ $# -gt 1 ]; then
-  EXTRA_PACKAGES=("${@:2}")
-  PACKAGES+=("${EXTRA_PACKAGES[@]}")
+    mapfile -t PACKAGES < <(
+        printf '%s\n' "${@:2}" |
+        awk 'NF && !seen[$0]++'
+    )
+else
+    PACKAGES=()
 fi
-PACKAGES=($(printf '%s\n' "${PACKAGES[@]}" | awk '!seen[$0]++'))
+
+INCLUDE_OPT=()
+if [ "${#PACKAGES[@]}" -gt 0 ]; then
+	INCLUDE_OPT=(--include="$(IFS=,; echo "${PACKAGES[*]}")")
+fi
 
 #echo "Packages to install: $(IFS=,; echo "${PACKAGES[*]}")"
 
@@ -23,7 +31,7 @@ echo "sources.list: ${MIRRORS[@]}"
 # echo "$(IFS=,; echo "${PACKAGES[*]}")"
 
 mmdebstrap \
-  --arch=$ARCH \
+  --arch="$ARCH" \
   --aptopt='Acquire::Retries=5' \
   --aptopt='Acquire::Queue-Mode=access' \
   --aptopt='Acquire::http::Pipeline-Depth=200' \
@@ -36,11 +44,11 @@ mmdebstrap \
   --aptopt='DPkg::Options::=--force-unsafe-io' \
   --aptopt='Dpkg::Progress-Fancy=1' \
   --skip=download/bytecode \
-  --variant=standard \
+  --variant=minbase \
   --components=main,contrib \
   --keyring="$KEYRING" \
   --mode=auto \
-  --include="$(IFS=,; echo "${PACKAGES[*]}")" \
+  "${INCLUDE_OPT[@]}" \
   "$SUITE" \
   "$ROOTDIR" \
   "${MIRRORS[@]}"

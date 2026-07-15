@@ -8,31 +8,39 @@
 # depend: libflatbuffers-dev on target
 
 # COMPATIBLE_MACHINE: imx93
+#
+# Yocto-like out-of-tree build. DEPENDS: flatbuffers. Builds against a PRIVATE
+# recipe-sysroot = base sysroot + dependency pkgroots and installs only into
+# its own pkgroot (Yocto ${D}). The base sysroot is never modified.
+# See include/pkgbuild.mk.
 
 PYTHON_SITEPACKAGES_DIR = "/usr/lib/python3/dist-packages"
 
+$(eval $(call pkg_dirs,ethosu_driver_stack,apps/ml))
+ethosu_driver_stack_SYSROOT := $(PKG_WORK_DIR)/ethosu_driver_stack/recipe-sysroot
 
 ethosu_driver_stack: flatbuffers
 	@$(call download_repo,ethosu_driver_stack,apps/ml)
 	 $(call patch_apply,ethosu_driver_stack,apps/ml)
 	 $(call fbprint_b,"ethosu_driver_stack")
-	 cd $(MLDIR)/ethosu_driver_stack
+	 $(call pkg_make_sysroot,ethosu_driver_stack,flatbuffers)
+	 $(call pkg_prepare_build,ethosu_driver_stack)
+	 cd $(ethosu_driver_stack_S)
 	 export CC="$(CROSS_COMPILE)gcc"
 	 export CXX="$(CROSS_COMPILE)g++"
-	 export LDFLAGS="--sysroot=$(RFSDIR) -L$(RFSDIR)/usr/lib"
-	 export CPPFLAGS="--sysroot=$(RFSDIR) -I$(RFSDIR)/usr/include"
-	 rm -rf build_$(DISTROTYPE)_$(ARCH)
-	 mkdir -p build_$(DISTROTYPE)_$(ARCH)/dist
-	 cmake  -S $(MLDIR)/ethosu_driver_stack \
-		-B $(MLDIR)/ethosu_driver_stack/build_$(DISTROTYPE)_$(ARCH) $(LOG_MUTE)
-	 $(MAKE) -C build_$(DISTROTYPE)_$(ARCH) $(LOG_MUTE)
-	 cmake --install build_$(DISTROTYPE)_$(ARCH) --prefix /usr --strip $(LOG_MUTE)
+	 export LDFLAGS="--sysroot=$(ethosu_driver_stack_SYSROOT) -L$(ethosu_driver_stack_SYSROOT)/usr/lib"
+	 export CPPFLAGS="--sysroot=$(ethosu_driver_stack_SYSROOT) -I$(ethosu_driver_stack_SYSROOT)/usr/include"
+	 mkdir -p $(ethosu_driver_stack_B)/dist
+	 cmake  -S $(ethosu_driver_stack_S) \
+		-B $(ethosu_driver_stack_B) $(LOG_MUTE)
+	 $(MAKE) -C $(ethosu_driver_stack_B) $(LOG_MUTE)
+	 DESTDIR=$(ethosu_driver_stack_PKGROOT) cmake --install $(ethosu_driver_stack_B) --prefix /usr --strip $(LOG_MUTE)
 	 NO_FETCH_BUILD=1 \
-	 STAGING_INCDIR=$(RFSDIR)/usr/include \
-	 STAGING_LIBDIR=$(RFSDIR)/usr/lib \
-	 python3 setup.py bdist_wheel --verbose --dist-dir build_$(DISTROTYPE)_$(ARCH)/dist build_ext \
-		 --library-dirs build_$(DISTROTYPE)_$(ARCH)/driver_library $(LOG_MUTE)
-	 mkdir -p $(DESTDIR)/$(PYTHON_SITEPACKAGES_DIR)/ethosu
-	 cp -f build/lib.linux-*-cpython*/ethosu/interpreter.cpython-*-linux-gnu.so $(DESTDIR)/$(PYTHON_SITEPACKAGES_DIR)/ethosu
-	 rename -f "s/x86_64/aarch64/" $(DESTDIR)/$(PYTHON_SITEPACKAGES_DIR)/ethosu/*.so
+	 STAGING_INCDIR=$(ethosu_driver_stack_SYSROOT)/usr/include \
+	 STAGING_LIBDIR=$(ethosu_driver_stack_SYSROOT)/usr/lib \
+	 python3 setup.py bdist_wheel --verbose --dist-dir $(ethosu_driver_stack_B)/dist build_ext \
+		 --library-dirs $(ethosu_driver_stack_B)/driver_library $(LOG_MUTE)
+	 mkdir -p $(ethosu_driver_stack_PKGROOT)/$(PYTHON_SITEPACKAGES_DIR)/ethosu
+	 cp -f build/lib.linux-*-cpython*/ethosu/interpreter.cpython-*-linux-gnu.so $(ethosu_driver_stack_PKGROOT)/$(PYTHON_SITEPACKAGES_DIR)/ethosu
+	 rename -f "s/x86_64/aarch64/" $(ethosu_driver_stack_PKGROOT)/$(PYTHON_SITEPACKAGES_DIR)/ethosu/*.so
 	 $(call fbprint_d,"ethosu_driver_stack")

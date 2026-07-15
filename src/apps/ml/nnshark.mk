@@ -5,22 +5,31 @@
 # A GStreamer NNstreamer pipelines real-time profiling plugin
 
 # Depend: gstreamer1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-bad libgpuperfcnt perf
+#
+# Yocto-like build. DEPENDS: gst_plugins_bad, libgpuperfcnt. Builds against a
+# PRIVATE recipe-sysroot = base sysroot + dependency pkgroots and installs only
+# into its own pkgroot (Yocto ${D}). The base sysroot is never modified.
+# See include/pkgbuild.mk.
 
-#nnshark:
+$(eval $(call pkg_dirs,nnshark,apps/ml))
+nnshark_SYSROOT := $(PKG_WORK_DIR)/nnshark/recipe-sysroot
+
 nnshark: gst_plugins_bad libgpuperfcnt
 	@$(call download_repo,nnshark,apps/ml,submod)
 	 $(call patch_apply,nnshark,apps/ml)
 	 $(call fbprint_b,"nnshark")
-	 export CPPFLAGS="-I$(DESTDIR)/usr/include"
-	 export LDFLAGS="-L$(DESTDIR)/usr/lib -Wl,-rpath-link,$(DESTDIR)/usr/lib"
-	 cd $(MLDIR)/nnshark
+	 $(call pkg_make_sysroot,nnshark,gst_plugins_bad libgpuperfcnt)
+	 $(call pkg_prepare_build,nnshark)
+	 export CPPFLAGS="-I$(nnshark_SYSROOT)/usr/include"
+	 export LDFLAGS="-L$(nnshark_SYSROOT)/usr/lib -Wl,-rpath-link,$(nnshark_SYSROOT)/usr/lib"
+	 cd $(nnshark_S)
 	 sed -i 's/--exclude=gtkdocize//' autogen.sh
 	 ./autogen.sh --noconfigure --prefix=/usr --host=aarch64-linux-gnu $(LOG_MUTE)
-	 ./configure CC="$(CROSS_COMPILE)gcc --sysroot=$(RFSDIR)" \
+	 ./configure CC="$(CROSS_COMPILE)gcc --sysroot=$(nnshark_SYSROOT)" \
 	 	--host=aarch64-linux-gnu \
 		--disable-graphviz \
 		--disable-gtk-doc \
 		--prefix=/usr $(LOG_MUTE)
 	 $(MAKE) $(LOG_MUTE)
-	 $(MAKE) install $(LOG_MUTE)
+	 $(MAKE) install DESTDIR=$(nnshark_PKGROOT) $(LOG_MUTE)
 	 $(call fbprint_d,"nnshark")

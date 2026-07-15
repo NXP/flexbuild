@@ -6,33 +6,31 @@
 
 # DEPEND: tensorflow-lite ethosu-driver-stack libpython3.13-dev
 #
-# TFLITE_BUILD_DIR was defined in src/apps/ml/tflite_neutron_delegate.mk as:
-# TFLITE_BUILD_DIR = "$(MLDIR)"/tflite/build_debian_arm64
+# TFLITE_BUILD_DIR is defined in src/apps/ml/tflite.mk as the tflite
+# out-of-tree build dir ($(tflite_B)).
 #
+# Yocto-like out-of-tree build. DEPENDS: tflite, ethosu_driver_stack. Builds
+# against a PRIVATE recipe-sysroot = base sysroot + dependency pkgroots and
+# installs only into its own pkgroot (Yocto ${D}). The base sysroot is never
+# modified. See include/pkgbuild.mk.
 
+$(eval $(call pkg_dirs,tflite_ethosu_delegate,apps/ml))
+tflite_ethosu_delegate_SYSROOT := $(PKG_WORK_DIR)/tflite_ethosu_delegate/recipe-sysroot
 
-#tflite_ethosu_delegate:
 tflite_ethosu_delegate: tflite ethosu_driver_stack
 	@$(call download_repo,tflite_ethosu_delegate,apps/ml)
 	$(call patch_apply,tflite_ethosu_delegate,apps/ml)
 	$(call fbprint_b,"tflite_ethosu_delegate")
-	cd $(MLDIR)/tflite_ethosu_delegate
-	export CC="$(CROSS_COMPILE)gcc --sysroot=$(RFSDIR)"
-	export CXX="$(CROSS_COMPILE)g++ --sysroot=$(RFSDIR)"
-	export CXXFLAGS="-O2 -pipe -g -fPIC -feliminate-unused-debug-types -I$(DESTDIR)/usr/include"
+	$(call pkg_make_sysroot,tflite_ethosu_delegate,tflite ethosu_driver_stack)
+	$(call pkg_prepare_build,tflite_ethosu_delegate)
+	cd $(tflite_ethosu_delegate_S)
+	export CC="$(CROSS_COMPILE)gcc --sysroot=$(tflite_ethosu_delegate_SYSROOT)"
+	export CXX="$(CROSS_COMPILE)g++ --sysroot=$(tflite_ethosu_delegate_SYSROOT)"
+	export CXXFLAGS="-O2 -pipe -g -fPIC -feliminate-unused-debug-types -I$(tflite_ethosu_delegate_SYSROOT)/usr/include"
 	export CMAKE_TLS_VERIFY=0
 	ln -sf /usr/aarch64-linux-gnu/lib/ld-linux-aarch64.so.1 /lib/ld-linux-aarch64.so.1
-	if [ -d "build_$(DISTROTYPE)_$(ARCH)" ]; then
-		cmake --build build_$(DISTROTYPE)_$(ARCH) --target clean &>/dev/null || :
-		cd build_$(DISTROTYPE)_$(ARCH)
-		rm -rf CMakeCache.txt Makefile cmake_install.cmake compile_commands.json \
-			CMakeFiles bin lib/*.so* lib/*.a \
-			example_proto_generated examples/*.o tools/*.o tmp/*
-		find . -type d -name "CMakeFiles" -exec rm -rf {} + &>/dev/null || :
-		cd ..
-	fi
-	cmake  -S $(MLDIR)/tflite_ethosu_delegate \
-		-B build_$(DISTROTYPE)_$(ARCH) -Wno-dev \
+	cmake  -S $(tflite_ethosu_delegate_S) \
+		-B $(tflite_ethosu_delegate_B) -Wno-dev \
 		-DPSIMD_SOURCE_DIR=$(TFLITE_BUILD_DIR)/psimd-source \
 		-DFP16_SOURCE_DIR=$(TFLITE_BUILD_DIR)/FP16-source \
 		-DFXDIV_SOURCE_DIR=$(TFLITE_BUILD_DIR)/FXdiv-source \
@@ -46,14 +44,14 @@ tflite_ethosu_delegate: tflite ethosu_driver_stack
 		-DFETCHCONTENT_SOURCE_DIR_CPUINFO=$(TFLITE_BUILD_DIR)/cpuinfo \
 		-DFETCHCONTENT_SOURCE_DIR_EIGEN=$(TFLITE_BUILD_DIR)/eigen \
 		-DFETCHCONTENT_FULLY_DISCONNECTED=OFF \
-		-DFETCHCONTENT_SOURCE_DIR_TENSORFLOW=$(MLDIR)/tflite \
-		-DTFLITE_LIB_LOC=$(DESTDIR)/usr/lib/libtensorflow-lite.so \
-		-DPython_INCLUDE_DIRS=$(RFSDIR)/usr/include/python3.13 \
-		-DPython_EXECUTABLE=$(RFSDIR)/usr/bin/python3.13 \
-		-DPython_LIBRARY=$(RFSDIR)/usr/lib/aarch64-linux-gnu/libpython3.13.so $(LOG_MUTE)
-	$(MAKE) -C build_$(DISTROTYPE)_$(ARCH) ethosu_delegate $(LOG_MUTE)
-	$(CROSS_COMPILE)strip build_$(DISTROTYPE)_$(ARCH)/libethosu_delegate.so
-	mkdir -p $(DESTDIR)/usr/lib
-	install -m 0644 build_$(DISTROTYPE)_$(ARCH)/libethosu_delegate.so $(DESTDIR)/usr/lib
+		-DFETCHCONTENT_SOURCE_DIR_TENSORFLOW=$(tflite_S) \
+		-DTFLITE_LIB_LOC=$(tflite_ethosu_delegate_SYSROOT)/usr/lib/libtensorflow-lite.so \
+		-DPython_INCLUDE_DIRS=$(tflite_ethosu_delegate_SYSROOT)/usr/include/python3.13 \
+		-DPython_EXECUTABLE=$(tflite_ethosu_delegate_SYSROOT)/usr/bin/python3.13 \
+		-DPython_LIBRARY=$(tflite_ethosu_delegate_SYSROOT)/usr/lib/aarch64-linux-gnu/libpython3.13.so $(LOG_MUTE)
+	$(MAKE) -C $(tflite_ethosu_delegate_B) ethosu_delegate $(LOG_MUTE)
+	$(CROSS_COMPILE)strip $(tflite_ethosu_delegate_B)/libethosu_delegate.so
+	mkdir -p $(tflite_ethosu_delegate_PKGROOT)/usr/lib
+	install -m 0644 $(tflite_ethosu_delegate_B)/libethosu_delegate.so $(tflite_ethosu_delegate_PKGROOT)/usr/lib
 	rm -f /lib/ld-linux-aarch64.so.1
 	$(call fbprint_d,"tflite_ethosu_delegate")

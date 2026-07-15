@@ -5,13 +5,20 @@
 # The eiq examples based on tf-lite on imx93evk
 
 # RDEPENDS: python3 python3-numpy python3-pillow python3-requests python3-opencv tensorflow-lite
+#
+# Yocto-like build. No package dependencies; installs only into its own
+# pkgroot (Yocto ${D}). The base sysroot is never modified.
+# See include/pkgbuild.mk.
 
+$(eval $(call pkg_dirs,eiq_examples,apps/ml))
 
 eiq_examples:
 	@$(call download_repo,eiq_examples,apps/ml)
 	 $(call patch_apply,eiq_examples,apps/ml)
 	 $(call fbprint_b,"eiq_examples")
-	 cd $(MLDIR)/eiq_examples
-	 install -d $(DESTDIR)/usr/bin/eiq-examples
-	 cp -rfa * $(DESTDIR)/usr/bin/eiq-examples
+	 $(call pkg_check_sysroot,eiq_examples)
+	 $(call pkg_prepare_build,eiq_examples)
+	 cd $(eiq_examples_S)
+	 install -d $(eiq_examples_PKGROOT)/usr/bin/eiq-examples
+	 cp -rfa * $(eiq_examples_PKGROOT)/usr/bin/eiq-examples
 	 $(call fbprint_d,"eiq_examples")

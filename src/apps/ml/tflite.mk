@@ -9,15 +9,25 @@
 # libpython3.13-dev python3-pybind11 on target
 
 # run ./benchmark_model --external_delegate_path=<patch_to_libvx_delegate.so> --graph=<tflite_model.tflite>
-
+#
+# Yocto-like out-of-tree build. DEPENDS: flatbuffers. Builds against a PRIVATE
+# recipe-sysroot = base sysroot + dependency pkgroots and installs only into
+# its own pkgroot (Yocto ${D}). The base sysroot is never modified.
+# See include/pkgbuild.mk.
 
 TFLITE_VERSION = tensorflow-lite-2.19.0
-TFLITE_BUILD_DIR = "$(MLDIR)"/tflite/build_debian_arm64
+
+$(eval $(call pkg_dirs,tflite,apps/ml))
+tflite_SYSROOT := $(PKG_WORK_DIR)/tflite/recipe-sysroot
+# out-of-tree build dir shared with the delegate recipes below
+TFLITE_BUILD_DIR = $(tflite_B)
 
 tflite: flatbuffers
 	@$(call download_repo,tflite,apps/ml)
 	 $(call patch_apply,tflite,apps/ml)
-	 cd $(MLDIR)/tflite
+	 $(call pkg_make_sysroot,tflite,flatbuffers)
+	 $(call pkg_prepare_build,tflite)
+	 cd $(tflite_S)
 	 if [ ! -f $(FBDIR)/dl/mobilenet.tgz ]; then
 		$(call dl_by_wget,model_mobv1,mobilenet.tgz)
 	 fi
@@ -25,22 +35,12 @@ tflite: flatbuffers
 		 tar xf $(FBDIR)/dl/mobilenet.tgz
 	 fi
 	 $(call fbprint_b,"tensorflow-lite")
-	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(RFSDIR)"
-	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(RFSDIR)"
+	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(tflite_SYSROOT)"
+	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(tflite_SYSROOT)"
 	 export CMAKE_TLS_VERIFY=0
-	 if [ -d "build_$(DISTROTYPE)_$(ARCH)" ]; then
-		cmake --build build_$(DISTROTYPE)_$(ARCH) --target clean &>/dev/null || :
-		cd build_$(DISTROTYPE)_$(ARCH)
-		rm -rf CMakeCache.txt Makefile cmake_install.cmake compile_commands.json \
-			CMakeFiles bin lib/*.so* lib/*.a \
-			example_proto_generated examples/*.o \
-			tools/*.o tmp/*
-		find . -type d -name "CMakeFiles" -exec rm -rf {} + &>/dev/null || :
-		cd ..
-	 fi
 	 cmake  -S tensorflow/lite \
-		-B build_$(DISTROTYPE)_$(ARCH) \
-		-DFETCHCONTENT_BASE_DIR="$(MLDIR)/tflite/build_$(DISTROTYPE)_$(ARCH)/_deps" \
+		-B $(tflite_B) \
+		-DFETCHCONTENT_BASE_DIR="$(tflite_B)/_deps" \
 		-DCMAKE_POLICY_DEFAULT_CMP0169=OLD \
 		-DCMAKE_POLICY_DEFAULT_CMP0177=OLD \
 		-DCMAKE_BUILD_TYPE=release \
@@ -59,39 +59,40 @@ tflite: flatbuffers
 		-DTFLITE_ENABLE_XNNPACK=on \
 		-DTFLITE_PYTHON_WRAPPER_BUILD_CMAKE2=on \
 		-DTFLITE_ENABLE_EXTERNAL_DELEGATE=on $(LOG_MUTE)
-	 VERBOSE=0 cmake --build build_$(DISTROTYPE)_$(ARCH) --target all -- benchmark_model label_image $(LOG_MUTE)
-	 cd build_$(DISTROTYPE)_$(ARCH)
+	 VERBOSE=0 cmake --build $(tflite_B) --target all -- benchmark_model label_image $(LOG_MUTE)
+	 cd $(tflite_B)
 	 CI_BUILD_PYTHON=python3 BUILD_NUM_JOBS=$(JOBS) \
-	   $(MLDIR)/tflite/tensorflow/lite/tools/pip_package/build_pip_package_with_cmake2.sh aarch64 $(LOG_MUTE)
+	   $(tflite_S)/tensorflow/lite/tools/pip_package/build_pip_package_with_cmake2.sh aarch64 $(LOG_MUTE)
 	 $(CROSS_COMPILE)strip libtensorflow-lite.so*
-	 cp -Pf libtensorflow-lite.so* $(DESTDIR)/usr/lib
-	 install -d $(DESTDIR)/usr/include/tensorflow/lite
-	 install -d $(DESTDIR)/usr/share/pkgconfig
-	 install -d $(DESTDIR)/usr/include/tensorflow/core/public
-	 install -d $(DESTDIR)/usr/include/tensorflow/core/platform
-	 install -d $(DESTDIR)/usr/include/tsl/platform
-	 install -d $(DESTDIR)/usr/lib/python3/dist-packages
-	 install -d $(DESTDIR)/usr/lib/pkgconfig
-	 cd $(MLDIR)/tflite/tensorflow/lite
-	 find . -name "*.h" | xargs -I {} cp -af {} $(DESTDIR)/usr/include/tensorflow/lite
-	 cp -af $(MLDIR)/tflite/tensorflow/core/public/version.h $(DESTDIR)/usr/include/tensorflow/core/public
-	 rsync -avz $(MLDIR)/tflite/tensorflow/* $(DESTDIR)/usr/include/tensorflow/ $(LOG_MUTE)
-	 cp -af $(FBDIR)/src/system/pkgconfig/tensorflow2-lite.pc $(DESTDIR)/usr/lib/pkgconfig
+	 mkdir -p $(tflite_PKGROOT)/usr/lib
+	 cp -Pf libtensorflow-lite.so* $(tflite_PKGROOT)/usr/lib
+	 install -d $(tflite_PKGROOT)/usr/include/tensorflow/lite
+	 install -d $(tflite_PKGROOT)/usr/share/pkgconfig
+	 install -d $(tflite_PKGROOT)/usr/include/tensorflow/core/public
+	 install -d $(tflite_PKGROOT)/usr/include/tensorflow/core/platform
+	 install -d $(tflite_PKGROOT)/usr/include/tsl/platform
+	 install -d $(tflite_PKGROOT)/usr/lib/python3/dist-packages
+	 install -d $(tflite_PKGROOT)/usr/lib/pkgconfig
+	 cd $(tflite_S)/tensorflow/lite
+	 find . -name "*.h" | xargs -I {} cp -af {} $(tflite_PKGROOT)/usr/include/tensorflow/lite
+	 cp -af $(tflite_S)/tensorflow/core/public/version.h $(tflite_PKGROOT)/usr/include/tensorflow/core/public
+	 rsync -avz $(tflite_S)/tensorflow/* $(tflite_PKGROOT)/usr/include/tensorflow/ $(LOG_MUTE)
+	 cp -af $(FBDIR)/src/system/pkgconfig/tensorflow2-lite.pc $(tflite_PKGROOT)/usr/lib/pkgconfig
 	 $(call fbprint_n,"install examples")
-	 install -d $(DESTDIR)/usr/bin/$(TFLITE_VERSION)/examples
-	 cd $(MLDIR)/tflite/build_$(DISTROTYPE)_$(ARCH)
+	 install -d $(tflite_PKGROOT)/usr/bin/$(TFLITE_VERSION)/examples
+	 cd $(tflite_B)
 	 $(CROSS_COMPILE)strip examples/label_image/label_image tools/benchmark/benchmark_model \
 	     tools/evaluation/{coco_object_detection_run_eval,imagenet_image_classification_run_eval,inference_diff_run_eval}
-	 install -m 0555 examples/label_image/label_image $(DESTDIR)/usr/bin/$(TFLITE_VERSION)/examples
-	 install -m 0555 tools/benchmark/benchmark_model $(DESTDIR)/usr/bin/$(TFLITE_VERSION)/examples
+	 install -m 0555 examples/label_image/label_image $(tflite_PKGROOT)/usr/bin/$(TFLITE_VERSION)/examples
+	 install -m 0555 tools/benchmark/benchmark_model $(tflite_PKGROOT)/usr/bin/$(TFLITE_VERSION)/examples
 	 install -m 0555 tools/evaluation/{coco_object_detection_run_eval,imagenet_image_classification_run_eval,inference_diff_run_eval} \
-		 $(DESTDIR)/usr/bin/$(TFLITE_VERSION)/examples
+		 $(tflite_PKGROOT)/usr/bin/$(TFLITE_VERSION)/examples
 	 $(call fbprint_n,"install label_image data")
-	 cp -af $(MLDIR)/tflite/tensorflow/lite/examples/label_image/testdata/grace_hopper.bmp $(DESTDIR)/usr/bin/$(TFLITE_VERSION)/examples
-	 cp -af $(MLDIR)/tflite/tensorflow/lite/java/ovic/src/testdata/labels.txt $(DESTDIR)/usr/bin/$(TFLITE_VERSION)/examples
+	 cp -af $(tflite_S)/tensorflow/lite/examples/label_image/testdata/grace_hopper.bmp $(tflite_PKGROOT)/usr/bin/$(TFLITE_VERSION)/examples
+	 cp -af $(tflite_S)/tensorflow/lite/java/ovic/src/testdata/labels.txt $(tflite_PKGROOT)/usr/bin/$(TFLITE_VERSION)/examples
 	 $(call fbprint_n,"install mobilenet tflite file python example and pip package")
-	 cp -af $(MLDIR)/tflite/mobilenet_*.tflite $(DESTDIR)/usr/bin/$(TFLITE_VERSION)/examples
-	 cp -af $(MLDIR)/tflite/tensorflow/lite/examples/python/label_image.py $(DESTDIR)/usr/bin/$(TFLITE_VERSION)/examples
-	 pip3 install --ignore-installed --disable-pip-version-check -vvv --platform linux_aarch64 -t $(DESTDIR)/usr/lib/python3/dist-packages \
-		--no-cache-dir --upgrade --no-deps $(MLDIR)/tflite/build_$(DISTROTYPE)_$(ARCH)/tflite_pip/dist/tflite_runtime-*.whl $(LOG_MUTE)
+	 cp -af $(tflite_S)/mobilenet_*.tflite $(tflite_PKGROOT)/usr/bin/$(TFLITE_VERSION)/examples
+	 cp -af $(tflite_S)/tensorflow/lite/examples/python/label_image.py $(tflite_PKGROOT)/usr/bin/$(TFLITE_VERSION)/examples
+	 pip3 install --ignore-installed --disable-pip-version-check -vvv --platform linux_aarch64 -t $(tflite_PKGROOT)/usr/lib/python3/dist-packages \
+		--no-cache-dir --upgrade --no-deps $(tflite_B)/tflite_pip/dist/tflite_runtime-*.whl $(LOG_MUTE)
 	 $(call fbprint_d,"tflite")

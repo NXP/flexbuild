@@ -3,34 +3,30 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 # DEPEND: tensorflow-lite neutron
+#
+# Yocto-like out-of-tree build. DEPENDS: tflite, neutron. Builds against a
+# PRIVATE recipe-sysroot = base sysroot + dependency pkgroots and installs only
+# into its own pkgroot (Yocto ${D}). The base sysroot is never modified.
+# TFLITE_BUILD_DIR is defined in src/apps/ml/tflite.mk. See include/pkgbuild.mk.
 
+$(eval $(call pkg_dirs,tflite_neutron_delegate,apps/ml))
+tflite_neutron_delegate_SYSROOT := $(PKG_WORK_DIR)/tflite_neutron_delegate/recipe-sysroot
 
-#tflite_neutron_delegate:
 tflite_neutron_delegate: tflite neutron
 	@$(call download_repo,tflite_neutron_delegate,apps/ml)
 	$(call patch_apply,tflite_neutron_delegate,apps/ml)
 	$(call fbprint_b,"tflite_neutron_delegate")
-	export CC="$(CROSS_COMPILE)gcc --sysroot=$(RFSDIR)"
-	export CXX="$(CROSS_COMPILE)g++ --sysroot=$(RFSDIR)"
-	export CXXFLAGS="-O2 -pipe -g -fPIC -feliminate-unused-debug-types -I$(DESTDIR)/usr/include"
-	export CFLAGS="-O2 -pipe -g -fPIC -feliminate-unused-debug-types -I$(DESTDIR)/usr/include"
+	$(call pkg_make_sysroot,tflite_neutron_delegate,tflite neutron)
+	$(call pkg_prepare_build,tflite_neutron_delegate)
+	export CC="$(CROSS_COMPILE)gcc --sysroot=$(tflite_neutron_delegate_SYSROOT)"
+	export CXX="$(CROSS_COMPILE)g++ --sysroot=$(tflite_neutron_delegate_SYSROOT)"
+	export CXXFLAGS="-O2 -pipe -g -fPIC -feliminate-unused-debug-types -I$(tflite_neutron_delegate_SYSROOT)/usr/include"
+	export CFLAGS="-O2 -pipe -g -fPIC -feliminate-unused-debug-types -I$(tflite_neutron_delegate_SYSROOT)/usr/include"
 	export CMAKE_TLS_VERIFY=0
 	ln -sf /usr/aarch64-linux-gnu/lib/ld-linux-aarch64.so.1 /lib/ld-linux-aarch64.so.1
-	mkdir -p $(RFSDIR)/usr/include/neutron $(RFSDIR)/usr/lib/
-	cp -f $(DESTDIR)/usr/include/neutron/* $(RFSDIR)/usr/include/neutron
-	cp -f $(DESTDIR)/usr/lib/libNeutronDriver* $(RFSDIR)/usr/lib/
-	cd $(MLDIR)/tflite_neutron_delegate
-	if [ -d "build_$(DISTROTYPE)_$(ARCH)" ]; then
-		cmake --build build_$(DISTROTYPE)_$(ARCH) --target clean || true
-		cd build_$(DISTROTYPE)_$(ARCH)
-		rm -rf CMakeCache.txt Makefile cmake_install.cmake compile_commands.json \
-			CMakeFiles bin lib/*.so* lib/*.a \
-			example_proto_generated examples/*.o tools/*.o tmp/*
-		find . -type d -name "CMakeFiles" -exec rm -rf {} + &>/dev/null || :
-		cd ..
-	fi
-	cmake  -S $(MLDIR)/tflite_neutron_delegate \
-		-B build_$(DISTROTYPE)_$(ARCH) \
+	cd $(tflite_neutron_delegate_S)
+	cmake  -S $(tflite_neutron_delegate_S) \
+		-B $(tflite_neutron_delegate_B) \
 		-DPSIMD_SOURCE_DIR=$(TFLITE_BUILD_DIR)/psimd-source \
 		-DKLEIDIAI_SOURCE_DIR=$(TFLITE_BUILD_DIR)/kleidiai-source \
 		-DFP16_SOURCE_DIR=$(TFLITE_BUILD_DIR)/FP16-source \
@@ -49,17 +45,18 @@ tflite_neutron_delegate: tflite neutron
 		-DTFLITE_HOST_TOOLS_DIR="/usr" \
 		-DCMAKE_SYSTEM_PROCESSOR=aarch64 \
 		-DXNNPACK_TARGET_PROCESSOR=arm64 \
-		-DCMAKE_C_FLAGS="-DCPUINFO_ARCH_ARM64=1 -DCPUINFO_ARCH_X86=0 -I$(DESTDIR)/usr/include -L$(DESTDIR)/usr/lib -lNeutronDriver" \
-		-DCMAKE_CXX_FLAGS="-DCPUINFO_ARCH_ARM64=1 -DCPUINFO_ARCH_X86=0 -I$(DESTDIR)/usr/include -L$(DESTDIR)/usr/lib -lNeutronDriver" \
+		-DCMAKE_C_FLAGS="-DCPUINFO_ARCH_ARM64=1 -DCPUINFO_ARCH_X86=0 -I$(tflite_neutron_delegate_SYSROOT)/usr/include -L$(tflite_neutron_delegate_SYSROOT)/usr/lib -lNeutronDriver" \
+		-DCMAKE_CXX_FLAGS="-DCPUINFO_ARCH_ARM64=1 -DCPUINFO_ARCH_X86=0 -I$(tflite_neutron_delegate_SYSROOT)/usr/include -L$(tflite_neutron_delegate_SYSROOT)/usr/lib -lNeutronDriver" \
 		-DCMAKE_BUILD_TYPE=Release \
 		-DFETCHCONTENT_FULLY_DISCONNECTED=OFF \
-		-DFETCHCONTENT_SOURCE_DIR_TENSORFLOW=$(MLDIR)/tflite \
-		-DTENSORFLOW_SOURCE_DIR=$(MLDIR)/tflite \
-		-DTFLITE_LIB_LOC=$(DESTDIR)/usr/lib/libtensorflow-lite.so \
-		-DPython_EXECUTABLE=$(RFSDIR)/usr/bin/python3.13 \
-		-DCMAKE_EXE_LINKER_FLAGS="-L$(DESTDIR)/usr/lib" $(LOG_MUTE)
-	 $(MAKE) -C build_$(DISTROTYPE)_$(ARCH) $(LOG_MUTE)
+		-DFETCHCONTENT_SOURCE_DIR_TENSORFLOW=$(tflite_S) \
+		-DTENSORFLOW_SOURCE_DIR=$(tflite_S) \
+		-DTFLITE_LIB_LOC=$(tflite_neutron_delegate_SYSROOT)/usr/lib/libtensorflow-lite.so \
+		-DPython_EXECUTABLE=$(tflite_neutron_delegate_SYSROOT)/usr/bin/python3.13 \
+		-DCMAKE_EXE_LINKER_FLAGS="-L$(tflite_neutron_delegate_SYSROOT)/usr/lib" $(LOG_MUTE)
+	 $(MAKE) -C $(tflite_neutron_delegate_B) $(LOG_MUTE)
 	 rm -f /lib/ld-linux-aarch64.so.1
-	 $(CROSS_COMPILE)strip build_$(DISTROTYPE)_$(ARCH)/libneutron_delegate.so
-	 install -m 0644 build_$(DISTROTYPE)_$(ARCH)/libneutron_delegate.so $(DESTDIR)/usr/lib
+	 $(CROSS_COMPILE)strip $(tflite_neutron_delegate_B)/libneutron_delegate.so
+	 mkdir -p $(tflite_neutron_delegate_PKGROOT)/usr/lib
+	 install -m 0644 $(tflite_neutron_delegate_B)/libneutron_delegate.so $(tflite_neutron_delegate_PKGROOT)/usr/lib
 	 $(call fbprint_d,"tflite_neutron_delegate")

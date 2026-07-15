@@ -5,33 +5,40 @@
 
 # NNStreamer - Stream Pipeline Paradigm for Neural Network Applications
 # NNStreamer is a GStreamer plugin allowing to construct neural network applications with stream pipeline paradigm.
+#
+# Yocto-like out-of-tree build. DEPENDS: gst_plugins_base, tflite,
+# nnstreamer_edge. Builds against a PRIVATE recipe-sysroot = base sysroot +
+# dependency pkgroots and installs only into its own pkgroot (Yocto ${D}).
+# The base sysroot is never modified. See include/pkgbuild.mk.
 
-#nnstreamer:
+$(eval $(call pkg_dirs,nnstreamer,apps/ml))
+nnstreamer_SYSROOT := $(PKG_WORK_DIR)/nnstreamer/recipe-sysroot
+
 nnstreamer: gst_plugins_base tflite nnstreamer_edge
 	@$(call download_repo,nnstreamer,apps/ml)
 	 $(call patch_apply,nnstreamer,apps/ml)
-	 cd $(MLDIR)/nnstreamer
-	 rm -rf build_debian_arm64
-	 mkdir -p $(DESTDIR)/usr/lib/pkgconfig $(RFSDIR)/usr/lib
-	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(RFSDIR)%g' \
-	     -e 's%@DESTDIR@%$(DESTDIR)%g' $(FBDIR)/src/system/meson.cross > meson.cross
+	 $(call pkg_make_sysroot,nnstreamer,gst_plugins_base tflite nnstreamer_edge)
+	 $(call pkg_prepare_build,nnstreamer)
+	 cd $(nnstreamer_S)
+	 mkdir -p $(nnstreamer_PKGROOT)/usr/lib/pkgconfig
+	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(nnstreamer_SYSROOT)%g' \
+	     -e 's%@DESTDIR@%$(nnstreamer_PKGROOT)%g' $(FBDIR)/src/system/meson.cross > meson.cross
 	 $(call fbprint_b,"nnstreamer")
-	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(RFSDIR) -march=armv8-a+crc+crypto"
-	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(RFSDIR) -march=armv8-a+crc+crypto"
+	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(nnstreamer_SYSROOT) -march=armv8-a+crc+crypto"
+	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(nnstreamer_SYSROOT) -march=armv8-a+crc+crypto"
 	 export CXXFLAGS="-O2 -pipe -g -fPIC -feliminate-unused-debug-types -fcanon-prefix-map"
-	 cp -af $(DESTDIR)/usr/lib/libgsttag-1.0.so* $(RFSDIR)/usr/lib
-	 meson setup build_$(DISTROTYPE)_$(ARCH) \
+	 meson setup $(nnstreamer_B) \
 		--cross-file meson.cross \
 		--prefix=/usr --buildtype=release \
 		--strip \
-		-Dc_args="-I$(DESTDIR)/usr/include -I$(DESTDIR)/usr/local/include -I$(RFSDIR)/usr/include -Wno-declaration-after-statement" \
-		-Dcpp_args="-I$(DESTDIR)/usr/include -I$(DESTDIR)/usr/local/include -I$(RFSDIR)/usr/include \
-				-I$(RFSDIR)/usr/lib/aarch64-linux-gnu/python3-numpy/numpy/_core/include \
-				-I$(MLDIR)/tvm/3rdparty/dmlc-core/include \
-			    -I$(MLDIR)/tflite/build_debian_arm64/abseil-cpp -I$(MLDIR)/tflite \
+		-Dc_args="-I$(nnstreamer_SYSROOT)/usr/include -I$(nnstreamer_SYSROOT)/usr/local/include -Wno-declaration-after-statement" \
+		-Dcpp_args="-I$(nnstreamer_SYSROOT)/usr/include -I$(nnstreamer_SYSROOT)/usr/local/include \
+				-I$(nnstreamer_SYSROOT)/usr/lib/aarch64-linux-gnu/python3-numpy/numpy/_core/include \
+				-I$(tvm_S)/3rdparty/dmlc-core/include \
+			    -I$(tflite_B)/abseil-cpp -I$(tflite_S) \
 			    -Wno-error=comment -Wno-sign-compare -Wno-error=unused-parameter -Wno-error=redundant-decls" \
-		-Dc_link_args="-L$(DESTDIR)/usr/lib -L$(RFSDIR)/usr/lib/aarch64-linux-gnu" \
-		-Dcpp_link_args="-L$(DESTDIR)/usr/lib -L$(RFSDIR)/usr/lib/aarch64-linux-gnu" \
+		-Dc_link_args="-L$(nnstreamer_SYSROOT)/usr/lib -L$(nnstreamer_SYSROOT)/usr/lib/aarch64-linux-gnu" \
+		-Dcpp_link_args="-L$(nnstreamer_SYSROOT)/usr/lib -L$(nnstreamer_SYSROOT)/usr/lib/aarch64-linux-gnu" \
 		-Denable-float16=true \
 		-Denable-test=true \
 		-Dinstall-test=true \
@@ -43,5 +50,5 @@ nnstreamer: gst_plugins_base tflite nnstreamer_edge
 		-Dnnstreamer-edge-support=enabled \
 		-Dtflite2-support=enabled \
 		-Dtvm-support=disabled $(LOG_MUTE)
-	 ninja -C build_$(DISTROTYPE)_$(ARCH) install $(LOG_MUTE)
+	 DESTDIR=$(nnstreamer_PKGROOT) ninja -C $(nnstreamer_B) install $(LOG_MUTE)
 	 $(call fbprint_d,"nnstreamer")

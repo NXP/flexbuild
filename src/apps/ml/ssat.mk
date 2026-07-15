@@ -3,14 +3,22 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 # Shell Script Automated Tester (unit testing executable files)
+#
+# Yocto-like build. No package dependencies; installs only into its own
+# pkgroot (Yocto ${D}). The base sysroot is never modified.
+# See include/pkgbuild.mk.
+
+$(eval $(call pkg_dirs,ssat,apps/ml))
 
 ssat:
 	@$(call download_repo,ssat,apps/ml)
 	 $(call patch_apply,ssat,apps/ml)
 	 $(call fbprint_b,"ssat")
-	 cd $(MLDIR)/ssat
-	 mkdir -p $(DESTDIR)/usr/bin
-	 install -p -m 0755 ssat.sh $(DESTDIR)/usr/bin/
-	 install -p -m 0644 ssat-api.sh $(DESTDIR)/usr/bin/
-	 ln -sf ssat.sh $(DESTDIR)/usr/bin/ssat
+	 $(call pkg_check_sysroot,ssat)
+	 $(call pkg_prepare_build,ssat)
+	 cd $(ssat_S)
+	 mkdir -p $(ssat_PKGROOT)/usr/bin
+	 install -p -m 0755 ssat.sh $(ssat_PKGROOT)/usr/bin/
+	 install -p -m 0644 ssat-api.sh $(ssat_PKGROOT)/usr/bin/
+	 ln -sf ssat.sh $(ssat_PKGROOT)/usr/bin/ssat
 	 $(call fbprint_d,"ssat")

@@ -3,7 +3,13 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 # GPU driver and demo test apps for Vivante GPU on i.MX and LS1028a platforms
+#
+# gpu_viv - prebuilt binary package. No compilation; the downloaded payload is
+# installed only into its own pkgroot (Yocto ${D}). The base sysroot is never
+# modified; downstream recipes compose their private recipe-sysroot from base
+# sysroot + this pkgroot. See include/pkgbuild.mk.
 
+$(eval $(call pkg_dirs,gpu_viv))
 
 gpu_viv:
 	@$(call dl_by_wget,gpu_viv_bin,gpu_viv.bin)
@@ -15,13 +21,11 @@ gpu_viv:
 	fi
 	$(call fbprint_b,"gpu_viv ")
 	cd $(GRAPHICSDIR)/gpu_viv
-	mkdir -p $(DESTDIR)/ $(RFSDIR)/
-	cp -fa gpu-core/* $(DESTDIR)/
-	cp -fa gpu-core/* $(RFSDIR)/
-	ln -sf libvulkan_VSI.so $(DESTDIR)/usr/lib/libvulkan.so.1
-	ln -sf libvulkan.so.1 $(DESTDIR)/usr/lib/libvulkan.so
-	rm -f $(DESTDIR)/usr/lib/libGL.so*
-	rm -f $(RFSDIR)/usr/lib/aarch64-linux-gnu/{libGLESv2.so,libGLESv2.so.2,libgbm.so.1,libvulkan.so,libvulkan.so.1,libEGL.so,libEGL.so.1}
-	if [ -d gpu-tools ]; then cp -af gpu-tools/gmem-info/usr $(DESTDIR)/; fi
-	if [ -d gpu-demos ]; then cp -af gpu-demos/opt $(DESTDIR)/; fi
+	$(call pkg_prepare_build,gpu_viv)
+	cp -fa gpu-core/* $(gpu_viv_PKGROOT)/
+	ln -sf libvulkan_VSI.so $(gpu_viv_PKGROOT)/usr/lib/libvulkan.so.1
+	ln -sf libvulkan.so.1 $(gpu_viv_PKGROOT)/usr/lib/libvulkan.so
+	rm -f $(gpu_viv_PKGROOT)/usr/lib/libGL.so*
+	if [ -d gpu-tools ]; then cp -af gpu-tools/gmem-info/usr $(gpu_viv_PKGROOT)/; fi
+	if [ -d gpu-demos ]; then cp -af gpu-demos/opt $(gpu_viv_PKGROOT)/; fi
 	$(call fbprint_d,"gpu_viv")

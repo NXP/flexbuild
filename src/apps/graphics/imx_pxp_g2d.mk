@@ -3,16 +3,25 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 # G2D library using i.MX PXP on imx93
+#
+# Yocto-like out-of-tree build. DEPENDS: libdrm (plus kernel headers). Builds
+# against a PRIVATE recipe-sysroot = base sysroot + libdrm pkgroot and installs
+# only into its own pkgroot (Yocto ${D}). The base sysroot is never modified.
+# See include/pkgbuild.mk.
 
-
+$(eval $(call pkg_dirs,imx_pxp_g2d))
+# Dependent recipe: use a private recipe-sysroot assembled from base + deps.
+imx_pxp_g2d_SYSROOT := $(PKG_WORK_DIR)/imx_pxp_g2d/recipe-sysroot
 
 imx_pxp_g2d: libdrm $(KHEADER_FILE)
 	@$(call download_repo,imx_pxp_g2d,apps/graphics)
 	 $(call patch_apply,imx_pxp_g2d,apps/graphics)
-	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(RFSDIR)"
 	 $(call fbprint_b,"imx_pxp_g2d")
-	 cd $(GRAPHICSDIR)/imx_pxp_g2d
+	 $(call pkg_make_sysroot,imx_pxp_g2d,libdrm)
+	 $(call pkg_prepare_build,imx_pxp_g2d)
+	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(imx_pxp_g2d_SYSROOT)"
+	 cd $(imx_pxp_g2d_S)
 	 $(MAKE) clean $(LOG_MUTE)
-	 $(MAKE) PLATFORM=IMX93 INCLUDE='-I$(DESTDIR)/usr/include' DEST_DIR=$(DESTDIR) $(LOG_MUTE)
-	 $(MAKE)  DEST_DIR=$(DESTDIR) install $(LOG_MUTE)
+	 $(MAKE) PLATFORM=IMX93 INCLUDE='-I$(imx_pxp_g2d_SYSROOT)/usr/include' DEST_DIR=$(imx_pxp_g2d_PKGROOT) $(LOG_MUTE)
+	 $(MAKE) DEST_DIR=$(imx_pxp_g2d_PKGROOT) install $(LOG_MUTE)
 	 $(call fbprint_d,"imx_pxp_g2d")

@@ -15,7 +15,11 @@
 #
 # Note: DPU v1 (imx8qm) additionally links against OpenCL (-lOpenCL) and
 # expects OpenCL headers; those are provided by the i.MX GPU stack on that SoC.
-
+#
+# Yocto-like out-of-tree build. This recipe depends on libdrm, so it builds
+# against a PRIVATE recipe-sysroot = base sysroot + libdrm pkgroot and installs
+# only into its own pkgroot (Yocto ${D}). The base sysroot is never modified.
+# See include/pkgbuild.mk.
 
 
 # Select DPU hardware version according to the target SoC / MACHINE.
@@ -27,18 +31,23 @@ else
   BUILD_DPU_VERSION := 1
 endif
 
+$(eval $(call pkg_dirs,imx_dpu_g2d))
+# Dependent recipe: use a private recipe-sysroot assembled from base + deps.
+imx_dpu_g2d_SYSROOT := $(PKG_WORK_DIR)/imx_dpu_g2d/recipe-sysroot
 
 imx_dpu_g2d: libdrm
 	@$(call download_repo,imx_dpu_g2d,apps/graphics)
 	 $(call patch_apply,imx_dpu_g2d,apps/graphics)
 	 $(call fbprint_b,"imx_dpu_g2d (BUILD_DPU_VERSION=$(BUILD_DPU_VERSION))")
-	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(RFSDIR)"
-	 export PKG_CONFIG_SYSROOT_DIR=$(RFSDIR)
-	 export PKG_CONFIG_PATH=$(RFSDIR)/usr/lib/pkgconfig:$(RFSDIR)/usr/share/pkgconfig
-	 cd $(GRAPHICSDIR)/imx_dpu_g2d/source
+	 $(call pkg_make_sysroot,imx_dpu_g2d,libdrm)
+	 $(call pkg_prepare_build,imx_dpu_g2d)
+	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(imx_dpu_g2d_SYSROOT)"
+	 export PKG_CONFIG_SYSROOT_DIR=$(imx_dpu_g2d_SYSROOT)
+	 export PKG_CONFIG_PATH=$(imx_dpu_g2d_SYSROOT)/usr/lib/pkgconfig:$(imx_dpu_g2d_SYSROOT)/usr/share/pkgconfig
+	 cd $(imx_dpu_g2d_S)/source
 	 $(MAKE) clean $(LOG_MUTE) || true
 	 $(MAKE) BUILD_DPU_VERSION=$(BUILD_DPU_VERSION) $(LOG_MUTE)
-	 mkdir -p $(DESTDIR)/usr/lib $(DESTDIR)/usr/include
-	 cp -af $(GRAPHICSDIR)/imx_dpu_g2d/lib/lib*.so* $(DESTDIR)/usr/lib/
-	 cp -af $(GRAPHICSDIR)/imx_dpu_g2d/include/* $(DESTDIR)/usr/include/
+	 mkdir -p $(imx_dpu_g2d_PKGROOT)/usr/lib $(imx_dpu_g2d_PKGROOT)/usr/include
+	 cp -af $(imx_dpu_g2d_S)/lib/lib*.so* $(imx_dpu_g2d_PKGROOT)/usr/lib/
+	 cp -af $(imx_dpu_g2d_S)/include/* $(imx_dpu_g2d_PKGROOT)/usr/include/
 	 $(call fbprint_d,"imx_dpu_g2d")

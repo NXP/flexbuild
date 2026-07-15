@@ -3,7 +3,13 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 # GPU driver and demo test apps for Vivante GPU on i.MX and LS1028a platforms
+#
+# mali_imx - prebuilt binary package. No compilation; the downloaded payload is
+# installed only into its own pkgroot (Yocto ${D}). The base sysroot is never
+# modified; downstream recipes compose their private recipe-sysroot from base
+# sysroot + this pkgroot. See include/pkgbuild.mk.
 
+$(eval $(call pkg_dirs,mali_imx))
 
 mali_imx:
 	@$(call fbprint_b,"mali_imx ")
@@ -15,9 +21,8 @@ mali_imx:
 		mv $(basename $(notdir $(repo_mali_imx_bin_url))) mali_imx && rm -f mali_imx.bin
 	fi
 	cd $(GRAPHICSDIR)/mali_imx
-	mkdir -p $(DESTDIR)/etc $(DESTDIR)/usr $(RFSDIR)/usr
-	cp -af ./etc/* $(DESTDIR)/etc/
-	cp -af ./usr/* $(DESTDIR)/usr/
-	rsync -a ./usr/ $(RFSDIR)/usr/
-	rm -f $(RFSDIR)/usr/lib/aarch64-linux-gnu/{libGLESv2.so,libGLESv2.so.2,libgbm.so.1,libvulkan.so,libvulkan.so.1,libEGL.so,libEGL.so.1}
+	$(call pkg_prepare_build,mali_imx)
+	mkdir -p $(mali_imx_PKGROOT)/etc $(mali_imx_PKGROOT)/usr
+	cp -af ./etc/* $(mali_imx_PKGROOT)/etc/
+	cp -af ./usr/* $(mali_imx_PKGROOT)/usr/
 	$(call fbprint_d,"mali_imx")

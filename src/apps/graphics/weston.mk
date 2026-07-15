@@ -7,6 +7,11 @@
 # Weston is the reference implementation of a Wayland compositor
 #
 # http://wayland.freedesktop.org
+#
+# Yocto-like out-of-tree build. DEPENDS: the SoC-specific graphics stack plus
+# libdrm and wayland_protocols. Builds against a PRIVATE recipe-sysroot = base
+# sysroot + dependency pkgroots and installs only into its own pkgroot
+# (Yocto ${D}). The base sysroot is never modified. See include/pkgbuild.mk.
 
 
 ifeq ($(CONFIG_SOC_IMX95),y)
@@ -25,26 +30,27 @@ else
   DEP_WESTON =
 endif
 
-#weston:
+$(eval $(call pkg_dirs,weston))
+# Dependent recipe: use a private recipe-sysroot assembled from base + deps.
+weston_SYSROOT := $(PKG_WORK_DIR)/weston/recipe-sysroot
+
 weston: $(DEP_WESTON) libdrm wayland_protocols
 	 @$(call download_repo,weston,apps/graphics)
 	 $(call patch_apply,weston,apps/graphics)
-	 export PKG_CONFIG_LIBDIR=$(RFSDIR)/usr/lib/aarch64-linux-gnu/pkgconfig:$(RFSDIR)/usr/share/pkgconfig
-	 export PKG_CONFIG_SYSROOT_DIR=$(RFSDIR)
-	 export LD_LIBRARY_PATH=$(RFSDIR)/usr/lib/aarch64-linux-gnu:$(DESTDIR)/usr/lib:$(RFSDIR)/usr/lib
 	 $(call fbprint_b,"weston")
-	 cd $(GRAPHICSDIR)/weston
-	 rm -rf build_$(DISTROTYPE)_$(ARCH)
-	 mkdir -p $(RFSDIR)/usr/include/libdrm
-	 cp -af $(DESTDIR)/usr/include/libdrm/drm_fourcc.h $(RFSDIR)/usr/include/libdrm/
-	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(RFSDIR)%g' \
-	     -e 's%@DESTDIR@%$(DESTDIR)%g' $(FBDIR)/src/system/meson.cross > meson.cross
-	 sed 's%@STAGING_DIR@%$(FBDIR)%g' $(FBDIR)/src/system/meson.native > meson.native
+	 $(call pkg_make_sysroot,weston,$(DEP_WESTON) libdrm wayland_protocols)
+	 $(call pkg_prepare_build,weston)
+	 export PKG_CONFIG_LIBDIR=$(weston_SYSROOT)/usr/lib/aarch64-linux-gnu/pkgconfig:$(weston_SYSROOT)/usr/share/pkgconfig
+	 export PKG_CONFIG_SYSROOT_DIR=$(weston_SYSROOT)
+	 export LD_LIBRARY_PATH=$(weston_SYSROOT)/usr/lib/aarch64-linux-gnu:$(weston_SYSROOT)/usr/lib
+	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(weston_SYSROOT)%g' \
+	     -e 's%@DESTDIR@%$(weston_PKGROOT)%g' $(FBDIR)/src/system/meson.cross > $(weston_B)/meson.cross
+	 sed 's%@STAGING_DIR@%$(FBDIR)%g' $(FBDIR)/src/system/meson.native > $(weston_B)/meson.native
 	 PKG_CONFIG_LIBDIR="$(PKG_CONFIG_LIBDIR)" \
 	 PKG_CONFIG_SYSROOT_DIR="$(PKG_CONFIG_SYSROOT_DIR)" \
-	 PYTHONNOUSERSITE=y meson setup build_$(DISTROTYPE)_$(ARCH) \
-		--cross-file=meson.cross \
-		--native-file=meson.native \
+	 PYTHONNOUSERSITE=y meson setup $(weston_B) $(weston_S) \
+		--cross-file=$(weston_B)/meson.cross \
+		--native-file=$(weston_B)/meson.native \
 		--prefix=/usr --libdir=lib \
 		--default-library=shared \
 		--buildtype=release \
@@ -72,19 +78,19 @@ weston: $(DEP_WESTON) libdrm wayland_protocols
 		-Dbackend-wayland=false \
 		-Dimage-webp=false \
 		-Dbackend-x11=false \
-		-Dc_args="-I$(DESTDIR)/usr/include/drm -I$(DESTDIR)/usr/share/ -I$(DESTDIR)/usr/include -I$(DESTDIR)/usr/local/include -I$(RFSDIR)/usr/include" \
-		-Dc_link_args="-L$(DESTDIR)/usr/lib -L$(RFSDIR)/lib/aarch64-linux-gnu -Wl,-rpath-link=$(DESTDIR)/usr/lib -Wl,-rpath-link=$(RFSDIR)/usr/lib/aarch64-linux-gnu" $(LOG_MUTE)
-	 ninja install -C build_$(DISTROTYPE)_$(ARCH) $(LOG_MUTE)
-	 mkdir -p $(DESTDIR)/etc/xdg/weston $(DESTDIR)/etc/systemd/system/graphical.target.wants $(DESTDIR)/etc/default
-	 mkdir -p $(DESTDIR)/usr/share/applications $(DESTDIR)/usr/share/icons/hicolor/48x48/apps $(DESTDIR)/lib/systemd/system
-	 mkdir -p $(DESTDIR)/etc/systemd/system/sockets.target.wants
-	 mkdir -p $(DESTDIR)/etc/pam.d/
-	 cp -f $(FBDIR)/src/system/weston/weston.ini $(DESTDIR)/etc/xdg/weston/weston.ini
-	 install -m 644 $(FBDIR)/src/system/weston/weston $(DESTDIR)/etc/default/weston
-	 install -m 644 $(FBDIR)/src/system/weston/weston.service $(DESTDIR)/lib/systemd/system/
-	 install -m 644 $(FBDIR)/src/system/weston/weston-autologin $(DESTDIR)/etc/pam.d/
-	 install -m 644 $(FBDIR)/src/system/weston/weston.socket $(DESTDIR)/lib/systemd/system/
-	 ln -sf /lib/systemd/system/weston.socket $(DESTDIR)/etc/systemd/system/sockets.target.wants/weston.socket
-	 install -m 644 $(FBDIR)/src/system/weston/weston.png $(DESTDIR)/usr/share/icons/hicolor/48x48/apps/weston.png
-	 install -m 644 $(FBDIR)/src/system/weston/weston.desktop $(DESTDIR)/usr/share/applications/weston.desktop
+		-Dc_args="-I$(weston_SYSROOT)/usr/include/drm -I$(weston_SYSROOT)/usr/share/ -I$(weston_SYSROOT)/usr/include -I$(weston_SYSROOT)/usr/local/include" \
+		-Dc_link_args="-L$(weston_SYSROOT)/usr/lib -Wl,-rpath-link=$(weston_SYSROOT)/usr/lib -Wl,-rpath-link=$(weston_SYSROOT)/usr/lib/aarch64-linux-gnu" $(LOG_MUTE)
+	 DESTDIR=$(weston_PKGROOT) ninja install -C $(weston_B) $(LOG_MUTE)
+	 mkdir -p $(weston_PKGROOT)/etc/xdg/weston $(weston_PKGROOT)/etc/systemd/system/graphical.target.wants $(weston_PKGROOT)/etc/default
+	 mkdir -p $(weston_PKGROOT)/usr/share/applications $(weston_PKGROOT)/usr/share/icons/hicolor/48x48/apps $(weston_PKGROOT)/lib/systemd/system
+	 mkdir -p $(weston_PKGROOT)/etc/systemd/system/sockets.target.wants
+	 mkdir -p $(weston_PKGROOT)/etc/pam.d/
+	 cp -f $(FBDIR)/src/system/weston/weston.ini $(weston_PKGROOT)/etc/xdg/weston/weston.ini
+	 install -m 644 $(FBDIR)/src/system/weston/weston $(weston_PKGROOT)/etc/default/weston
+	 install -m 644 $(FBDIR)/src/system/weston/weston.service $(weston_PKGROOT)/lib/systemd/system/
+	 install -m 644 $(FBDIR)/src/system/weston/weston-autologin $(weston_PKGROOT)/etc/pam.d/
+	 install -m 644 $(FBDIR)/src/system/weston/weston.socket $(weston_PKGROOT)/lib/systemd/system/
+	 ln -sf /lib/systemd/system/weston.socket $(weston_PKGROOT)/etc/systemd/system/sockets.target.wants/weston.socket
+	 install -m 644 $(FBDIR)/src/system/weston/weston.png $(weston_PKGROOT)/usr/share/icons/hicolor/48x48/apps/weston.png
+	 install -m 644 $(FBDIR)/src/system/weston/weston.desktop $(weston_PKGROOT)/usr/share/applications/weston.desktop
 	 $(call fbprint_d,"weston")

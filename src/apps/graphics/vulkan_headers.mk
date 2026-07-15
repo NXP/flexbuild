@@ -4,15 +4,20 @@
 
 # https://www.khronos.org/vulkan
 # Vulkan Header files and API registry
+#
+# vulkan_headers - Yocto-like out-of-tree build. Header-only package with no
+# package dependencies; builds against the read-only base sysroot and installs
+# only into its own pkgroot (Yocto ${D}). See include/pkgbuild.mk.
 
+$(eval $(call pkg_dirs,vulkan_headers))
 
 vulkan_headers:
 	@ $(call download_repo,vulkan_headers,apps/graphics)
 	$(call patch_apply,vulkan_headers,apps/graphics)
 	$(call fbprint_b,"vulkan_headers")
-	cd $(GRAPHICSDIR)/vulkan_headers
-	rm -rf build_$(DISTROTYPE)_$(ARCH)
-	mkdir -p build_$(DISTROTYPE)_$(ARCH)
-	cmake -S . -B build_$(DISTROTYPE)_$(ARCH) $(LOG_MUTE)
-	cmake --install build_$(DISTROTYPE)_$(ARCH) --prefix /usr $(LOG_MUTE)
+	$(call pkg_check_sysroot,vulkan_headers)
+	$(call pkg_prepare_build,vulkan_headers)
+	cmake -S $(vulkan_headers_S) -B $(vulkan_headers_B) $(LOG_MUTE)
+	DESTDIR=$(vulkan_headers_PKGROOT) \
+	cmake --install $(vulkan_headers_B) --prefix /usr $(LOG_MUTE)
 	$(call fbprint_d,"vulkan_headers")

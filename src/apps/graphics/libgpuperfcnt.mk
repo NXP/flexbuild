@@ -4,8 +4,12 @@
 
 
 # A library to retrieve i.MX GPU performance data
+#
+# libgpuperfcnt - prebuilt binary package. No compilation; the downloaded
+# payload is installed only into its own pkgroot (Yocto ${D}). The base
+# sysroot is never modified. See include/pkgbuild.mk.
 
-
+$(eval $(call pkg_dirs,libgpuperfcnt))
 
 libgpuperfcnt:
 	@$(call dl_by_wget,libgpuperfcnt_bin,libgpuperfcnt.bin)
@@ -16,6 +20,6 @@ libgpuperfcnt:
 		mv $(basename $(notdir $(repo_libgpuperfcnt_bin_url))) libgpuperfcnt
 	fi
 	$(call fbprint_b,"libgpuperfcnt")
-	mkdir -p $(DESTDIR)
-	cp -af libgpuperfcnt/usr $(DESTDIR)/
+	$(call pkg_prepare_build,libgpuperfcnt)
+	cp -af libgpuperfcnt/usr $(libgpuperfcnt_PKGROOT)/
 	$(call fbprint_d,"libgpuperfcnt")

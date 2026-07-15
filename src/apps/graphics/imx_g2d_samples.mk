@@ -1,4 +1,4 @@
-# Copyright 2017-2023 NXP
+# Copyright 2017-2023,2026 NXP
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
@@ -8,6 +8,11 @@
 # PXP on imx93
 # DPU on imx8dx, imx8qxp, imx8qm
 # GPU on others
+#
+# Yocto-like out-of-tree build. DEPENDS: the SoC-specific G2D provider(s).
+# Builds against a PRIVATE recipe-sysroot = base sysroot + dependency pkgroots
+# and installs only into its own pkgroot (Yocto ${D}). The base sysroot is
+# never modified. See include/pkgbuild.mk.
 
 ifeq ($(CONFIG_SOC_IMX95),y)
 	DEP_G2D = imx_dpu_g2d
@@ -29,18 +34,23 @@ else
 	BUILD_IMPLEMENTATION =
 endif
 
+$(eval $(call pkg_dirs,imx_g2d_samples))
+# Dependent recipe: use a private recipe-sysroot assembled from base + deps.
+imx_g2d_samples_SYSROOT := $(PKG_WORK_DIR)/imx_g2d_samples/recipe-sysroot
 
 imx_g2d_samples: $(DEP_G2D)
 	@$(call download_repo,imx_g2d_samples,apps/graphics)
 	$(call patch_apply,imx_g2d_samples,apps/graphics)
 	$(call fbprint_b,"imx_g2d_samples for $(BUILD_IMPLEMENTATION)")
-	cd $(GRAPHICSDIR)/imx_g2d_samples
-	export CC="$(CROSS_COMPILE)gcc --sysroot=$(RFSDIR)"
+	$(call pkg_make_sysroot,imx_g2d_samples,$(DEP_G2D))
+	$(call pkg_prepare_build,imx_g2d_samples)
+	cd $(imx_g2d_samples_S)
+	export CC="$(CROSS_COMPILE)gcc --sysroot=$(imx_g2d_samples_SYSROOT)"
 	export BUILD_IMPLEMENTATION=$(BUILD_IMPLEMENTATION)
-	export SDKTARGETSYSROOT=$(RFSDIR)
-	export CFLAGS="-I$(DESTDIR)/usr/include"
-	export LDFLAGS="-L$(DESTDIR)/usr/lib -Wl,-rpath-link=$(DESTDIR)/usr/lib"
+	export SDKTARGETSYSROOT=$(imx_g2d_samples_SYSROOT)
+	export CFLAGS="-I$(imx_g2d_samples_SYSROOT)/usr/include"
+	export LDFLAGS="-L$(imx_g2d_samples_SYSROOT)/usr/lib -Wl,-rpath-link=$(imx_g2d_samples_SYSROOT)/usr/lib"
 	$(MAKE) clean $(LOG_MUTE) || :
 	$(MAKE) $(LOG_MUTE)
-	$(MAKE) install DESTDIR=$(DESTDIR) $(LOG_MUTE)
+	$(MAKE) install DESTDIR=$(imx_g2d_samples_PKGROOT) $(LOG_MUTE)
 	$(call fbprint_d,"imx_g2d_samples")

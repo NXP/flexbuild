@@ -10,7 +10,7 @@
 # GPU on others
 
 ifeq ($(CONFIG_SOC_IMX95),y)
-	DEP_G2D = imx_dpu_g2d_v2
+	DEP_G2D = imx_dpu_g2d
 	BUILD_IMPLEMENTATION = dpu95
 else ifeq ($(CONFIG_SOC_IMX91),y)
 	DEP_G2D = imx_pxp_g2d
@@ -22,7 +22,7 @@ else ifeq ($(CONFIG_SOC_IMX8M),y)
 	DEP_G2D = imx_gpu_g2d gpu_viv
 	BUILD_IMPLEMENTATION = gpu-drm
 else ifeq ($(CONFIG_SOC_IMX8QMMEK),y)
-	DEP_G2D = gpu_viv imx_dpu_g2d_v1
+	DEP_G2D = gpu_viv imx_dpu_g2d
 	BUILD_IMPLEMENTATION = gpu-drm
 else
 	DEP_G2D =

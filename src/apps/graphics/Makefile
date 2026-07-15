@@ -16,8 +16,7 @@ GFX_MODULES := \
     cogl \
     gputop \
     gpu_viv \
-    imx_dpu_g2d_v1 \
-    imx_dpu_g2d_v2 \
+    imx_dpu_g2d \
     imx_g2d_samples \
     imx_gpu_g2d \
     imx_pxp_g2d \
@@ -41,8 +40,7 @@ APPS_GFX-$(CONFIG_GFX_CLUTTER_GST) += clutter_gst
 APPS_GFX-$(CONFIG_GFX_COGL) += cogl
 APPS_GFX-$(CONFIG_GFX_GPUTOP) += gputop
 APPS_GFX-$(CONFIG_GFX_GPU_VIV) += gpu_viv
-APPS_GFX-$(CONFIG_GFX_IMX_DPU_G2D_V1) += imx_dpu_g2d_v1
-APPS_GFX-$(CONFIG_GFX_IMX_DPU_G2D_V2) += imx_dpu_g2d_v2
+APPS_GFX-$(CONFIG_GFX_IMX_DPU_G2D) += imx_dpu_g2d
 APPS_GFX-$(CONFIG_GFX_IMX_G2D_SAMPLES) += imx_g2d_samples
 APPS_GFX-$(CONFIG_GFX_IMX_GPU_G2D) += imx_gpu_g2d
 APPS_GFX-$(CONFIG_GFX_IMX_PXP_G2D) += imx_pxp_g2d

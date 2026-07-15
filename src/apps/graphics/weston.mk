@@ -10,11 +10,11 @@
 
 
 ifeq ($(CONFIG_SOC_IMX95),y)
-  DEP_WESTON = mali_imx imx_dpu_g2d_v2
+  DEP_WESTON = mali_imx imx_dpu_g2d
 else ifeq ($(CONFIG_SOC_IMX8M),y)
   DEP_WESTON = gpu_viv imx_gpu_g2d
 else ifeq ($(CONFIG_SOC_IMX8QMMEK),y)
-  DEP_WESTON = gpu_viv imx_dpu_g2d_v1
+  DEP_WESTON = gpu_viv imx_dpu_g2d
 else ifeq ($(CONFIG_SOC_LS1028ARDB),y)
   DEP_WESTON = gpu_viv imx_gpu_g2d
 else ifeq ($(CONFIG_SOC_IMX91),y)

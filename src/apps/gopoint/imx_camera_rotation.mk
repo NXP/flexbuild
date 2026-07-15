@@ -6,7 +6,7 @@
 
 
 ifeq ($(CONFIG_SOC_IMX95),y)
-	DEP_CAMROTATION = imx_dpu_g2d_v2
+	DEP_CAMROTATION = imx_dpu_g2d
 else ifeq ($(CONFIG_SOC_IMX91),y)
 	DEP_CAMROTATION = imx_pxp_g2d
 else ifeq ($(CONFIG_SOC_IMX93),y)
@@ -14,7 +14,7 @@ else ifeq ($(CONFIG_SOC_IMX93),y)
 else ifeq ($(CONFIG_SOC_IMX8M),y)
 	DEP_CAMROTATION = imx_gpu_g2d gpu_viv
 else ifeq ($(CONFIG_SOC_IMX8QMMEK),y)
-	DEP_CAMROTATION = gpu_viv imx_dpu_g2d_v1
+	DEP_CAMROTATION = gpu_viv imx_dpu_g2d
 endif
 
 

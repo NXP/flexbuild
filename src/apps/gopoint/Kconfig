@@ -75,7 +75,7 @@ config GP_IMX_CAMERA_ROTATION
 	default y
 	depends on (SOC_IMX8M || SOC_IMX95) && \
                (!SOC_IMX8M || (GFX_IMX_GPU_G2D && GFX_GPU_VIV)) && \
-               (!SOC_IMX95 || (GFX_IMX_DPU_G2D_V2 && GFX_MALI_IMX))
+               (!SOC_IMX95 || (GFX_IMX_DPU_G2D && GFX_MALI_IMX))
 	help
 	  Camera frame rotation support
 

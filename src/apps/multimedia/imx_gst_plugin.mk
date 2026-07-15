@@ -17,10 +17,10 @@ else ifeq ($(CONFIG_SOC_IMX8M),y)
 	DEP_GST_PLUGIN = imx_gpu_g2d imx_vpu_hantro_vc imx_vpuwrap
 else ifeq ($(CONFIG_SOC_IMX8QMMEK),y)
 	_GST_PLUGIN_PLAT = MX8
-	DEP_GST_PLUGIN = imx_dpu_g2d_v1
+	DEP_GST_PLUGIN = imx_dpu_g2d
 else ifeq ($(CONFIG_SOC_IMX95),y)
 	_GST_PLUGIN_PLAT = MX9
-	DEP_GST_PLUGIN = imx_dpu_g2d_v2
+	DEP_GST_PLUGIN = imx_dpu_g2d
 else ifeq ($(CONFIG_SOC_IMX91),y)
 	_GST_PLUGIN_PLAT = MX9
 	DEP_GST_PLUGIN = imx_pxp_g2d

@@ -43,7 +43,7 @@ linux $(KERNEL_IMAGE):
 linux-headers $(KHEADER_FILE): $(KERNEL_IMAGE)
 	@$(call download_repo,linux,linux)
 	 mkdir -p $(DESTDIR)/usr
-	 $(MAKE) headers_install INSTALL_HDR_PATH=$(DESTDIR)/usr -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
+	 $(MAKE) headers_install INSTALL_HDR_PATH=$(FBOUTDIR)/pkgroot/kheader/usr -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
 	 $(call fbprint_d,"linux-headers")
 
 # ------------------------------

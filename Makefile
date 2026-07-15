@@ -81,7 +81,7 @@ export DISTROVARIANT := server
 export FBOUTDIR := $(FBDIR)/build_$(DISTRIB_VERSION)
 export PKGDIR := $(FBDIR)/components_$(DISTRIB_VERSION)
 export DESTDIR := $(FBOUTDIR)/apps/apps_debian_$(MACHINE)
-export RFSDIR := $(FBOUTDIR)/rfs/rootfs_${DISTRIB_VERSION}_debian_$(MACHINE)
+export RFSDIR := $(FBOUTDIR)/rfs/rootfs_${DISTRIB_VERSION}_debian_$(SOCFAMILY)_sysroot
 export MAKE := make
 export MAKEFLAGS += -j$(JOBS) --no-print-directory
 export KERNEL_PATH := $(PKGDIR)/linux/linux
@@ -104,7 +104,7 @@ RFS_FILE := $(RFSDIR)/etc/buildinfo
 KOUTDIR := $(KERNEL_OUTPUT_PATH)/$(KERNEL_BRANCH)
 KTGT_DIR := $(FBOUTDIR)/linux/linux/arm64/$(SOCFAMILY)
 KERNEL_IMAGE := $(KTGT_DIR)/Image
-KHEADER_FILE := $(DESTDIR)/usr/include/linux/version.h
+KHEADER_FILE := $(FBOUTDIR)/pkgroot/kheader/usr/include/linux/version.h
 
 include $(FBDIR)/include/utils.mk
 include $(FBDIR)/include/download_repo.mk

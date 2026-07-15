@@ -4,8 +4,7 @@
 
 
 
-IPROUTE2_PKG := iproute2-6.13.0
-iproute2_src_url ?= https://mirrors.edge.kernel.org/pub/linux/utils/net/iproute2/$(IPROUTE2_PKG).tar.gz
+IPROUTE2_PKG := $(basename $(basename $(notdir $(repo_iproute2_tar_url))))
 
 ceetm:
 	@$(call download_repo,ceetm,apps/networking)
@@ -13,9 +12,8 @@ ceetm:
 	 $(call fbprint_b,"CEETM")
 	 cd $(NETDIR)/ceetm
 	 if [ ! -d $(IPROUTE2_PKG) ]; then
-		 rm -rf $(IPROUTE2_PKG).tar.gz
-	     $(WGET) --no-check-certificate $(iproute2_src_url) $(LOG_MUTE)
-	     tar xzf $(IPROUTE2_PKG).tar.gz
+	     $(call dl_by_wget,iproute2_tar,$(IPROUTE2_PKG).tar.gz)
+	     tar xzf $(FBDIR)/dl/$(IPROUTE2_PKG).tar.gz
 	 fi
 	 export IPROUTE2_DIR=$(NETDIR)/ceetm/$(IPROUTE2_PKG)
 	 export CC=$(CROSS_COMPILE)gcc

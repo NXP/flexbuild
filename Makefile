@@ -109,6 +109,8 @@ KHEADER_FILE := $(FBOUTDIR)/pkgroot/kheader/usr/include/linux/version.h
 include $(FBDIR)/include/utils.mk
 include $(FBDIR)/include/download_repo.mk
 include $(FBDIR)/include/patch_apply.mk
+include $(FBDIR)/include/pkgbuild.mk
+
 
 $(shell mkdir -p $(PKGDIR) $(FBOUTDIR))
 $(shell mkdir -p $(FBOUTDIR)/{apps,bsp,linux,rfs,images,boot} $(PKGDIR)/{linux,bsp} $(FBDIR)/{logs,dl})

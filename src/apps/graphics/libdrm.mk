@@ -1,18 +1,32 @@
 # Copyright 2017-2024,2026 NXP
 #
 # SPDX-License-Identifier: BSD-3-Clause
+#
+# libdrm - Yocto-like out-of-tree build (reference template).
+#
+# See include/pkgbuild.mk for the full description of the S/B/pkgroot/sysroot
+# model. libdrm has NO package dependencies, so it builds directly against the
+# read-only base sysroot and installs only into its own pkgroot (Yocto ${D}).
+
+# Define the standard per-recipe directories: libdrm_S, libdrm_B,
+# libdrm_PKGROOT, libdrm_SYSROOT (defaults to the read-only BASE_SYSROOT).
+$(eval $(call pkg_dirs,libdrm))
 
 libdrm:
 	@$(call download_repo,libdrm,apps/graphics)
 	 $(call patch_apply,libdrm,apps/graphics)
 	 $(call fbprint_b,"libdrm")
-	 cd $(GRAPHICSDIR)/libdrm
-	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(RFSDIR)%g' \
-	     -e 's%@DESTDIR@%$(DESTDIR)%g' $(FBDIR)/src/system/meson.cross > meson.cross
-	 rm -rf build_$(DISTROTYPE)_$(ARCH)
-	 PYTHONNOUSERSITE=y PKG_CONFIG_SYSROOT_DIR=$(RFSDIR) \
-	 meson setup build_$(DISTROTYPE)_$(ARCH) \
-		--cross-file=meson.cross \
+	 # The base sysroot must always exist and must not be modified by the build.
+	 $(call pkg_check_sysroot,libdrm)
+	 # Out-of-tree: clean build dir + pkgroot, generate the cross file in B,
+	 # never inside the (read-only) source tree.
+	 $(call pkg_prepare_build,libdrm)
+	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(libdrm_SYSROOT)%g' \
+	     -e 's%@DESTDIR@%$(libdrm_PKGROOT)%g' $(FBDIR)/src/system/meson.cross > $(libdrm_B)/meson.cross
+	 # meson takes the source dir (S) and build dir (B) explicitly => out-of-tree.
+	 PYTHONNOUSERSITE=y PKG_CONFIG_SYSROOT_DIR=$(libdrm_SYSROOT) \
+	 meson setup $(libdrm_B) $(libdrm_S) \
+		--cross-file=$(libdrm_B)/meson.cross \
 		--prefix=/usr \
 		--default-library=shared --buildtype=release \
 		-Damdgpu=enabled \
@@ -35,10 +49,8 @@ libdrm:
 		-Dvivante=true \
 		-Dvmwgfx=enabled \
 		-Dc_link_args="-pthread" $(LOG_MUTE)
-	 rm -f $(DESTDIR)/usr/lib/libdrm.so*
-	 rm -f $(RFSDIR)/usr/lib/libdrm.so*
-	 PYTHONNOUSERSITE=y DESTDIR=$(DESTDIR) \
-	 ninja install -C build_$(DISTROTYPE)_$(ARCH) $(LOG_MUTE)
-	 PYTHONNOUSERSITE=y DESTDIR=$(RFSDIR) \
-	 ninja install -C build_$(DISTROTYPE)_$(ARCH) $(LOG_MUTE)
+	 # Install into the per-recipe pkgroot (Yocto ${D}) only. The base sysroot
+	 # stays read-only and untouched; there is no shared apps staging dir.
+	 PYTHONNOUSERSITE=y DESTDIR=$(libdrm_PKGROOT) \
+	 ninja install -C $(libdrm_B) $(LOG_MUTE)
 	 $(call fbprint_d,"libdrm")

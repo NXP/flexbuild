@@ -2,21 +2,28 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+# Yocto-like build. No package dependencies from this tree; builds against the
+# read-only base sysroot and installs only into its own pkgroot (Yocto ${D}).
+# The base sysroot is never modified. See include/pkgbuild.mk.
+
+$(eval $(call pkg_dirs,spc,apps/networking))
 
 spc:
 	@$(call download_repo,spc,apps/networking)
 	 $(call patch_apply,spc,apps/networking)
-	 xmlhdr=$(RFSDIR)/usr/include/libxml2
 	 $(call fbprint_b,"spc")
-	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(RFSDIR)"
-	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(RFSDIR)"
-	 export CFLAGS="-fpermissive -I$(RFSDIR)/usr/include/aarch64-linux-gnu"
-	 export LDFLAGS="-L$(RFSDIR)/usr/lib -L$(RFSDIR)/usr/lib/aarch64-linux-gnu"
-	 $(MAKE) -C $(NETDIR)/spc/source \
+	 $(call pkg_check_sysroot,spc)
+	 $(call pkg_prepare_build,spc)
+	 xmlhdr=$(spc_SYSROOT)/usr/include/libxml2
+	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(spc_SYSROOT)"
+	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(spc_SYSROOT)"
+	 export CFLAGS="-fpermissive -I$(spc_SYSROOT)/usr/include/aarch64-linux-gnu"
+	 export LDFLAGS="-L$(spc_SYSROOT)/usr/lib -L$(spc_SYSROOT)/usr/lib/aarch64-linux-gnu"
+	 $(MAKE) -C $(spc_S)/source \
 		 LIBXML2_HEADER_PATH=$$xmlhdr \
-		 TCLAP_HEADER_PATH=$(RFSDIR)/usr/include \
-		 NET_USPACE_HEADER_PATH=$(NETDIR)/spc/source/include/net $(LOG_MUTE)
-	 mkdir -p $(DESTDIR)/usr/local/bin
-	 cp -af $(NETDIR)/spc/source/spc $(DESTDIR)/usr/local/bin
-	 cp -af $(NETDIR)/spc/etc $(DESTDIR)/
+		 TCLAP_HEADER_PATH=$(spc_SYSROOT)/usr/include \
+		 NET_USPACE_HEADER_PATH=$(spc_S)/source/include/net $(LOG_MUTE)
+	 mkdir -p $(spc_PKGROOT)/usr/local/bin
+	 cp -af $(spc_S)/source/spc $(spc_PKGROOT)/usr/local/bin
+	 cp -af $(spc_S)/etc $(spc_PKGROOT)/
 	 $(call fbprint_d,"spc")

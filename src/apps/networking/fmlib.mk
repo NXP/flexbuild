@@ -4,15 +4,25 @@
 
 
 # DPAA1 Frame Manager User Space Library
+#
+# Yocto-like build. No package dependencies from this tree; builds against the
+# read-only base sysroot and installs only into its own pkgroot (Yocto ${D})
+# so downstream recipes (fmc) can compose a recipe-sysroot from it. The base
+# sysroot is never modified. See include/pkgbuild.mk.
+
+$(eval $(call pkg_dirs,fmlib,apps/networking))
 
 fmlib:
 	 @$(call download_repo,fmlib,apps/networking)
 	 $(call patch_apply,fmlib,apps/networking)
 	 $(call fbprint_b,"fmlib")
-	 cd $(NETDIR)/fmlib
+	 $(call pkg_check_sysroot,fmlib)
+	 $(call pkg_prepare_build,fmlib)
+	 cd $(fmlib_S)
 	 export PREFIX=/usr
+	 export DESTDIR=$(fmlib_PKGROOT)
 	 export KERNEL_SRC=$(KERNEL_PATH)
-	 export CFLAGS="-O2 -pipe -I$(RFSDIR)/usr/include -I$(RFSDIR)/usr/include/aarch64-linux-gnu"
+	 export CFLAGS="-O2 -pipe -I$(fmlib_SYSROOT)/usr/include -I$(fmlib_SYSROOT)/usr/include/aarch64-linux-gnu"
 	 $(MAKE) clean $(LOG_MUTE)
 	 $(MAKE) $(LOG_MUTE)
 	 $(MAKE) install-libfm-arm $(LOG_MUTE)

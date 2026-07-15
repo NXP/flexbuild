@@ -22,37 +22,41 @@ else
 endif
 
 
+$(eval $(call pkg_dirs,gst_plugins_base,apps/multimedia))
+gst_plugins_base_SYSROOT := $(PKG_WORK_DIR)/gst_plugins_base/recipe-sysroot
+
 #gst_plugins_base:
 gst_plugins_base: $(DEP_GSTBASE) libdrm gstreamer alsa_lib wayland_protocols $(KHEADER_FILE)
 	@$(call download_repo,gst_plugins_base,apps/multimedia)
-	 cd $(MMDIR)/gst_plugins_base
-	 mkdir -p $(DESTDIR)/usr/lib/pkgconfig
+	 $(call pkg_make_sysroot,gst_plugins_base,$(DEP_GSTBASE) libdrm gstreamer alsa_lib wayland_protocols)
+	 $(call pkg_prepare_build,gst_plugins_base)
+	 cd $(gst_plugins_base_S)
+	 mkdir -p $(gst_plugins_base_PKGROOT)/usr/lib/pkgconfig
 	 if ! grep -q libexecdir= meson.build; then
 	     sed -i "/pkgconfig_variables =/a\  'libexecdir=\$\{prefix\}/libexec'," meson.build
 	     sed -i "/pkgconfig_variables =/a\  'datadir=\$\{prefix\}/share'," meson.build
 	 fi
-	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(RFSDIR)%g' \
-	     -e 's%@DESTDIR@%$(DESTDIR)%g' $(FBDIR)/src/system/meson.cross > meson.cross
-	 mkdir -p $(RFSDIR)/usr/include $(RFSDIR)/usr/share/ $(RFSDIR)/usr/lib/
-	 if [ ! -f $(RFSDIR)/usr/include/gstreamer-1.0/gst/gstbytearrayinterface.h ]; then
-	     cp -af $(DESTDIR)/usr/include/gstreamer-1.0 $(RFSDIR)/usr/include
+	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(gst_plugins_base_SYSROOT)%g' \
+	     -e 's%@DESTDIR@%$(gst_plugins_base_PKGROOT)%g' $(FBDIR)/src/system/meson.cross > meson.cross
+	 mkdir -p $(gst_plugins_base_SYSROOT)/usr/include $(gst_plugins_base_SYSROOT)/usr/share/ $(gst_plugins_base_SYSROOT)/usr/lib/
+	 if [ ! -f $(gst_plugins_base_SYSROOT)/usr/include/gstreamer-1.0/gst/gstbytearrayinterface.h ]; then
+	     cp -af $(gst_plugins_base_PKGROOT)/usr/include/gstreamer-1.0 $(gst_plugins_base_SYSROOT)/usr/include
 	 fi
 	 $(call fbprint_b,"gst_plugins_base")
-	 cp -af $(DESTDIR)/usr/share/{pkgconfig,wayland-protocols} $(RFSDIR)/usr/share/
-	 rm -f $(RFSDIR)/usr/lib/aarch64-linux-gnu/{libgstbase-1.0.so.0,libgstaudio-1.0.so.0,libgstvideo-1.0.so.0,libgsttag-1.0.so.0,libgstpbutils-1.0.so.0}
-	 rm -f $(RFSDIR)/usr/lib/aarch64-linux-gnu/{libgstallocators-1.0.so.0,libgstreamer-1.0.so.0,libdrm.so.2}
-	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(RFSDIR)"
-	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(RFSDIR)"
+	 cp -af $(gst_plugins_base_PKGROOT)/usr/share/{pkgconfig,wayland-protocols} $(gst_plugins_base_SYSROOT)/usr/share/
+	 rm -f $(gst_plugins_base_SYSROOT)/usr/lib/aarch64-linux-gnu/{libgstbase-1.0.so.0,libgstaudio-1.0.so.0,libgstvideo-1.0.so.0,libgsttag-1.0.so.0,libgstpbutils-1.0.so.0}
+	 rm -f $(gst_plugins_base_SYSROOT)/usr/lib/aarch64-linux-gnu/{libgstallocators-1.0.so.0,libgstreamer-1.0.so.0,libdrm.so.2}
+	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(gst_plugins_base_SYSROOT)"
+	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(gst_plugins_base_SYSROOT)"
 	 export GI_SCANNER_DISABLE_CACHE=1
-	 rm -rf build_$(DISTROTYPE)_$(ARCH)
-	 meson setup build_$(DISTROTYPE)_$(ARCH) \
+	 meson setup $(gst_plugins_base_B) \
 		--cross-file meson.cross \
-		-Dc_args="-I$(DESTDIR)/usr/include -I$(DESTDIR)/usr/include/gstreamer-1.0" \
-		-Dc_link_args="-L$(DESTDIR)/usr/lib -L$(DESTDIR)/usr/lib/gstreamer-1.0 \
-			       -L$(RFSDIR)/usr/lib/aarch64-linux-gnu -Wl,-rpath-link=$(DESTDIR)/usr/lib \
+		-Dc_args="-I$(gst_plugins_base_PKGROOT)/usr/include -I$(gst_plugins_base_PKGROOT)/usr/include/gstreamer-1.0" \
+		-Dc_link_args="-L$(gst_plugins_base_PKGROOT)/usr/lib -L$(gst_plugins_base_PKGROOT)/usr/lib/gstreamer-1.0 \
+			       -L$(gst_plugins_base_SYSROOT)/usr/lib/aarch64-linux-gnu -Wl,-rpath-link=$(gst_plugins_base_PKGROOT)/usr/lib \
 			       -lEGL -lgstbase-1.0 -lgstreamer-1.0 -lpthread -ldl" \
-		-Dcpp_link_args="-L$(DESTDIR)/usr/lib -L$(DESTDIR)/usr/lib/gstreamer-1.0 -L$(RFSDIR)/usr/lib/aarch64-linux-gnu \
-			       -lEGL -lgstbase-1.0 -lgstreamer-1.0 -lpthread -ldl -Wl,-rpath-link=$(DESTDIR)/usr/lib" \
+		-Dcpp_link_args="-L$(gst_plugins_base_PKGROOT)/usr/lib -L$(gst_plugins_base_PKGROOT)/usr/lib/gstreamer-1.0 -L$(gst_plugins_base_SYSROOT)/usr/lib/aarch64-linux-gnu \
+			       -lEGL -lgstbase-1.0 -lgstreamer-1.0 -lpthread -ldl -Wl,-rpath-link=$(gst_plugins_base_PKGROOT)/usr/lib" \
 		--prefix=/usr --buildtype=release \
 		--strip \
 		-Dintrospection=disabled \
@@ -79,8 +83,8 @@ gst_plugins_base: $(DEP_GSTBASE) libdrm gstreamer alsa_lib wayland_protocols $(K
 		-Dx11=enabled \
 		-Dxvideo=enabled \
 		-Dxshm=enabled $(LOG_MUTE)
-	 ninja -C build_$(DISTROTYPE)_$(ARCH) install $(LOG_MUTE)
-	 cp -af $(DESTDIR)/usr/lib/libgstvideo-1.0.so* $(RFSDIR)/usr/lib/
-	 cp -af $(DESTDIR)/usr/lib/libgstpbutils-1.0.so* $(RFSDIR)/usr/lib/
-	 cp -af $(DESTDIR)/usr/lib/libgstaudio-1.0.so* $(RFSDIR)/usr/lib/
+	 DESTDIR=$(gst_plugins_base_PKGROOT) ninja -C $(gst_plugins_base_B) install $(LOG_MUTE)
+	 cp -af $(gst_plugins_base_PKGROOT)/usr/lib/libgstvideo-1.0.so* $(gst_plugins_base_SYSROOT)/usr/lib/
+	 cp -af $(gst_plugins_base_PKGROOT)/usr/lib/libgstpbutils-1.0.so* $(gst_plugins_base_SYSROOT)/usr/lib/
+	 cp -af $(gst_plugins_base_PKGROOT)/usr/lib/libgstaudio-1.0.so* $(gst_plugins_base_SYSROOT)/usr/lib/
 	 $(call fbprint_d,"gst_plugins_base")

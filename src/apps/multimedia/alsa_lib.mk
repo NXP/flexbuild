@@ -7,17 +7,21 @@
 # in the Linux kernel and virtual devices using a plugin system.
 
 
+$(eval $(call pkg_dirs,alsa_lib,apps/multimedia))
+
 alsa_lib:
 	@$(call download_repo,alsa_lib,apps/multimedia)
 	 $(call patch_apply,alsa_lib,apps/multimedia)
+	 $(call pkg_check_sysroot,alsa_lib)
+	 $(call pkg_prepare_build,alsa_lib)
 	 $(call fbprint_b,"alsa_lib")
-	 cd $(MMDIR)/alsa_lib
+	 cd $(alsa_lib_S)
 	 sed -i 's|=Versions|=$(srcdir)/Versions|g' src/topology/Makefile.am
-	 export LD_LIBRARY_PATH=$(DESTDIR)/usr/lib:$(RFSDIR)/usr/lib:$(RFSDIR)/usr/lib/aarch64-linux-gnu
-	 export PKG_CONFIG_PATH=$(DESTDIR)/usr/lib/pkgconfig:$(RFSDIR)/usr/lib/pkgconfig
+	 export LD_LIBRARY_PATH=$(alsa_lib_PKGROOT)/usr/lib:$(alsa_lib_SYSROOT)/usr/lib:$(alsa_lib_SYSROOT)/usr/lib/aarch64-linux-gnu
+	 export PKG_CONFIG_PATH=$(alsa_lib_PKGROOT)/usr/lib/pkgconfig:$(alsa_lib_SYSROOT)/usr/lib/pkgconfig
 	 libtoolize --force --copy --automake && aclocal
 	 autoheader && automake --foreign --copy --add-missing $(LOG_MUTE) && autoconf $(LOG_MUTE)
 	 export CFLAGS="-fPIC -g -O2"
 	 ./configure --host=aarch64 CC=aarch64-linux-gnu-gcc $(LOG_MUTE)
-	 $(MAKE) install $(LOG_MUTE)
+	 $(MAKE) install DESTDIR=$(alsa_lib_PKGROOT) $(LOG_MUTE)
 	 $(call fbprint_d,"alsa_lib")

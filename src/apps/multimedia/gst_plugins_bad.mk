@@ -9,39 +9,43 @@
 # depends on libsbc-dev libsndfile1-dev libwebp-dev
 
 
+$(eval $(call pkg_dirs,gst_plugins_bad,apps/multimedia))
+gst_plugins_bad_SYSROOT := $(PKG_WORK_DIR)/gst_plugins_bad/recipe-sysroot
+
 #gst_plugins_bad:
 gst_plugins_bad: gst_plugins_base
 	@$(call download_repo,gst_plugins_bad,apps/multimedia)
 	 $(call patch_apply,gst_plugins_bad,apps/multimedia)
-	 cd $(MMDIR)/gst_plugins_bad
+	 $(call pkg_make_sysroot,gst_plugins_bad,gst_plugins_base)
+	 $(call pkg_prepare_build,gst_plugins_bad)
+	 cd $(gst_plugins_bad_S)
 	 if ! grep -q libexecdir= meson.build; then
 	     sed -i "/pkgconfig_variables =/a\  'libexecdir=\$\{prefix\}/libexec'," meson.build
 	     sed -i "/pkgconfig_variables =/a\  'datadir=\$\{prefix\}/share'," meson.build
 	 fi
-	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(RFSDIR)%g' \
-	     -e 's%@DESTDIR@%$(DESTDIR)%g' $(FBDIR)/src/system/meson.cross > meson.cross
+	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(gst_plugins_bad_SYSROOT)%g' \
+	     -e 's%@DESTDIR@%$(gst_plugins_bad_PKGROOT)%g' $(FBDIR)/src/system/meson.cross > meson.cross
 	 $(call fbprint_b,"gst_plugins_bad")
-	 rm -rf build_$(DISTROTYPE)_$(ARCH)
-	 if [ -f $(RFSDIR)/usr/lib/aarch64-linux-gnu/libgstvideo-1.0.so ]; then
-	     rm -f $(RFSDIR)/lib/aarch64-linux-gnu/{libgstbase-1.0.so,libgstbase-1.0.so.0,libgbm.so,libgbm.so.1}
-	     rm -f $(RFSDIR)/lib/aarch64-linux-gnu/{libgstallocators-1.0.so}
-	     rm -f $(RFSDIR)/lib/aarch64-linux-gnu/{libgstvideo-1.0.so,libgstvideo-1.0.so.0,libgstaudio-1.0.so.0}
+	 if [ -f $(gst_plugins_bad_SYSROOT)/usr/lib/aarch64-linux-gnu/libgstvideo-1.0.so ]; then
+	     rm -f $(gst_plugins_bad_SYSROOT)/lib/aarch64-linux-gnu/{libgstbase-1.0.so,libgstbase-1.0.so.0,libgbm.so,libgbm.so.1}
+	     rm -f $(gst_plugins_bad_SYSROOT)/lib/aarch64-linux-gnu/{libgstallocators-1.0.so}
+	     rm -f $(gst_plugins_bad_SYSROOT)/lib/aarch64-linux-gnu/{libgstvideo-1.0.so,libgstvideo-1.0.so.0,libgstaudio-1.0.so.0}
 	 fi
-	 mkdir -p $(RFSDIR)/usr/include $(RFSDIR)/usr/lib/gstreamer-1.0
-	 cp -af $(DESTDIR)/usr/lib/gstreamer-1.0 $(RFSDIR)/usr/lib
-	 cp -af --remove-destination  $(DESTDIR)/usr/include/{libdrm,gstreamer-1.0} $(RFSDIR)/usr/include
-	 cp -af $(DESTDIR)/usr/lib/libgstbase-1.0.so.0* $(RFSDIR)/usr/lib/
-	 cp -af $(DESTDIR)/usr/lib/libgstreamer-1.0.so* $(RFSDIR)/usr/lib/
-	 meson setup build_$(DISTROTYPE)_$(ARCH) \
+	 mkdir -p $(gst_plugins_bad_SYSROOT)/usr/include $(gst_plugins_bad_SYSROOT)/usr/lib/gstreamer-1.0
+	 cp -af $(gst_plugins_bad_PKGROOT)/usr/lib/gstreamer-1.0 $(gst_plugins_bad_SYSROOT)/usr/lib
+	 cp -af --remove-destination  $(gst_plugins_bad_PKGROOT)/usr/include/{libdrm,gstreamer-1.0} $(gst_plugins_bad_SYSROOT)/usr/include
+	 cp -af $(gst_plugins_bad_PKGROOT)/usr/lib/libgstbase-1.0.so.0* $(gst_plugins_bad_SYSROOT)/usr/lib/
+	 cp -af $(gst_plugins_bad_PKGROOT)/usr/lib/libgstreamer-1.0.so* $(gst_plugins_bad_SYSROOT)/usr/lib/
+	 meson setup $(gst_plugins_bad_B) \
 		-Dc_args="-O2 -pipe -g -feliminate-unused-debug-types \
-			  -I$(DESTDIR)/usr/include -I$(DESTDIR)/usr/lib/gstreamer-1.0/include \
-			  -I$(DESTDIR)/usr/include/gstreamer-1.0 -I$(RFSDIR)/usr/include" \
+			  -I$(gst_plugins_bad_PKGROOT)/usr/include -I$(gst_plugins_bad_PKGROOT)/usr/lib/gstreamer-1.0/include \
+			  -I$(gst_plugins_bad_PKGROOT)/usr/include/gstreamer-1.0 -I$(gst_plugins_bad_SYSROOT)/usr/include" \
 		-Dc_link_args="-Wl,--as-needed \
-				-L$(DESTDIR)/usr/lib -Wl,-rpath-link=$(DESTDIR)/usr/lib \
-				-L$(RFSDIR)/usr/lib -L$(RFSDIR)/usr/lib/aarch64-linux-gnu \
+				-L$(gst_plugins_bad_PKGROOT)/usr/lib -Wl,-rpath-link=$(gst_plugins_bad_PKGROOT)/usr/lib \
+				-L$(gst_plugins_bad_SYSROOT)/usr/lib -L$(gst_plugins_bad_SYSROOT)/usr/lib/aarch64-linux-gnu \
 			    -ludev -lbsd -lpthread -lgstbase-1.0 -lgstreamer-1.0 -lgstallocators-1.0" \
-		-Dcpp_link_args="-L$(DESTDIR)/usr/lib -L$(RFSDIR)/usr/lib -L$(RFSDIR)/usr/lib/aarch64-linux-gnu \
-				 -ludev -lbsd -lpthread -lgstbase-1.0 -lgstreamer-1.0 -lgstallocators-1.0 -Wl,-rpath-link=$(DESTDIR)/usr/lib" \
+		-Dcpp_link_args="-L$(gst_plugins_bad_PKGROOT)/usr/lib -L$(gst_plugins_bad_SYSROOT)/usr/lib -L$(gst_plugins_bad_SYSROOT)/usr/lib/aarch64-linux-gnu \
+				 -ludev -lbsd -lpthread -lgstbase-1.0 -lgstreamer-1.0 -lgstallocators-1.0 -Wl,-rpath-link=$(gst_plugins_bad_PKGROOT)/usr/lib" \
 		--prefix=/usr --buildtype=release \
 		--cross-file meson.cross \
 		--strip \
@@ -156,5 +160,5 @@ gst_plugins_bad: gst_plugins_base
 		-Dx11=enabled \
 		-Dx265=disabled \
 		-Dzbar=disabled $(LOG_MUTE)
-	ninja -C build_$(DISTROTYPE)_$(ARCH) install $(LOG_MUTE)
+	DESTDIR=$(gst_plugins_bad_PKGROOT) ninja -C $(gst_plugins_bad_B) install $(LOG_MUTE)
 	$(call fbprint_d,"gst_plugins_bad")

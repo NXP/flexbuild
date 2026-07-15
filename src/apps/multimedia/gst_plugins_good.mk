@@ -5,24 +5,28 @@
 
 
 
+$(eval $(call pkg_dirs,gst_plugins_good,apps/multimedia))
+gst_plugins_good_SYSROOT := $(PKG_WORK_DIR)/gst_plugins_good/recipe-sysroot
+
 gst_plugins_good: gst_plugins_base libdrm
 	@$(call download_repo,gst_plugins_good,apps/multimedia)
 	 $(call patch_apply,gst_plugins_good,apps/multimedia)
-	 cd $(MMDIR)/gst_plugins_good
-	 rm -rf build_$(DISTROTYPE)_$(ARCH)
-	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(RFSDIR)%g' \
-	     -e 's%@DESTDIR@%$(DESTDIR)%g' $(FBDIR)/src/system/meson.cross > meson.cross
-	 mkdir -p $(RFSDIR)/usr/include/gstreamer-1.0 $(RFSDIR)/usr/lib/
-	 rsync -a $(DESTDIR)/usr/include/gstreamer-1.0/ $(RFSDIR)/usr/include/gstreamer-1.0/
-	 rsync -a --inplace $(DESTDIR)/usr/lib/libgsttag-1.0.so* $(RFSDIR)/usr/lib/
+	 $(call pkg_make_sysroot,gst_plugins_good,gst_plugins_base libdrm)
+	 $(call pkg_prepare_build,gst_plugins_good)
+	 cd $(gst_plugins_good_S)
+	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(gst_plugins_good_SYSROOT)%g' \
+	     -e 's%@DESTDIR@%$(gst_plugins_good_PKGROOT)%g' $(FBDIR)/src/system/meson.cross > meson.cross
+	 mkdir -p $(gst_plugins_good_SYSROOT)/usr/include/gstreamer-1.0 $(gst_plugins_good_SYSROOT)/usr/lib/
+	 rsync -a $(gst_plugins_good_PKGROOT)/usr/include/gstreamer-1.0/ $(gst_plugins_good_SYSROOT)/usr/include/gstreamer-1.0/
+	 rsync -a --inplace $(gst_plugins_good_PKGROOT)/usr/lib/libgsttag-1.0.so* $(gst_plugins_good_SYSROOT)/usr/lib/
 	 $(call fbprint_b,"gst_plugins_good")
-	 meson setup build_$(DISTROTYPE)_$(ARCH) \
-		-Dc_args="-I$(DESTDIR)/usr/include/gstreamer-1.0 \
-			  -I$(DESTDIR)/usr/lib/gstreamer-1.0/include -I$(DESTDIR)/usr/include" \
-		-Dc_link_args="-L$(DESTDIR)/usr/lib \
-			-L$(RFSDIR)/usr/lib/aarch64-linux-gnu -lgstnet-1.0 -lgstrtp-1.0 -lgstrtsp-1.0 \
+	 meson setup $(gst_plugins_good_B) \
+		-Dc_args="-I$(gst_plugins_good_PKGROOT)/usr/include/gstreamer-1.0 \
+			  -I$(gst_plugins_good_PKGROOT)/usr/lib/gstreamer-1.0/include -I$(gst_plugins_good_PKGROOT)/usr/include" \
+		-Dc_link_args="-L$(gst_plugins_good_PKGROOT)/usr/lib \
+			-L$(gst_plugins_good_SYSROOT)/usr/lib/aarch64-linux-gnu -lgstnet-1.0 -lgstrtp-1.0 -lgstrtsp-1.0 \
 			-lgstaudio-1.0 -lgstvideo-1.0 -lgstallocators-1.0 -lgstpbutils-1.0 -lEGL -lgbm" \
-		-Dcpp_link_args="-L$(DESTDIR)/usr/lib -L$(RFSDIR)/usr/lib/aarch64-linux-gnu -lgstnet-1.0 \
+		-Dcpp_link_args="-L$(gst_plugins_good_PKGROOT)/usr/lib -L$(gst_plugins_good_SYSROOT)/usr/lib/aarch64-linux-gnu -lgstnet-1.0 \
 			-lgstrtp-1.0 -lgstrtsp-1.0 -lgstaudio-1.0 -lgstvideo-1.0 -lgstallocators-1.0 \
 			-lgstpbutils-1.0 -lEGL -lgbm" \
 		--prefix=/usr --buildtype=release \
@@ -72,5 +76,5 @@ gst_plugins_good: gst_plugins_base libdrm
 		-Dshout2=disabled \
 		-Dtwolame=disabled \
 		-Dwaveform=disabled $(LOG_MUTE)
-	 ninja -C build_$(DISTROTYPE)_$(ARCH) install $(LOG_MUTE)
+	 DESTDIR=$(gst_plugins_good_PKGROOT) ninja -C $(gst_plugins_good_B) install $(LOG_MUTE)
 	 $(call fbprint_d,"gst_plugins_good")

@@ -13,23 +13,26 @@
 # depends on libgstreamer1.0-dev for /usr/share/gir-1.0/Gst-1.0.gir
 
 
+$(eval $(call pkg_dirs,gstreamer,apps/multimedia))
+
 gstreamer:
 	@$(call download_repo,gstreamer,apps/multimedia)
 	 $(call patch_apply,gstreamer,apps/multimedia)
-	 cd $(MMDIR)/gstreamer
+	 $(call pkg_check_sysroot,gstreamer)
+	 $(call pkg_prepare_build,gstreamer)
+	 cd $(gstreamer_S)
 	 $(call fbprint_b,"gstreamer")
 	 export HAVE_PTP_HELPER_CAPABILITIES=0
 	 if ! grep -q libexecdir= meson.build; then
 	     sed -i "/pkgconfig_variables =/a\  'libexecdir=\$\{prefix\}/libexec'," meson.build
 	     sed -i "/pkgconfig_variables =/a\  'datadir=\$\{prefix\}/share'," meson.build
 	 fi
-	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(RFSDIR)%g' \
-	     -e 's%@DESTDIR@%$(DESTDIR)%g' $(FBDIR)/src/system/meson.cross > meson.cross
-	 rm -rf build_$(DISTROTYPE)_$(ARCH)
-	 meson setup build_$(DISTROTYPE)_$(ARCH) \
+	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(gstreamer_SYSROOT)%g' \
+	     -e 's%@DESTDIR@%$(gstreamer_PKGROOT)%g' $(FBDIR)/src/system/meson.cross > meson.cross
+	 meson setup $(gstreamer_B) \
 		--cross-file meson.cross \
-		-Dc_args="--sysroot=$(RFSDIR) -I$(DESTDIR)/usr/local/include" \
-		-Dc_link_args="-L$(DESTDIR)/usr/lib" \
+		-Dc_args="--sysroot=$(gstreamer_SYSROOT) -I$(gstreamer_PKGROOT)/usr/local/include" \
+		-Dc_link_args="-L$(gstreamer_PKGROOT)/usr/lib" \
 		--prefix=/usr --buildtype=release --strip \
 		-Dintrospection=disabled \
 		-Ddoc=disabled \
@@ -45,5 +48,5 @@ gstreamer:
 		-Dtools=enabled \
 		-Dtracer_hooks=true \
 		-Dlibunwind=disabled $(LOG_MUTE)
-	 ninja -C build_$(DISTROTYPE)_$(ARCH) install $(LOG_MUTE)
+	 DESTDIR=$(gstreamer_PKGROOT) ninja -C $(gstreamer_B) install $(LOG_MUTE)
 	 $(call fbprint_d,"gstreamer")

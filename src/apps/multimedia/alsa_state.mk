@@ -6,9 +6,12 @@
 # Alsa scenario state files to restore sound state at system boot and save it at system shut down
 
 
+$(eval $(call pkg_dirs,alsa_state,apps/multimedia))
+
 alsa_state:
 	@$(call fbprint_b,"alsa_state")
-	 install -d $(DESTDIR)/var/lib/alsa $(DESTDIR)/etc
-	 install -m 0644 $(FBDIR)/src/system/alsa_state/asound.state $(DESTDIR)/var/lib/alsa
-	 install -m 0644 $(FBDIR)/src/system/alsa_state/asound.conf $(DESTDIR)/etc
+	 $(call pkg_prepare_build,alsa_state)
+	 install -d $(alsa_state_PKGROOT)/var/lib/alsa $(alsa_state_PKGROOT)/etc
+	 install -m 0644 $(FBDIR)/src/system/alsa_state/asound.state $(alsa_state_PKGROOT)/var/lib/alsa
+	 install -m 0644 $(FBDIR)/src/system/alsa_state/asound.conf $(alsa_state_PKGROOT)/etc
 	 $(call fbprint_d,"alsa_state")

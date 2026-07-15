@@ -11,30 +11,34 @@
 #	  libclutter-gtk-1.0-dev vala-native gnome-desktop libxml2-native gdk-pixbuf-native itstool-native
 
 
+$(eval $(call pkg_dirs,cheese,apps/multimedia))
+cheese_SYSROOT := $(PKG_WORK_DIR)/cheese/recipe-sysroot
+
 #cheese:
 cheese: clutter_gst gst_plugins_bad
 	@$(call download_repo,cheese,apps/multimedia,submod)
 	 $(call patch_apply,cheese,apps/multimedia)
-	 cd $(MMDIR)/cheese
-	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(RFSDIR)%g' \
-	     -e 's%@DESTDIR@%$(DESTDIR)%g' $(FBDIR)/src/system/meson.cross > meson.cross
+	 $(call pkg_make_sysroot,cheese,clutter_gst gst_plugins_bad)
+	 $(call pkg_prepare_build,cheese)
+	 cd $(cheese_S)
+	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(cheese_SYSROOT)%g' \
+	     -e 's%@DESTDIR@%$(cheese_PKGROOT)%g' $(FBDIR)/src/system/meson.cross > meson.cross
 	 $(call fbprint_b,"cheese")
-	 rm -f $(RFSDIR)/usr/lib/aarch64-linux-gnu/libgstallocators-1.0.so.0
-	 mkdir -p $(RFSDIR)/usr/include
-	 cp -af $(DESTDIR)/usr/include/cogl $(RFSDIR)/usr/include
-	 rm -rf build_$(DISTROTYPE)_$(ARCH)
-	 meson setup build_$(DISTROTYPE)_$(ARCH) \
-		-Dc_args="-I$(DESTDIR)/usr/include/gstreamer-1.0 -I$(DESTDIR)/usr/include \
-			  -I$(DESTDIR)/usr/include/clutter-gst-3.0" \
-		-Dc_link_args="-L$(DESTDIR)/usr/lib -L$(RFSDIR)/usr/lib/aarch64-linux-gnu -lgstbase-1.0 -lclutter-gst-3.0" \
-		-Dcpp_link_args="-L$(DESTDIR)/usr/lib -L$(RFSDIR)/usr/lib/aarch64-linux-gnu -lgstbase-1.0 -lclutter-gst-3.0" \
+	 rm -f $(cheese_SYSROOT)/usr/lib/aarch64-linux-gnu/libgstallocators-1.0.so.0
+	 mkdir -p $(cheese_SYSROOT)/usr/include
+	 cp -af $(cheese_PKGROOT)/usr/include/cogl $(cheese_SYSROOT)/usr/include
+	 meson setup $(cheese_B) \
+		-Dc_args="-I$(cheese_PKGROOT)/usr/include/gstreamer-1.0 -I$(cheese_PKGROOT)/usr/include \
+			  -I$(cheese_PKGROOT)/usr/include/clutter-gst-3.0" \
+		-Dc_link_args="-L$(cheese_PKGROOT)/usr/lib -L$(cheese_SYSROOT)/usr/lib/aarch64-linux-gnu -lgstbase-1.0 -lclutter-gst-3.0" \
+		-Dcpp_link_args="-L$(cheese_PKGROOT)/usr/lib -L$(cheese_SYSROOT)/usr/lib/aarch64-linux-gnu -lgstbase-1.0 -lclutter-gst-3.0" \
 		--prefix=/usr --buildtype=release \
 		--cross-file meson.cross \
 		--strip \
 		-Dintrospection=false \
 		-Dgtk_doc=false \
 		-Dman=false $(LOG_MUTE)
-	 ninja -v -C build_$(DISTROTYPE)_$(ARCH) install $(LOG_MUTE)
-	 rm -f $(DESTDIR)/usr/share/icons/hicolor/scalable/apps/org.gnome.Cheese.svg
-	 rm -f $(DESTDIR)/usr/share/icons/hicolor/symbolic/apps/org.gnome.Cheese-symbolic.svg
+	 DESTDIR=$(cheese_PKGROOT) ninja -v -C $(cheese_B) install $(LOG_MUTE)
+	 rm -f $(cheese_PKGROOT)/usr/share/icons/hicolor/scalable/apps/org.gnome.Cheese.svg
+	 rm -f $(cheese_PKGROOT)/usr/share/icons/hicolor/symbolic/apps/org.gnome.Cheese-symbolic.svg
 	 $(call fbprint_d,"cheese")

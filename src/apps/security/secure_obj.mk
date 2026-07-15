@@ -3,8 +3,15 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 # libssl-dev for opensslconf.h
+#
+# Yocto-like build. DEPENDS: optee_os, optee_client, openssl. Builds against a
+# PRIVATE recipe-sysroot = base sysroot + dependency pkgroots and installs only
+# into its own pkgroot (Yocto ${D}). The base sysroot is never modified.
+# See include/pkgbuild.mk.
 
-#secure_obj:
+$(eval $(call pkg_dirs,secure_obj,apps/security))
+secure_obj_SYSROOT := $(PKG_WORK_DIR)/secure_obj/recipe-sysroot
+
 secure_obj: optee_os optee_client openssl
 	@$(call download_repo,secure_obj,apps/security)
 	 $(call patch_apply,secure_obj,apps/security)
@@ -12,33 +19,35 @@ secure_obj: optee_os optee_client openssl
 	 if [ "$(CONFIG_OPTEE)" != "y" ]; then
 	     $(call fbprint_d,"secure_obj"); exit 0
 	 fi
+	 $(call pkg_make_sysroot,secure_obj,optee_os optee_client openssl)
+	 $(call pkg_prepare_build,secure_obj)
 	 kerneloutdir=$(KERNEL_OUTPUT_PATH)/$(KERNEL_BRANCH)
-	 mkdir -p $(DESTDIR)/usr/lib
+	 mkdir -p $(secure_obj_PKGROOT)/usr/lib
 	 if [ $(SOCFAMILY) = "IMX" ]; then
 		 socfamily=imx
 	 else
 		 socfamily=ls
 	 fi
-	 cd $(SECDIR)/secure_obj
-	 export CC="$(CROSS_COMPILE)gcc -Wno-deprecated-declarations --sysroot=$(RFSDIR)"
-	 export LD="$(CROSS_COMPILE)ld --sysroot=$(RFSDIR)"
+	 cd $(secure_obj_S)
+	 export CC="$(CROSS_COMPILE)gcc -Wno-deprecated-declarations --sysroot=$(secure_obj_SYSROOT)"
+	 export LD="$(CROSS_COMPILE)ld --sysroot=$(secure_obj_SYSROOT)"
 	 export AR="$(CROSS_COMPILE)ar"
-	 export DESTDIR=${DESTDIR}/usr/local
-	 export TA_DEV_KIT_DIR=$(SECDIR)/optee_os/out/arm-plat-"$$socfamily"/export-ta_arm64
-	 export OPTEE_CLIENT_EXPORT=$(DESTDIR)/usr
+	 export DESTDIR=$(secure_obj_PKGROOT)/usr/local
+	 export TA_DEV_KIT_DIR=$(optee_os_S)/out/arm-plat-"$$socfamily"/export-ta_arm64
+	 export OPTEE_CLIENT_EXPORT=$(secure_obj_SYSROOT)/usr
 	 export KERNEL_SRC=$(KERNEL_PATH)
 	 export KERNEL_BUILD=$$kerneloutdir
-	 export INSTALL_MOD_PATH=$(DESTDIR)
-	 export SECURE_STORAGE_PATH=$(SECDIR)/secure_obj/secure_storage_ta/ta
-	 export OPENSSL_PATH=$(SECDIR)/openssl
-	 mkdir -p $(DESTDIR)/usr/local/secure_obj/$(KERNEL_BRANCH)
-	 mkdir -p $(DESTDIR)/usr/lib/aarch64-linux-gnu/openssl-1.0.0/engines
-	 mkdir -p $(DESTDIR)/usr/lib/optee_armtz
-	 mkdir -p $(DESTDIR)/usr/local/lib $(DESTDIR)/usr/local/bin $(DESTDIR)/usr/local/include
+	 export INSTALL_MOD_PATH=$(secure_obj_PKGROOT)
+	 export SECURE_STORAGE_PATH=$(secure_obj_S)/secure_storage_ta/ta
+	 export OPENSSL_PATH=$(openssl_S)
+	 mkdir -p $(secure_obj_PKGROOT)/usr/local/secure_obj/$(KERNEL_BRANCH)
+	 mkdir -p $(secure_obj_PKGROOT)/usr/lib/aarch64-linux-gnu/openssl-1.0.0/engines
+	 mkdir -p $(secure_obj_PKGROOT)/usr/lib/optee_armtz
+	 mkdir -p $(secure_obj_PKGROOT)/usr/local/lib $(secure_obj_PKGROOT)/usr/local/bin $(secure_obj_PKGROOT)/usr/local/include
 	 MAKEFLAGS=-j1 ./compile.sh $(LOG_MUTE)
-	 cp -f images/libeng_secure_obj.so $(DESTDIR)/usr/lib/aarch64-linux-gnu/openssl-1.0.0/engines
-	 cp -f images/*.ta $(DESTDIR)/usr/lib/optee_armtz
-	 cp -f images/*.so $(DESTDIR)/usr/local/lib
-	 cp -f images/{*_app,mp_verify} $(DESTDIR)/usr/local/bin
-	 cp -af securekey_lib/include/* $(DESTDIR)/usr/local/include
+	 cp -f images/libeng_secure_obj.so $(secure_obj_PKGROOT)/usr/lib/aarch64-linux-gnu/openssl-1.0.0/engines
+	 cp -f images/*.ta $(secure_obj_PKGROOT)/usr/lib/optee_armtz
+	 cp -f images/*.so $(secure_obj_PKGROOT)/usr/local/lib
+	 cp -f images/{*_app,mp_verify} $(secure_obj_PKGROOT)/usr/local/bin
+	 cp -af securekey_lib/include/* $(secure_obj_PKGROOT)/usr/local/include
 	 $(call fbprint_d,"secure_obj")

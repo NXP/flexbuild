@@ -6,8 +6,8 @@ SHELL=/bin/bash
 .SHELLFLAGS = -ec
 .DEFAULT_GOAL := help
 
-DISTRIB_VERSION := lsdk2606
-DEFAULT_REPO_TAG := lf-6.12.49-2.2.0
+DISTRIB_VERSION := lsdk2612
+DEFAULT_REPO_TAG := lf-6.18.20-2.0.0
 FBDIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 BLD := $(FBDIR)/tools/flex-builder
 FINST := $(FBDIR)/tools/flex-installer

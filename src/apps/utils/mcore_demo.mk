@@ -3,8 +3,12 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 # i.MX M4/M7/M33 core Demo images
+#
+# mcore_demo - prebuilt firmware payload. No compilation; installed only into
+# its own pkgroot (Yocto ${D}). The base sysroot is never modified.
+# See include/pkgbuild.mk.
 
-
+$(eval $(call pkg_dirs,mcore_demo,apps/utils))
 
 mcore_demo:
 	@echo -e "\nInstalling mcore demos for $(MACHINE)"
@@ -28,11 +32,12 @@ mcore_demo:
 	else
 		exit 0
 	fi
+	$(call pkg_prepare_build,mcore_demo)
 	if [ ! -d $${_NAME} ]; then
 		chmod +x $(FBDIR)/dl/$${_NAME}.bin
 		$(FBDIR)/dl/$${_NAME}.bin --auto-accept --force $(LOG_MUTE)
 		mv $${_NAME}-* $${_NAME}
 	fi
-	mkdir -p $(DESTDIR)/lib/firmware
-	cp -af ./$${_NAME}/$${_SOC}* $(DESTDIR)/lib/firmware
+	mkdir -p $(mcore_demo_PKGROOT)/lib/firmware
+	cp -af ./$${_NAME}/$${_SOC}* $(mcore_demo_PKGROOT)/lib/firmware
 	$(call fbprint_d,"mcore_demo")

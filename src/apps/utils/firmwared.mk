@@ -9,29 +9,36 @@
 # DEPENDS: glib-2.0 systemd
 
 # needed to load camera ap1302.fw for imx93evk
+#
+# Yocto-like out-of-tree build. No package dependencies from this tree; builds
+# against the read-only base sysroot and installs only into its own pkgroot
+# (Yocto ${D}). The base sysroot is never modified. See include/pkgbuild.mk.
 
+$(eval $(call pkg_dirs,firmwared,apps/utils))
 
 firmwared:
 	@$(call download_repo,firmwared,apps/utils)
 	 $(call patch_apply,firmwared,apps/utils)
 	 $(call fbprint_b,"firmwared")
-	 cd $(UTILSDIR)/firmwared
+	 $(call pkg_check_sysroot,firmwared)
+	 $(call pkg_prepare_build,firmwared)
+	 cd $(firmwared_S)
 	 export CROSS=$(CROSS_COMPILE)
-	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(RFSDIR)  \
+	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(firmwared_SYSROOT)  \
 		 -march=armv8-a+crc+crypto -mbranch-protection=standard -O2 \
 		 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Wformat \
 		 -Wformat-security -Werror=format-security -Wno-error=maybe-uninitialized"
-	 export CFLAGS="-I$(DESTDIR)/usr/include/libdrm -I$(DESTDIR)/usr/include -I$(RFSDIR)/usr/include"
-	 export LDFLAGS="-L$(DESTDIR)/usr/lib -L$(RFSDIR)/usr/lib/aarch64-linux-gnu"
+	 export CFLAGS="-I$(firmwared_SYSROOT)/usr/include/libdrm -I$(firmwared_SYSROOT)/usr/include"
+	 export LDFLAGS="-L$(firmwared_SYSROOT)/usr/lib/aarch64-linux-gnu"
 	 ./autogen.sh --prefix=/usr --host=aarch64-linux-gnu $(LOG_MUTE)
-	 ./configure CC="$(CROSS_COMPILE)gcc --sysroot=$(RFSDIR)" \
+	 ./configure CC="$(CROSS_COMPILE)gcc --sysroot=$(firmwared_SYSROOT)" \
 	 	--host=aarch64-linux-gnu \
 		--prefix=/usr \
 		--disable-silent-rules \
-		--with-libtool-sysroot=$(RFSDIR) $(LOG_MUTE)
+		--with-libtool-sysroot=$(firmwared_SYSROOT) $(LOG_MUTE)
 	 $(MAKE) $(LOG_MUTE)
-	 $(MAKE) install $(LOG_MUTE)
-	 mkdir -p $(DESTDIR)/usr/lib/systemd/system $(DESTDIR)/etc/systemd/system/multi-user.target.wants
-	 install -m 0644 $(FBDIR)/src/system/firmwared.service $(DESTDIR)/usr/lib/systemd/system/
-	 ln -sf /usr/lib/systemd/system/firmwared.service $(DESTDIR)/etc/systemd/system/multi-user.target.wants/firmwared.service
+	 DESTDIR=$(firmwared_PKGROOT) $(MAKE) install $(LOG_MUTE)
+	 mkdir -p $(firmwared_PKGROOT)/usr/lib/systemd/system $(firmwared_PKGROOT)/etc/systemd/system/multi-user.target.wants
+	 install -m 0644 $(FBDIR)/src/system/firmwared.service $(firmwared_PKGROOT)/usr/lib/systemd/system/
+	 ln -sf /usr/lib/systemd/system/firmwared.service $(firmwared_PKGROOT)/etc/systemd/system/multi-user.target.wants/firmwared.service
 	 $(call fbprint_d,"firmwared")

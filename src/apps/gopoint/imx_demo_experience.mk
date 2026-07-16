@@ -10,22 +10,26 @@
 # qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-window qml6-module-qtquick-templates
 # qml6-module-qtquick-layouts qml6-module-qtqml-workerscript qml6-module-qt5compat-graphicaleffects
 
+$(eval $(call pkg_dirs,imx_demo_experience,apps/gopoint))
+
 imx_demo_experience:
 	@$(call download_repo,imx_demo_experience,apps/gopoint)
 	 $(call patch_apply,imx_demo_experience,apps/gopoint)
+	 $(call pkg_check_sysroot,imx_demo_experience)
+	 $(call pkg_prepare_build,imx_demo_experience)
 	 $(call fbprint_b,"imx_demo_experience")
-	 export INSTALL_ROOT=$(DESTDIR)
+	 export INSTALL_ROOT=$(imx_demo_experience_PKGROOT)
 	 which qmake6 >/dev/null || { echo "Error: qmake6 not found"; exit 127; }
-	 cd $(GPDIR)/imx_demo_experience
+	 cd $(imx_demo_experience_S)
 	 qmake6 -makefile -o Makefile demoexperience.pro -spec linux-aarch64-gnu-g++ $(LOG_MUTE)
-	 sed -e "s|aarch64-linux-gnu-g++|aarch64-linux-gnu-g++ --sysroot=$(RFSDIR)|g" \
-	     -e "s|/usr/lib/x86_64-linux-gnu|$(RFSDIR)/usr/lib/aarch64-linux-gnu|g" \
-	     -e "s|/usr/include/x86_64-linux-gnu|$(RFSDIR)/usr/include/aarch64-linux-gnu|g" \
+	 sed -e "s|aarch64-linux-gnu-g++|aarch64-linux-gnu-g++ --sysroot=$(imx_demo_experience_SYSROOT)|g" \
+	     -e "s|/usr/lib/x86_64-linux-gnu|$(imx_demo_experience_SYSROOT)/usr/lib/aarch64-linux-gnu|g" \
+	     -e "s|/usr/include/x86_64-linux-gnu|$(imx_demo_experience_SYSROOT)/usr/include/aarch64-linux-gnu|g" \
 	     -e '/-spec linux-aarch64-gnu-g++/d' -i Makefile
 	 $(MAKE) $(LOG_MUTE)
 	 $(MAKE) install $(LOG_MUTE)
-	 mkdir -p $(DESTDIR)/usr/bin
-	 mv $(DESTDIR)/opt/demoexperience/bin/demoexperience $(DESTDIR)/usr/bin/
-	 rm -rf $(DESTDIR)/opt/demoexperience
-	 ln -sf demoexperience $(DESTDIR)/usr/bin/gopoint
+	 mkdir -p $(imx_demo_experience_PKGROOT)/usr/bin
+	 mv $(imx_demo_experience_PKGROOT)/opt/demoexperience/bin/demoexperience $(imx_demo_experience_PKGROOT)/usr/bin/
+	 rm -rf $(imx_demo_experience_PKGROOT)/opt/demoexperience
+	 ln -sf demoexperience $(imx_demo_experience_PKGROOT)/usr/bin/gopoint
 	 $(call fbprint_d,"imx_demo_experience")

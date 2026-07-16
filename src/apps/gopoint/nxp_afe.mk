@@ -5,24 +5,29 @@
 # section: iMX multimedia
 # description: NXP Audio Front End (AFE) for incorporating Voice Assistants
 
+$(eval $(call pkg_dirs,nxp_afe,apps/multimedia))
+nxp_afe_SYSROOT := $(PKG_WORK_DIR)/nxp_afe/recipe-sysroot
+
 #nxp_afe:
 nxp_afe: alsa_lib
 	@$(call download_repo,nxp_afe,apps/multimedia)
 	 $(call patch_apply,nxp_afe,apps/multimedia)
 	 $(call fbprint_b,"nxp_afe")
-	 cd $(MMDIR)/nxp_afe
-	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(RFSDIR)"
-	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(RFSDIR)"
-	 export INSTALLDIR=$(MMDIR)/nxp_afe/deploy_afe
+	 $(call pkg_make_sysroot,nxp_afe,alsa_lib)
+	 $(call pkg_prepare_build,nxp_afe)
+	 cd $(nxp_afe_S)
+	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(nxp_afe_SYSROOT)"
+	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(nxp_afe_SYSROOT)"
+	 export INSTALLDIR=$(nxp_afe_S)/deploy_afe
 	 sed -i '/^INSTALLDIR/c INSTALLDIR := ./deploy_afe' makefile
 	 $(MAKE) clean $(LOG_MUTE)
 	 $(MAKE) all $(LOG_MUTE)
-	 install -d $(DESTDIR)/usr/lib/nxp-afe
-	 install -d $(DESTDIR)/unit_tests/nxp-afe
-	 install -m 0644 deploy_afe/*.so.1.0 $(DESTDIR)/usr/lib/nxp-afe
-	 ln -sf -r $(DESTDIR)/usr/lib/nxp-afe/libdummyimpl.so.1.0 $(DESTDIR)/usr/lib/nxp-afe/libdummyimpl.so
-	 install -m 0755 deploy_afe/afe $(DESTDIR)/unit_tests/nxp-afe
-	 install -m 0644 deploy_afe/asound.conf*    $(DESTDIR)/unit_tests/nxp-afe
-	 install -m 0644 deploy_afe/TODO.md    $(DESTDIR)/unit_tests/nxp-afe
-	 install -m 0755 deploy_afe/UAC_VCOM_composite.sh  $(DESTDIR)/unit_tests/nxp-afe
+	 install -d $(nxp_afe_PKGROOT)/usr/lib/nxp-afe
+	 install -d $(nxp_afe_PKGROOT)/unit_tests/nxp-afe
+	 install -m 0644 deploy_afe/*.so.1.0 $(nxp_afe_PKGROOT)/usr/lib/nxp-afe
+	 ln -sf -r $(nxp_afe_PKGROOT)/usr/lib/nxp-afe/libdummyimpl.so.1.0 $(nxp_afe_PKGROOT)/usr/lib/nxp-afe/libdummyimpl.so
+	 install -m 0755 deploy_afe/afe $(nxp_afe_PKGROOT)/unit_tests/nxp-afe
+	 install -m 0644 deploy_afe/asound.conf*    $(nxp_afe_PKGROOT)/unit_tests/nxp-afe
+	 install -m 0644 deploy_afe/TODO.md    $(nxp_afe_PKGROOT)/unit_tests/nxp-afe
+	 install -m 0755 deploy_afe/UAC_VCOM_composite.sh  $(nxp_afe_PKGROOT)/unit_tests/nxp-afe
 	 $(call fbprint_d,"imx_afe")

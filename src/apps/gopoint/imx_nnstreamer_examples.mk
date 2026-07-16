@@ -8,50 +8,51 @@
 
 # DEPENDS:  glib-2.0 gstreamer1.0 nnstreamer
 
-
+$(eval $(call pkg_dirs,imx_nnstreamer_examples,apps/gopoint))
+imx_nnstreamer_examples_SYSROOT := $(PKG_WORK_DIR)/imx_nnstreamer_examples/recipe-sysroot
 
 IMX_NNSTREANER_DIR = $(GPNT_APPS_FOLDER)/scripts/machine_learning/nnstreamer
 
 imx_nnstreamer_examples: gstreamer tflite gst_plugins_good
 	@$(call download_repo,imx_nnstreamer_examples,apps/gopoint)
 	 $(call patch_apply,imx_nnstreamer_examples,apps/gopoint)
+	 $(call pkg_make_sysroot,imx_nnstreamer_examples,gstreamer tflite gst_plugins_good)
+	 $(call pkg_prepare_build,imx_nnstreamer_examples)
 	 $(call fbprint_b,"imx_nnstreamer_examples")
-	 cd $(GPDIR)/imx_nnstreamer_examples
-	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(RFSDIR)"
-	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(RFSDIR)"
-	 export CXXFLAGS="-I$(DESTDIR)/usr/include/ -I$(DESTDIR)/usr/include/gstreamer-1.0 \
-		-L$(DESTDIR)/usr/lib -lgstreamer-1.0"
-	 export CFLAGS="-I$(DESTDIR)/usr/include/ -L$(DESTDIR)/usr/lib -lgstreamer-1.0"
-	 export PKG_CONFIG_LIBDIR=$(RFSDIR)/usr/lib/aarch64-linux-gnu/pkgconfig:$(DESTDIR)/usr/lib/pkgconfig
-	 export PKG_CONFIG_PATH=$(RFSDIR)/usr/share/pkgconfig:$(RFSDIR)/usr/lib/pkgconfig
-	 export PKG_CONFIG_SYSROOT_DIR=$(RFSDIR)
-	 rm -rf build_$(DISTROTYPE)_$(ARCH)
-	 mkdir -p build_$(DISTROTYPE)_$(ARCH)
-	 cmake  -S $(GPDIR)/imx_nnstreamer_examples \
-		-B build_$(DISTROTYPE)_$(ARCH) \
+	 cd $(imx_nnstreamer_examples_S)
+	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(imx_nnstreamer_examples_SYSROOT)"
+	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(imx_nnstreamer_examples_SYSROOT)"
+	 export CXXFLAGS="-I$(imx_nnstreamer_examples_SYSROOT)/usr/include/ -I$(imx_nnstreamer_examples_SYSROOT)/usr/include/gstreamer-1.0 \
+		-L$(imx_nnstreamer_examples_SYSROOT)/usr/lib -lgstreamer-1.0"
+	 export CFLAGS="-I$(imx_nnstreamer_examples_SYSROOT)/usr/include/ -L$(imx_nnstreamer_examples_SYSROOT)/usr/lib -lgstreamer-1.0"
+	 export PKG_CONFIG_LIBDIR=$(imx_nnstreamer_examples_SYSROOT)/usr/lib/aarch64-linux-gnu/pkgconfig:$(imx_nnstreamer_examples_SYSROOT)/usr/lib/pkgconfig
+	 export PKG_CONFIG_PATH=$(imx_nnstreamer_examples_SYSROOT)/usr/share/pkgconfig:$(imx_nnstreamer_examples_SYSROOT)/usr/lib/pkgconfig
+	 export PKG_CONFIG_SYSROOT_DIR=$(imx_nnstreamer_examples_SYSROOT)
+	 cmake  -S $(imx_nnstreamer_examples_S) \
+		-B $(imx_nnstreamer_examples_B) \
 		-DCMAKE_BUILD_TYPE=release $(LOG_MUTE)
-	 cmake --build build_$(DISTROTYPE)_$(ARCH) --target all $(LOG_MUTE)
-	 cmake --install build_$(DISTROTYPE)_$(ARCH) --prefix /usr $(LOG_MUTE)
-	 mkdir -p $(DESTDIR)/$(IMX_NNSTREANER_DIR)
-	 cp -rf {LICENSE,SCR-*} $(DESTDIR)/$(IMX_NNSTREANER_DIR)
-	 install -d 0755 $(DESTDIR)/$(IMX_NNSTREANER_DIR)/classification
-	 install -d 0755 $(DESTDIR)/$(IMX_NNSTREANER_DIR)/classification_detection
-	 install -d 0755 $(DESTDIR)/$(IMX_NNSTREANER_DIR)/detection
-	 install -d 0755 $(DESTDIR)/$(IMX_NNSTREANER_DIR)/dual_classification
-	 install -d 0755 $(DESTDIR)/$(IMX_NNSTREANER_DIR)/emotion_detection
-	 install -d 0755 $(DESTDIR)/$(IMX_NNSTREANER_DIR)/face_detection
-	 install -d 0755 $(DESTDIR)/$(IMX_NNSTREANER_DIR)/object_detection
-	 install -d 0755 $(DESTDIR)/$(IMX_NNSTREANER_DIR)/pose
-	 install -d 0755 $(DESTDIR)/$(IMX_NNSTREANER_DIR)/pose_estimation
-	 install -d 0755 $(DESTDIR)/$(IMX_NNSTREANER_DIR)/pose_face
-	 install -d 0755 $(DESTDIR)/$(IMX_NNSTREANER_DIR)/semantic_segmentation
-	 cp -af build_$(DISTROTYPE)_$(ARCH)/object-detection/* $(DESTDIR)/$(IMX_NNSTREANER_DIR)/object_detection/
-	 cp -af build_$(DISTROTYPE)_$(ARCH)/pose-estimation/* $(DESTDIR)/$(IMX_NNSTREANER_DIR)/pose_estimation/
-	 cp -af build_$(DISTROTYPE)_$(ARCH)/classification/* $(DESTDIR)/$(IMX_NNSTREANER_DIR)/classification/
-	 cp -af build_$(DISTROTYPE)_$(ARCH)/mixed-demos/example_classification_and_detection_tflite $(DESTDIR)/$(IMX_NNSTREANER_DIR)/classification_detection/
-	 cp -af build_$(DISTROTYPE)_$(ARCH)/mixed-demos/example_double_classification_tflite $(DESTDIR)/$(IMX_NNSTREANER_DIR)/dual_classification/
-	 cp -af build_$(DISTROTYPE)_$(ARCH)/face-processing/example_face_detection_tflite $(DESTDIR)/$(IMX_NNSTREANER_DIR)/face_detection/
-	 cp -af build_$(DISTROTYPE)_$(ARCH)/face-processing/example_emotion_classification_tflite $(DESTDIR)/$(IMX_NNSTREANER_DIR)/emotion_detection/
-	 cp -af build_$(DISTROTYPE)_$(ARCH)/mixed-demos/example_face_and_pose_detection_tflite $(DESTDIR)/$(IMX_NNSTREANER_DIR)/pose_face/
-	 cp -af build_$(DISTROTYPE)_$(ARCH)/semantic-segmentation/example_segmentation_deeplab_v3_tflite $(DESTDIR)/$(IMX_NNSTREANER_DIR)/semantic_segmentation/
+	 cmake --build $(imx_nnstreamer_examples_B) --target all $(LOG_MUTE)
+	 DESTDIR=$(imx_nnstreamer_examples_PKGROOT) cmake --install $(imx_nnstreamer_examples_B) --prefix /usr $(LOG_MUTE)
+	 mkdir -p $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)
+	 cp -rf {LICENSE,SCR-*} $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)
+	 install -d 0755 $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/classification
+	 install -d 0755 $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/classification_detection
+	 install -d 0755 $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/detection
+	 install -d 0755 $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/dual_classification
+	 install -d 0755 $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/emotion_detection
+	 install -d 0755 $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/face_detection
+	 install -d 0755 $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/object_detection
+	 install -d 0755 $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/pose
+	 install -d 0755 $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/pose_estimation
+	 install -d 0755 $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/pose_face
+	 install -d 0755 $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/semantic_segmentation
+	 cp -af $(imx_nnstreamer_examples_B)/object-detection/* $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/object_detection/
+	 cp -af $(imx_nnstreamer_examples_B)/pose-estimation/* $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/pose_estimation/
+	 cp -af $(imx_nnstreamer_examples_B)/classification/* $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/classification/
+	 cp -af $(imx_nnstreamer_examples_B)/mixed-demos/example_classification_and_detection_tflite $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/classification_detection/
+	 cp -af $(imx_nnstreamer_examples_B)/mixed-demos/example_double_classification_tflite $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/dual_classification/
+	 cp -af $(imx_nnstreamer_examples_B)/face-processing/example_face_detection_tflite $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/face_detection/
+	 cp -af $(imx_nnstreamer_examples_B)/face-processing/example_emotion_classification_tflite $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/emotion_detection/
+	 cp -af $(imx_nnstreamer_examples_B)/mixed-demos/example_face_and_pose_detection_tflite $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/pose_face/
+	 cp -af $(imx_nnstreamer_examples_B)/semantic-segmentation/example_segmentation_deeplab_v3_tflite $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/semantic_segmentation/
 	 $(call fbprint_d,"imx_nnstreamer_examples")

@@ -14,31 +14,35 @@ else ifeq ($(CONFIG_SOC_IMX8M),y)
   DEP_GTEC = gpu_viv
 endif
 
+$(eval $(call pkg_dirs,gtec_demo_framework,apps/gopoint))
+gtec_demo_framework_SYSROOT := $(PKG_WORK_DIR)/gtec_demo_framework/recipe-sysroot
 
 GPNT_GPU_DESTDIR = /opt/imx-gpu-sdk/GLES2/
-GPNT_GPU_SOURDIR = $(GPDIR)/gtec_demo_framework/build/Yocto/Ninja/release/DemoApps/GLES2
+GPNT_GPU_SOURDIR = $(gtec_demo_framework_S)/build/Yocto/Ninja/release/DemoApps/GLES2
 
 gtec_demo_framework: $(DEP_GTEC)
 	@$(call download_repo,gtec_demo_framework,apps/gopoint)
 	 $(call patch_apply,gtec_demo_framework,apps/gopoint)
+	 $(call pkg_make_sysroot,gtec_demo_framework,$(DEP_GTEC))
+	 $(call pkg_prepare_build,gtec_demo_framework)
 	 $(call fbprint_b,"gtec_demo_framework")
-	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(RFSDIR) -L$(DESTDIR)/usr/lib"
-	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(RFSDIR) -L$(DESTDIR)/usr/lib"
+	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(gtec_demo_framework_SYSROOT) -L$(gtec_demo_framework_SYSROOT)/usr/lib"
+	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(gtec_demo_framework_SYSROOT) -L$(gtec_demo_framework_SYSROOT)/usr/lib"
 	 export FEATURES="ConsoleHost,EarlyAccess,EGL,GoogleUnitTest,Lib_NlohmannJson,Lib_pugixml,Test_RequireUserInputToExit,WindowHost,G2D,OpenGLES2,OpenCV4,Vulkan1.2,OpenGLES3.2,OpenCL1.2,OpenVX1.2"
-	 [ -f $(RFSDIR)/usr/bin/wayland-scanner ] && mv $(RFSDIR)/usr/bin/wayland-scanner $(RFSDIR)/usr/bin/wayland-scanner.bak || true
-	 ln -sf /usr/bin/wayland-scanner $(RFSDIR)/usr/bin/wayland-scanner
-	 cd $(GPDIR)/gtec_demo_framework
+	 [ -f $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner ] && mv $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner.bak || true
+	 ln -sf /usr/bin/wayland-scanner $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner
+	 cd $(gtec_demo_framework_S)
 	 source ./prepare.sh && export DESTDIR=''
 	 # *DESTDIR* is for compiling, it is not the *DESTDIR* of flexbuild
 	 # FslBuild.py -vvvvv -c install --BuildThreads $(JOBS) --CMakeInstallPrefix .
 	 # --UseFeatures [$${FEATURES}] --UseExtensions [$${EXTENSIONS}] --Variants [WindowSystem=$${WINDOW_SYSTEM}]
 	 # Compiling GLES2 DemoApp
 	 for demoapp in Bloom Blur EightLayerBlend FractalShader LineBuilder101 ModelLoaderBasics S03_Transform S04_Projection S06_Texturing S07_EnvMapping S08_EnvMappingRefraction ; do
-		cd $(GPDIR)/gtec_demo_framework/DemoApps/GLES2/$${demoapp}
+		cd $(gtec_demo_framework_S)/DemoApps/GLES2/$${demoapp}
 		FslBuild.py --BuildThreads $(JOBS) --platform yocto --Variants [config=Release,FSL_GLES_NAME=vivante,WindowSystem=Wayland] --UseExtensions [$(EXT_GTEC)] --UseFeatures [$${FEATURES}] $(LOG_MUTE)
-		mkdir -p $(DESTDIR)/$(GPNT_GPU_DESTDIR)/$${demoapp}___Wayland/Content
-		cp -arf $(GPNT_GPU_SOURDIR)/$${demoapp}___Wayland/Content/* $(DESTDIR)/$(GPNT_GPU_DESTDIR)/$${demoapp}___Wayland/Content/
-		cp -arf $(GPNT_GPU_SOURDIR)/$${demoapp}___Wayland/GLES2.$${demoapp}___Wayland $(DESTDIR)/$(GPNT_GPU_DESTDIR)/$${demoapp}___Wayland/
+		mkdir -p $(gtec_demo_framework_PKGROOT)/$(GPNT_GPU_DESTDIR)/$${demoapp}___Wayland/Content
+		cp -arf $(GPNT_GPU_SOURDIR)/$${demoapp}___Wayland/Content/* $(gtec_demo_framework_PKGROOT)/$(GPNT_GPU_DESTDIR)/$${demoapp}___Wayland/Content/
+		cp -arf $(GPNT_GPU_SOURDIR)/$${demoapp}___Wayland/GLES2.$${demoapp}___Wayland $(gtec_demo_framework_PKGROOT)/$(GPNT_GPU_DESTDIR)/$${demoapp}___Wayland/
 	 done
-	 [ -f $(RFSDIR)/usr/bin/wayland-scanner.bak ] && mv $(RFSDIR)/usr/bin/wayland-scanner.bak $(RFSDIR)/usr/bin/wayland-scanner || true
+	 [ -f $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner.bak ] && mv $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner.bak $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner || true
 	 $(call fbprint_d,"gtec_demo_framework")

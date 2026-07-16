@@ -83,6 +83,17 @@ endef
 # pkg_make_sysroot: build a PRIVATE per-recipe sysroot for a recipe that has
 # package dependencies. It is assembled as base sysroot + the pkgroot(s) of the
 # listed dependency packages. The base sysroot itself is never modified.
+#
+# To avoid duplicating the (large) base sysroot for every recipe, the base is
+# populated as a HARDLINK FARM (cp -al): every file in the recipe-sysroot is a
+# hardlink to the single physical copy under BASE_SYSROOT, so no file data is
+# duplicated on disk. Only ONE physical BASE_SYSROOT ever exists.
+#
+# Dependency pkgroots are then overlaid with "cp --remove-destination": when a
+# dependency provides a file that already exists (as a hardlink to the base),
+# the existing link is removed first and a fresh copy is written. This breaks
+# the hardlink instead of writing THROUGH it, so the read-only BASE_SYSROOT
+# file is never modified.
 #   $(1) = recipe name
 #   $(2) = space separated list of dependency recipe names
 # NOTE: the caller must have set $(1)_SYSROOT to the private path, e.g.
@@ -91,10 +102,10 @@ define pkg_make_sysroot
 	test -d $(BASE_SYSROOT) || { echo "ERROR: base sysroot $(BASE_SYSROOT) not found"; exit 1; }
 	rm -rf $($(1)_SYSROOT)
 	mkdir -p $($(1)_SYSROOT)
-	cp -af $(BASE_SYSROOT)/. $($(1)_SYSROOT)/
+	cp -al $(BASE_SYSROOT)/. $($(1)_SYSROOT)/
 	for dep in $(2); do \
 	    if [ -d $(PKG_PKGROOT_DIR)/$$dep ]; then \
-	        cp -af $(PKG_PKGROOT_DIR)/$$dep/. $($(1)_SYSROOT)/ ; \
+	        cp -af --remove-destination $(PKG_PKGROOT_DIR)/$$dep/. $($(1)_SYSROOT)/ ; \
 	    fi ; \
 	done
 endef

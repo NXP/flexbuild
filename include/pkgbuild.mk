@@ -64,7 +64,7 @@ PKG_PKGROOT_DIR := $(FBOUTDIR)/pkgroot
 #   $(1)_SYSROOT - sysroot for cross compile (defaults to BASE_SYSROOT; a
 #                  dependent recipe overrides this via pkg_make_sysroot)
 define pkg_dirs
-$(1)_SRCSUB  := $(if $(2),$(2),apps/graphics/$(1))
+$(1)_SRCSUB  := $(if $(2),$(2),apps/graphics)/$(1)
 $(1)_S       := $(PKGDIR)/$$($(1)_SRCSUB)
 $(1)_B       := $(PKG_WORK_DIR)/$(1)/build_$(DISTROTYPE)_$(ARCH)
 $(1)_PKGROOT := $(PKG_PKGROOT_DIR)/$(1)

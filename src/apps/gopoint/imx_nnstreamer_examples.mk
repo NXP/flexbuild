@@ -13,10 +13,11 @@ imx_nnstreamer_examples_SYSROOT := $(PKG_WORK_DIR)/imx_nnstreamer_examples/recip
 
 IMX_NNSTREANER_DIR = $(GPNT_APPS_FOLDER)/scripts/machine_learning/nnstreamer
 
-imx_nnstreamer_examples: gstreamer tflite gst_plugins_good
+imx_nnstreamer_examples: gstreamer gst_plugins_base libdrm tflite flatbuffers gst_plugins_good
 	@$(call download_repo,imx_nnstreamer_examples,apps/gopoint)
 	 $(call patch_apply,imx_nnstreamer_examples,apps/gopoint)
-	 $(call pkg_make_sysroot,imx_nnstreamer_examples,gstreamer tflite gst_plugins_good)
+	 $(call pkg_make_sysroot,imx_nnstreamer_examples,gstreamer gst_plugins_base libdrm tflite flatbuffers gst_plugins_good)
+
 	 $(call pkg_prepare_build,imx_nnstreamer_examples)
 	 $(call fbprint_b,"imx_nnstreamer_examples")
 	 cd $(imx_nnstreamer_examples_S)
@@ -28,13 +29,12 @@ imx_nnstreamer_examples: gstreamer tflite gst_plugins_good
 	 export PKG_CONFIG_LIBDIR=$(imx_nnstreamer_examples_SYSROOT)/usr/lib/aarch64-linux-gnu/pkgconfig:$(imx_nnstreamer_examples_SYSROOT)/usr/lib/pkgconfig
 	 export PKG_CONFIG_PATH=$(imx_nnstreamer_examples_SYSROOT)/usr/share/pkgconfig:$(imx_nnstreamer_examples_SYSROOT)/usr/lib/pkgconfig
 	 export PKG_CONFIG_SYSROOT_DIR=$(imx_nnstreamer_examples_SYSROOT)
-	 cmake  -S $(imx_nnstreamer_examples_S) \
-		-B $(imx_nnstreamer_examples_B) \
-		-DCMAKE_BUILD_TYPE=release $(LOG_MUTE)
+	 cmake  -S $(imx_nnstreamer_examples_S) -B $(imx_nnstreamer_examples_B) -DCMAKE_BUILD_TYPE=release -DCMAKE_EXE_LINKER_FLAGS="-L$(imx_nnstreamer_examples_SYSROOT)/usr/lib -Wl,-rpath-link,$(imx_nnstreamer_examples_SYSROOT)/usr/lib -lgstallocators-1.0" $(LOG_MUTE)
 	 cmake --build $(imx_nnstreamer_examples_B) --target all $(LOG_MUTE)
 	 DESTDIR=$(imx_nnstreamer_examples_PKGROOT) cmake --install $(imx_nnstreamer_examples_B) --prefix /usr $(LOG_MUTE)
 	 mkdir -p $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)
-	 cp -rf {LICENSE,SCR-*} $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)
+	 cp -rf LICENSE $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)
+	 cp -rf SCR-* $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR) 2>/dev/null || true
 	 install -d 0755 $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/classification
 	 install -d 0755 $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/classification_detection
 	 install -d 0755 $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/detection

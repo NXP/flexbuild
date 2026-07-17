@@ -11,12 +11,17 @@
 
 $(eval $(call pkg_dirs,gst_plugins_bad,apps/multimedia))
 gst_plugins_bad_SYSROOT := $(PKG_WORK_DIR)/gst_plugins_bad/recipe-sysroot
+# NXP kernel uapi dma-buf.h provides struct dma_buf_phys / DMA_BUF_IOCTL_PHYS
+# needed by the kms/dmabuf code but missing from the base sysroot's sanitized
+# copy. Staged into a non-standard include dir and added to c_args (see recipe).
+gst_plugins_bad_KUAPIDMABUF := $(KERNEL_PATH)/include/uapi/linux/dma-buf.h
+gst_plugins_bad_KUAPIINC := $(gst_plugins_bad_SYSROOT)/usr/include-kuapi
 
 #gst_plugins_bad:
-gst_plugins_bad: gst_plugins_base
+gst_plugins_bad: gstreamer gst_plugins_base libdrm wayland_protocols
 	@$(call download_repo,gst_plugins_bad,apps/multimedia)
 	 $(call patch_apply,gst_plugins_bad,apps/multimedia)
-	 $(call pkg_make_sysroot,gst_plugins_bad,gst_plugins_base)
+	 $(call pkg_make_sysroot,gst_plugins_bad,gstreamer gst_plugins_base libdrm wayland_protocols)
 	 $(call pkg_prepare_build,gst_plugins_bad)
 	 cd $(gst_plugins_bad_S)
 	 if ! grep -q libexecdir= meson.build; then
@@ -32,20 +37,32 @@ gst_plugins_bad: gst_plugins_base
 	     rm -f $(gst_plugins_bad_SYSROOT)/lib/aarch64-linux-gnu/{libgstvideo-1.0.so,libgstvideo-1.0.so.0,libgstaudio-1.0.so.0}
 	 fi
 	 mkdir -p $(gst_plugins_bad_SYSROOT)/usr/include $(gst_plugins_bad_SYSROOT)/usr/lib/gstreamer-1.0
-	 cp -af $(gst_plugins_bad_PKGROOT)/usr/lib/gstreamer-1.0 $(gst_plugins_bad_SYSROOT)/usr/lib
-	 cp -af --remove-destination  $(gst_plugins_bad_PKGROOT)/usr/include/{libdrm,gstreamer-1.0} $(gst_plugins_bad_SYSROOT)/usr/include
-	 cp -af $(gst_plugins_bad_PKGROOT)/usr/lib/libgstbase-1.0.so.0* $(gst_plugins_bad_SYSROOT)/usr/lib/
-	 cp -af $(gst_plugins_bad_PKGROOT)/usr/lib/libgstreamer-1.0.so* $(gst_plugins_bad_SYSROOT)/usr/lib/
+	 # gstreamer-1.0 plugins/headers/libs are provided by the gstreamer and
+	 # gst_plugins_base dependencies and were already merged into the recipe-sysroot
+	 # by pkg_make_sysroot above. Source from the dependency pkgroots (guarded)
+	 # rather than this recipe's own pkgroot, which pkg_prepare_build empties.
+	 cp -af $(gst_plugins_base_PKGROOT)/usr/lib/gstreamer-1.0 $(gst_plugins_bad_SYSROOT)/usr/lib 2>/dev/null || true
+	 cp -af --remove-destination $(libdrm_PKGROOT)/usr/include/libdrm $(gst_plugins_bad_SYSROOT)/usr/include 2>/dev/null || true
+	 cp -af --remove-destination $(gst_plugins_base_PKGROOT)/usr/include/gstreamer-1.0 $(gst_plugins_bad_SYSROOT)/usr/include 2>/dev/null || true
+	 cp -af $(gstreamer_PKGROOT)/usr/lib/libgstbase-1.0.so.0* $(gst_plugins_bad_SYSROOT)/usr/lib/ 2>/dev/null || true
+	 cp -af $(gstreamer_PKGROOT)/usr/lib/libgstreamer-1.0.so* $(gst_plugins_bad_SYSROOT)/usr/lib/ 2>/dev/null || true
+	 # Stage the NXP kernel uapi dma-buf.h into a non-standard include dir so a
+	 # plain -I (searched before toolchain built-in linux headers) picks up the
+	 # NXP version (struct dma_buf_phys / DMA_BUF_IOCTL_PHYS) for <linux/dma-buf.h>.
+	 test -f $(gst_plugins_bad_KUAPIDMABUF) || { echo "ERROR: kernel uapi dma-buf.h not found at $(gst_plugins_bad_KUAPIDMABUF); kernel source required for gst_plugins_bad"; exit 1; }
+	 mkdir -p $(gst_plugins_bad_KUAPIINC)/linux
+	 cp -af $(gst_plugins_bad_KUAPIDMABUF) $(gst_plugins_bad_KUAPIINC)/linux/dma-buf.h
 	 meson setup $(gst_plugins_bad_B) \
 		-Dc_args="-O2 -pipe -g -feliminate-unused-debug-types \
-			  -I$(gst_plugins_bad_PKGROOT)/usr/include -I$(gst_plugins_bad_PKGROOT)/usr/lib/gstreamer-1.0/include \
-			  -I$(gst_plugins_bad_PKGROOT)/usr/include/gstreamer-1.0 -I$(gst_plugins_bad_SYSROOT)/usr/include" \
+			  -I$(gst_plugins_bad_KUAPIINC) \
+			  -I$(gst_plugins_bad_SYSROOT)/usr/include -I$(gst_plugins_bad_SYSROOT)/usr/lib/gstreamer-1.0/include \
+			  -I$(gst_plugins_bad_SYSROOT)/usr/include/gstreamer-1.0" \
 		-Dc_link_args="-Wl,--as-needed \
-				-L$(gst_plugins_bad_PKGROOT)/usr/lib -Wl,-rpath-link=$(gst_plugins_bad_PKGROOT)/usr/lib \
+				-Wl,-rpath-link=$(gst_plugins_bad_SYSROOT)/usr/lib \
 				-L$(gst_plugins_bad_SYSROOT)/usr/lib -L$(gst_plugins_bad_SYSROOT)/usr/lib/aarch64-linux-gnu \
 			    -ludev -lbsd -lpthread -lgstbase-1.0 -lgstreamer-1.0 -lgstallocators-1.0" \
-		-Dcpp_link_args="-L$(gst_plugins_bad_PKGROOT)/usr/lib -L$(gst_plugins_bad_SYSROOT)/usr/lib -L$(gst_plugins_bad_SYSROOT)/usr/lib/aarch64-linux-gnu \
-				 -ludev -lbsd -lpthread -lgstbase-1.0 -lgstreamer-1.0 -lgstallocators-1.0 -Wl,-rpath-link=$(gst_plugins_bad_PKGROOT)/usr/lib" \
+		-Dcpp_link_args="-L$(gst_plugins_bad_SYSROOT)/usr/lib -L$(gst_plugins_bad_SYSROOT)/usr/lib/aarch64-linux-gnu \
+				 -ludev -lbsd -lpthread -lgstbase-1.0 -lgstreamer-1.0 -lgstallocators-1.0 -Wl,-rpath-link=$(gst_plugins_bad_SYSROOT)/usr/lib" \
 		--prefix=/usr --buildtype=release \
 		--cross-file meson.cross \
 		--strip \
@@ -145,7 +162,6 @@ gst_plugins_bad: gst_plugins_base
 		-Dsrt=disabled \
 		-Dsrtp=disabled \
 		-Dtinyalsa=disabled \
-		-Dtinycompress=enabled \
 		-Dttml=enabled \
 		-Duvch264=enabled \
 		-Dv4l2codecs=disabled \

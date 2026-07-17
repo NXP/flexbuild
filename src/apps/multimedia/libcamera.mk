@@ -30,15 +30,19 @@ libcamera: libdrm gstreamer gst_plugins_base $(DEP_LIBCAM)
 	 rm -rf build
 	 export PATH=/usr/lib/qt6/libexec:$(PATH)
 	 mkdir -p $(libcamera_SYSROOT)/usr/lib
-	 install -m 644 $(libcamera_SYSROOT)/usr/lib/libgstbase-1.0* $(libcamera_SYSROOT)/usr/lib/
-	 install -m 644 $(libcamera_SYSROOT)/usr/lib/libgstallocators-1.0* $(libcamera_SYSROOT)/usr/lib/
-	 install -m 644 $(libcamera_SYSROOT)/usr/lib/libEGL.so.* $(libcamera_SYSROOT)/usr/lib/
-	 cp -a $(libcamera_SYSROOT)/usr/lib/libgstreamer-1.0.so* $(libcamera_SYSROOT)/usr/lib/
+	 # These runtime libs (with their .so/.so.N symlinks) come from the
+	 # dependency pkgroots. Copy them from the specific dependency's pkgroot
+	 # rather than from this recipe's own recipe-sysroot usr/lib (which the
+	 # hardlink-farm merge leaves without the versioned .so symlinks).
+	 cp -af $(gstreamer_PKGROOT)/usr/lib/libgstbase-1.0.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
+	 cp -af $(gstreamer_PKGROOT)/usr/lib/libgstreamer-1.0.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
+	 cp -af $(gst_plugins_base_PKGROOT)/usr/lib/libgstallocators-1.0.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
 	 if [ "$(CONFIG_SOC_IMX8)" = "y" ]; then
-		install -m 644 $(libcamera_SYSROOT)/usr/lib/libGAL.so* $(libcamera_SYSROOT)/usr/lib/
-		install -m 644 $(libcamera_SYSROOT)/usr/lib/libdrm.so* $(libcamera_SYSROOT)/usr/lib/
-		install -m 644 $(libcamera_SYSROOT)/usr/lib/libgbm.so* $(libcamera_SYSROOT)/usr/lib/
-		install -m 644 $(libcamera_SYSROOT)/usr/lib/libgbm_viv.so* $(libcamera_SYSROOT)/usr/lib/
+		cp -af $(gpu_viv_PKGROOT)/usr/lib/libEGL.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
+		cp -af $(gpu_viv_PKGROOT)/usr/lib/libGAL.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
+		cp -af $(gpu_viv_PKGROOT)/usr/lib/libgbm.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
+		cp -af $(gpu_viv_PKGROOT)/usr/lib/libgbm_viv.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
+		cp -af $(libdrm_PKGROOT)/usr/lib/libdrm.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
 	 fi
 	 if [ -d "$(libcamera_SYSROOT)/usr/include/libpisp" ]; then
 		mkdir -p "$(libcamera_SYSROOT)/usr/include/libpisp"

@@ -24,6 +24,12 @@ imx_vpu_hantro: $(KHEADER_FILE)
 	sed -i 's/\/imx//' Makefile_G1G2 Makefile_H1
 	sed -i 's/dma-buf.h/dma-buf-imx.h/' decoder_sw/software/linux/dwl/dwl_linux.c \
 	     h1_encoder/software/linux_reference/ewl/ewl_x280_common.c
+	# pkg_prepare_build empties PKGROOT, so create the linux include dir and
+	# stage the NXP kernel uapi linux headers (which provide dma-buf.h) before
+	# creating the dma-buf-imx.h -> dma-buf.h relative symlink.
+	mkdir -p $(imx_vpu_hantro_PKGROOT)/usr/include/linux
+	cp -af --remove-destination $(PKG_PKGROOT_DIR)/kheader/usr/include/linux/. \
+	     $(imx_vpu_hantro_PKGROOT)/usr/include/linux/ 2>/dev/null || true
 	ln -sf dma-buf.h $(imx_vpu_hantro_PKGROOT)/usr/include/linux/dma-buf-imx.h
 	mkdir -p $(imx_vpu_hantro_SYSROOT)/usr/include
 	cp -af $(imx_vpu_hantro_PKGROOT)/usr/include/linux $(imx_vpu_hantro_SYSROOT)/usr/include/

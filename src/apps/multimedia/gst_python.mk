@@ -7,9 +7,9 @@ $(eval $(call pkg_dirs,gst_python,apps/multimedia))
 gst_python_SYSROOT := $(PKG_WORK_DIR)/gst_python/recipe-sysroot
 
 #gst_python:
-gst_python: gstreamer gst_plugins_bad
+gst_python: gstreamer gst_plugins_base gst_plugins_bad libdrm
 	@$(call dl_by_wget,gst_python_tar,gst-python.tar.xz)
-	$(call pkg_make_sysroot,gst_python,gstreamer gst_plugins_bad)
+	$(call pkg_make_sysroot,gst_python,gstreamer gst_plugins_base gst_plugins_bad libdrm)
 	$(call pkg_prepare_build,gst_python)
 	if [ ! -d "$(gst_python_S)" ]; then
 		mkdir -p $(gst_python_S)
@@ -23,12 +23,15 @@ gst_python: gstreamer gst_plugins_bad
 	export CC="$(CROSS_COMPILE)gcc --sysroot=$(gst_python_SYSROOT)"
 	export CXX="$(CROSS_COMPILE)g++ --sysroot=$(gst_python_SYSROOT)"
 	mkdir -p $(gst_python_SYSROOT)/usr/lib
-	cp -af $(gst_python_PKGROOT)/usr/lib/libgstbase-1.0.so* \
-		$(gst_python_PKGROOT)/usr/lib/libgstanalytics-1.0.so* \
-		$(gst_python_SYSROOT)/usr/lib/
+	# libgstbase/libgstanalytics and their headers are provided by the gstreamer
+	# dependency and were already merged into the recipe-sysroot by pkg_make_sysroot
+	# above. Source from the dependency pkgroot (guarded) rather than this recipe's
+	# own pkgroot, which pkg_prepare_build empties.
+	cp -af $(gstreamer_PKGROOT)/usr/lib/libgstbase-1.0.so* $(gst_python_SYSROOT)/usr/lib/ 2>/dev/null || true
+	cp -af $(gstreamer_PKGROOT)/usr/lib/libgstanalytics-1.0.so* $(gst_python_SYSROOT)/usr/lib/ 2>/dev/null || true
 	mkdir -p $(gst_python_SYSROOT)/usr/include/gstreamer-1.0/gst/analytics/
-	cp -af $(gst_python_PKGROOT)/usr/include/gstreamer-1.0/gst/analytics/* \
-         $(gst_python_SYSROOT)/usr/include/gstreamer-1.0/gst/analytics/
+	cp -af $(gstreamer_PKGROOT)/usr/include/gstreamer-1.0/gst/analytics/* \
+         $(gst_python_SYSROOT)/usr/include/gstreamer-1.0/gst/analytics/ 2>/dev/null || true
 	meson setup $(gst_python_B) \
 		-Dtests=disabled \
 		-Dplugin=enabled \

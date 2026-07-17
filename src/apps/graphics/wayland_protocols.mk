@@ -9,7 +9,16 @@
 # Derive the tarball name automatically from the download URL defined in
 # configs/sdk.yml (repo_wayland_protocols_url), so bumping the version only
 # needs a single change in the YAML.
-wayland_protocols_TARBALL := $(notdir $(repo_wayland_protocols_url))
+#
+# NOTE: parse_yaml.py emits the URL into configs/.sdk.cfg wrapped in literal
+# double quotes (repo_wayland_protocols_url="https://.../file.tar.xz"), and
+# make imports that value verbatim - including the quotes. Strip any leading
+# or trailing double quotes before $(notdir), otherwise the trailing quote is
+# carried into the tarball name and later into the single-quoted flock string
+# in dl_by_wget, producing an unbalanced quote and a bash syntax error.
+wayland_protocols_URL := $(subst ",,$(repo_wayland_protocols_url))
+wayland_protocols_TARBALL := $(notdir $(wayland_protocols_URL))
+
 
 $(eval $(call pkg_dirs,wayland_protocols))
 
@@ -17,9 +26,9 @@ wayland_protocols:
 	@$(call dl_by_wget,wayland_protocols,$(wayland_protocols_TARBALL))
 	$(call pkg_make_sysroot,wayland_protocols)
 	$(call pkg_prepare_build,wayland_protocols)
-	if [ ! -d "$(wayland_protocols_S)" ]; then \
-		mkdir -p $(wayland_protocols_S) && \
-		tar xf $(FBDIR)/dl/$(wayland_protocols_TARBALL) --strip-components=1 --wildcards -C $(wayland_protocols_S) ; \
+	if [ ! -d "$(wayland_protocols_S)" ]; then
+		mkdir -p $(wayland_protocols_S)
+		tar xf $(FBDIR)/dl/$(wayland_protocols_TARBALL) --strip-components=1 --wildcards -C $(wayland_protocols_S)
 	fi
 	$(call fbprint_b,"wayland_protocols")
 	sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(wayland_protocols_SYSROOT)%g' \

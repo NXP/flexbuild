@@ -99,7 +99,8 @@ repo:
   imx95_mdemo:
     url: https://www.nxp.com/lgfiles/NMG/MAD/YOCTO/imx95-m7-demo-26.06.00.bin
 
-
+  mcore_toolchain:
+    url: https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/arm-gnu-toolchain-15.2.rel1-x86_64-arm-none-eabi.tar.xz
 
 # kernel and modules git repositories
 # --------------------------------------------------------------------------------------
@@ -186,6 +187,8 @@ repo:
   eth_config:
     url: https://github.com/nxp-qoriq/eth-config.git
 
+  iproute2_tar:
+    url: https://mirrors.edge.kernel.org/pub/linux/utils/net/iproute2/iproute2-6.16.0.tar.gz
 
 # security component repositories
 # --------------------------------------------------------------------------------------
@@ -239,7 +242,7 @@ repo:
 # graphics component repositories
 # --------------------------------------------------------------------------------------
   wayland_protocols:
-    url: https://github.com/nxp-imx/wayland-protocols-imx.git
+    url: https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/1.47/downloads/wayland-protocols-1.47.tar.xz
 
   weston:
     url: https://github.com/nxp-imx/weston-imx.git
@@ -248,7 +251,7 @@ repo:
     url: https://github.com/nxp-imx/libdrm-imx.git
 
   gpu_viv_bin:
-    url: https://www.nxp.com/lgfiles/sdk/lsdk2606/imx-gpu-viv-6.4.11.p4.2-aarch64-6.12.49.bin
+    url: https://www.nxp.com/lgfiles/sdk/lsdk2612/imx-gpu-viv-6.4.11.p4.6-aarch64-6.18.20.bin
 
   gputop:
     url: https://github.com/nxp-imx/imx-gputop.git
@@ -263,12 +266,14 @@ repo:
   imx_gpu_g2d:
     url: https://github.com/nxp-imx/imx-gpu-g2d.git
 
-  # i.MX G2D v1/v2 library for i.MX 8/9 Auto SoC with DPU blitter engine
+  # i.MX G2D library for i.MX 8 Auto (DPU v1) and i.MX 95 (DPU v2) SoC with
+  # the DPU blitter engine.
   imx_dpu_g2d:
     url: https://github.com/nxp-imx/imx-dpu-g2d.git
 
+
   mali_imx_bin:
-    url: https://www.nxp.com/lgfiles/sdk/lsdk2606/mali-imx-r54p1.0-aarch64-6.12.49.bin
+    url: https://www.nxp.com/lgfiles/sdk/lsdk2612/mali-imx-r54p1.6-aarch64-6.18.20.bin
 
   imx_pxp_g2d:
     url: https://github.com/nxp-imx/imx-g2d-pxp.git
@@ -292,7 +297,7 @@ repo:
 
   # i.MX VPU Hantro VC8000E Encoder libraries for i.MX 8M plus
   vpu_hantro_vc_bin:
-    url: https://www.nxp.com/lgfiles/sdk/lsdk2606/imx-vpu-hantro-vc-1.11.0-aarch64-6.12.49.bin
+    url: https://www.nxp.com/lgfiles/sdk/lsdk2612/imx-vpu-hantro-vc-1.12.0-aarch64-6.18.20.bin
 
   # i.MX VPU Hantro deamon binary for i.MX 8M Quad, 8M Mini, and 8M Plus
   vpu_hantro_daemon_tar:
@@ -300,7 +305,7 @@ repo:
 
   # i.MX 8M Plus ISP SDK
   imx_isp_bin:
-    url: https://www.nxp.com/lgfiles/sdk/lsdk2606/isp-imx-4.2.2.25.4-aarch64-6.12.49.bin
+    url: https://www.nxp.com/lgfiles/sdk/lsdk2612/isp-imx-4.2.2.26.2-aarch64-6.18.20.bin
 
   gstreamer:
     url: https://github.com/nxp-imx/gstreamer.git

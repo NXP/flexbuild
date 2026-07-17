@@ -35,24 +35,17 @@ imx_camera_rotation: libdrm $(DEP_CAMROTATION)
 	ln -sfn lapack/liblapack.so.3.12.1 $(imx_camera_rotation_SYSROOT)/usr/lib/aarch64-linux-gnu/liblapack.so.3
 	ln -sfn libproxy/libpxbackend-1.0.so $(imx_camera_rotation_SYSROOT)/usr/lib/aarch64-linux-gnu/libpxbackend-1.0.so
 	ln -sfn /usr/aarch64-linux-gnu/lib/ld-linux-aarch64.so.1 /lib/ld-linux-aarch64.so.1
-	cp -f $(imx_camera_rotation_SYSROOT)/usr/include/g2d.h $(imx_camera_rotation_SYSROOT)/usr/include
-	cp -af $(imx_camera_rotation_SYSROOT)/usr/lib/libg2d* $(imx_camera_rotation_SYSROOT)/usr/lib
-	cp -af $(imx_camera_rotation_SYSROOT)/usr/lib/libdrm.so* $(imx_camera_rotation_SYSROOT)/usr/lib
-	CFLAGS="$$(PKG_CONFIG_SYSROOT_DIR=$(imx_camera_rotation_SYSROOT) pkg-config --cflags opencv4 wayland-client) -Wall -g" \
-	CXXFLAGS="$$(PKG_CONFIG_SYSROOT_DIR=$(imx_camera_rotation_SYSROOT) pkg-config --cflags opencv4 wayland-client) -Wall -g" \
-	LDFLAGS="-L$(imx_camera_rotation_SYSROOT)/usr/lib/aarch64-linux-gnu -Wl,-rpath-link,$(imx_camera_rotation_SYSROOT)/usr/lib/aarch64-linux-gnu" \
-	$(MAKE) $(LOG_MUTE)
+	$(MAKE) CFLAGS="$$(PKG_CONFIG_SYSROOT_DIR=$(imx_camera_rotation_SYSROOT) pkg-config --cflags opencv4 wayland-client) -Wall -g -L$(imx_camera_rotation_SYSROOT)/usr/lib/aarch64-linux-gnu -Wl,-rpath-link,$(imx_camera_rotation_SYSROOT)/usr/lib/aarch64-linux-gnu -Wl,-rpath-link,$(imx_camera_rotation_SYSROOT)/lib/aarch64-linux-gnu" CXXFLAGS="$$(PKG_CONFIG_SYSROOT_DIR=$(imx_camera_rotation_SYSROOT) pkg-config --cflags opencv4 wayland-client) -Wall -g -L$(imx_camera_rotation_SYSROOT)/usr/lib/aarch64-linux-gnu -Wl,-rpath-link,$(imx_camera_rotation_SYSROOT)/usr/lib/aarch64-linux-gnu -Wl,-rpath-link,$(imx_camera_rotation_SYSROOT)/lib/aarch64-linux-gnu" LDFLAGS="-L$(imx_camera_rotation_SYSROOT)/usr/lib/aarch64-linux-gnu -Wl,-rpath-link,$(imx_camera_rotation_SYSROOT)/usr/lib/aarch64-linux-gnu -Wl,-rpath-link,$(imx_camera_rotation_SYSROOT)/lib/aarch64-linux-gnu -lwayland-client" $(LOG_MUTE)
+
+
+
 	cd $(imx_camera_rotation_S)
 	rm -rf $(imx_camera_rotation_B)
-	cmake  -S $(imx_camera_rotation_S) \
-		-B $(imx_camera_rotation_B) \
-		-D CMAKE_BUILD_TYPE=Release \
-		-D CMAKE_EXPORT_COMPILE_COMMANDS=ON \
-		-D QT_HOST_PATH=/usr \
-		-D Qt6Core_Config_EXECUTABLE_MOC=/usr/lib/qt6/libexec/moc \
-		-D Qt6Core_Config_EXECUTABLE_RCC=/usr/lib/qt6/libexec/rcc \
-		-D CMAKE_SYSROOT="$(imx_camera_rotation_SYSROOT)" $(LOG_MUTE)
-	cmake --build $(imx_camera_rotation_B) $(LOG_MUTE)
+	QEMU_LD_PREFIX=$(imx_camera_rotation_SYSROOT) LD_LIBRARY_PATH=/usr/lib/aarch64-linux-gnu:/usr/lib/aarch64-linux-gnu/libproxy:/lib/aarch64-linux-gnu cmake -S $(imx_camera_rotation_S) -B $(imx_camera_rotation_B) -D CMAKE_BUILD_TYPE=Release -D CMAKE_EXPORT_COMPILE_COMMANDS=ON -D QT_HOST_PATH=/usr -D Qt6Core_Config_EXECUTABLE_MOC=/usr/lib/qt6/libexec/moc -D Qt6Core_Config_EXECUTABLE_RCC=/usr/lib/qt6/libexec/rcc -D CMAKE_SYSROOT="$(imx_camera_rotation_SYSROOT)" $(LOG_MUTE)
+
+	QEMU_LD_PREFIX=$(imx_camera_rotation_SYSROOT) LD_LIBRARY_PATH=/usr/lib/aarch64-linux-gnu:/usr/lib/aarch64-linux-gnu/libproxy:/lib/aarch64-linux-gnu cmake --build $(imx_camera_rotation_B) $(LOG_MUTE)
+
+
 	rm -f /lib/ld-linux-aarch64.so.1
 	install -d $(imx_camera_rotation_PKGROOT)/$(GPNT_APPS_FOLDER)/scripts/multimedia/imx-camera-rotation/demos
 	install -m 0755 $(imx_camera_rotation_B)/camera_rotation \

@@ -50,7 +50,16 @@ imx_g2d_samples: $(DEP_G2D)
 	export SDKTARGETSYSROOT=$(imx_g2d_samples_SYSROOT)
 	export CFLAGS="-I$(imx_g2d_samples_SYSROOT)/usr/include"
 	export LDFLAGS="-L$(imx_g2d_samples_SYSROOT)/usr/lib -Wl,-rpath-link=$(imx_g2d_samples_SYSROOT)/usr/lib"
+	# Make pkg-config resolve against the private recipe-sysroot so the
+	# wayland_* sub-Makefiles emit -I/-L paths consistent with --sysroot.
+	# Otherwise setup.env points these at the BASE sysroot and the injected
+	# absolute -L<base>/usr/lib/aarch64-linux-gnu breaks ld's --sysroot
+	# handling of the libc.so linker script (cannot find libc.so.6 etc.).
+	export PKG_CONFIG_SYSROOT_DIR=$(imx_g2d_samples_SYSROOT)
+	export PKG_CONFIG_PATH=$(imx_g2d_samples_SYSROOT)/usr/lib/pkgconfig:$(imx_g2d_samples_SYSROOT)/usr/lib/aarch64-linux-gnu/pkgconfig:$(imx_g2d_samples_SYSROOT)/usr/share/pkgconfig
+	export LD_LIBRARY_PATH=$(imx_g2d_samples_SYSROOT)/usr/lib:$(imx_g2d_samples_SYSROOT)/usr/lib/aarch64-linux-gnu
 	$(MAKE) clean $(LOG_MUTE) || :
 	$(MAKE) $(LOG_MUTE)
 	$(MAKE) install DESTDIR=$(imx_g2d_samples_PKGROOT) $(LOG_MUTE)
 	$(call fbprint_d,"imx_g2d_samples")
+

@@ -23,8 +23,8 @@ gputop: libgpuperfcnt
 	export CC="$(CROSS_COMPILE)gcc --sysroot=$(gputop_SYSROOT)"
 	cmake -S $(gputop_S) -B $(gputop_B) \
 	       -DCMAKE_TOOLCHAIN_FILE=$(gputop_S)/cmake/OEToolchainConfig.cmake \
-	       -DGPUPERFCNT_INCLUDE_PATH=$(gputop_SYSROOT)/usr/include \
-	       -DGPUPERFCNT_LIB_PATH=$(gputop_SYSROOT)/usr/lib $(LOG_MUTE)
+	       -DGPUPERFCNT_INCLUDE_PATH=$(gputop_SYSROOT)/usr/local/include \
+	       -DGPUPERFCNT_LIB_PATH=$(gputop_SYSROOT)/usr/local/lib $(LOG_MUTE)
 	$(MAKE) -C $(gputop_B) $(LOG_MUTE)
 	DESTDIR=$(gputop_PKGROOT) $(MAKE) -C $(gputop_B) install $(LOG_MUTE)
 	mkdir -p $(gputop_PKGROOT)/usr/local/share/man/man8/

@@ -14,14 +14,22 @@
 $(eval $(call pkg_dirs,nnshark,apps/ml))
 nnshark_SYSROOT := $(PKG_WORK_DIR)/nnshark/recipe-sysroot
 
-nnshark: gst_plugins_bad libgpuperfcnt
+nnshark: gstreamer gst_plugins_base gst_plugins_bad libgpuperfcnt
 	@$(call download_repo,nnshark,apps/ml,submod)
 	 $(call patch_apply,nnshark,apps/ml)
 	 $(call fbprint_b,"nnshark")
-	 $(call pkg_make_sysroot,nnshark,gst_plugins_bad libgpuperfcnt)
+	 $(call pkg_make_sysroot,nnshark,gstreamer gst_plugins_base gst_plugins_bad libgpuperfcnt)
 	 $(call pkg_prepare_build,nnshark)
-	 export CPPFLAGS="-I$(nnshark_SYSROOT)/usr/include"
-	 export LDFLAGS="-L$(nnshark_SYSROOT)/usr/lib -Wl,-rpath-link,$(nnshark_SYSROOT)/usr/lib"
+	 export CPPFLAGS="-I$(nnshark_SYSROOT)/usr/include -I$(nnshark_SYSROOT)/usr/local/include"
+	 export LDFLAGS="-L$(nnshark_SYSROOT)/usr/lib -L$(nnshark_SYSROOT)/usr/local/lib -Wl,-rpath-link,$(nnshark_SYSROOT)/usr/lib"
+	 # Point pkg-config at the private recipe-sysroot so gstreamer-1.0 (and the
+	 # gstconfig.h that carries GST_DISABLE_GST_DEBUG) is resolved from the
+	 # merged dependency pkgroots rather than the base sysroot, which has no
+	 # gstreamer. Clear PKG_CONFIG_PATH so the base sysroot .pc files set by
+	 # setup.env do not shadow the recipe-sysroot copies.
+	 export PKG_CONFIG_LIBDIR=$(nnshark_SYSROOT)/usr/lib/pkgconfig:$(nnshark_SYSROOT)/usr/lib/aarch64-linux-gnu/pkgconfig:$(nnshark_SYSROOT)/usr/share/pkgconfig
+	 export PKG_CONFIG_SYSROOT_DIR=$(nnshark_SYSROOT)
+	 export PKG_CONFIG_PATH=
 	 cd $(nnshark_S)
 	 sed -i 's/--exclude=gtkdocize//' autogen.sh
 	 ./autogen.sh --noconfigure --prefix=/usr --host=aarch64-linux-gnu $(LOG_MUTE)

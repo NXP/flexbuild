@@ -13,7 +13,6 @@
 # sysroot + dependency pkgroots and installs only into its own pkgroot
 # (Yocto ${D}). The base sysroot is never modified. See include/pkgbuild.mk.
 
-
 ifeq ($(CONFIG_SOC_IMX95),y)
   DEP_WESTON = mali_imx imx_dpu_g2d
 else ifeq ($(CONFIG_SOC_IMX8M),y)
@@ -39,9 +38,25 @@ weston: $(DEP_WESTON) libdrm wayland_protocols
 	 $(call patch_apply,weston,apps/graphics)
 	 $(call fbprint_b,"weston")
 	 $(call pkg_make_sysroot,weston,$(DEP_WESTON) libdrm wayland_protocols)
+	 # weston-imx is newer than the pinned wayland-protocols and expects a
+	 # "chroma_location" entry in the color-representation surface error enum
+	 # (WP_COLOR_REPRESENTATION_SURFACE_V1_ERROR_CHROMA_LOCATION). The staging
+	 # color-representation-v1.xml in the sysroot lacks it, so wayland-scanner
+	 # generates a header without that enumerator and the build fails. Add the
+	 # missing entry (value 5) to the private recipe-sysroot copy only.
+	 CR_XML=$(weston_SYSROOT)/usr/share/wayland-protocols/staging/color-representation/color-representation-v1.xml; \
+	 if [ -f $$CR_XML ] && ! grep -q 'name="chroma_location" value="5"' $$CR_XML; then \
+	     sed -i 's%\(summary="forbidden request on inert object"/>\)%\1\n      <entry name="chroma_location" value="5" summary="invalid chroma location"/>%' $$CR_XML; \
+	 fi
 	 $(call pkg_prepare_build,weston)
 	 export PKG_CONFIG_LIBDIR=$(weston_SYSROOT)/usr/lib/aarch64-linux-gnu/pkgconfig:$(weston_SYSROOT)/usr/share/pkgconfig
 	 export PKG_CONFIG_SYSROOT_DIR=$(weston_SYSROOT)
+	 # setup.env sets PKG_CONFIG_PATH to the base sysroot, which pkg-config
+	 # searches BEFORE PKG_CONFIG_LIBDIR. That base entry shadows the
+	 # recipe-sysroot copies of packages (e.g. wayland-protocols 1.44 vs the
+	 # 1.46 in the recipe-sysroot). Clear it so only the recipe-sysroot .pc
+	 # files are used.
+	 export PKG_CONFIG_PATH=
 	 export LD_LIBRARY_PATH=$(weston_SYSROOT)/usr/lib/aarch64-linux-gnu:$(weston_SYSROOT)/usr/lib
 	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(weston_SYSROOT)%g' \
 	     -e 's%@DESTDIR@%$(weston_PKGROOT)%g' $(FBDIR)/src/system/meson.cross > $(weston_B)/meson.cross
@@ -59,6 +74,7 @@ weston: $(DEP_WESTON) libdrm wayland_protocols
 		-Dsimple-clients=all \
 		-Ddemo-clients=true \
 		-Drenderer-gl=true \
+		-Drenderer-vulkan=false \
 		-Dbackend-headless=false \
 		-Dimage-jpeg=true \
 		-Drenderer-g2d=true \
@@ -67,13 +83,14 @@ weston: $(DEP_WESTON) libdrm wayland_protocols
 		-Dbackend-pipewire=false \
 		-Dbackend-rdp=false \
 		-Dremoting=false \
-		-Dscreenshare=true \
+		-Ddeprecated-screenshare=true \
 		-Dshell-desktop=true \
-		-Dshell-fullscreen=true \
+		-Ddeprecated-shell-fullscreen=true \
 		-Dshell-ivi=true \
 		-Dshell-kiosk=true \
+		-Dshell-lua=false \
 		-Dsystemd=true \
-		-Dbackend-drm-screencast-vaapi=false \
+		-Ddeprecated-backend-drm-screencast-vaapi=false \
 		-Dbackend-vnc=false \
 		-Dbackend-wayland=false \
 		-Dimage-webp=false \

@@ -14,10 +14,13 @@
 $(eval $(call pkg_dirs,nnstreamer,apps/ml))
 nnstreamer_SYSROOT := $(PKG_WORK_DIR)/nnstreamer/recipe-sysroot
 
-nnstreamer: gst_plugins_base tflite nnstreamer_edge
+nnstreamer: gstreamer gst_plugins_base libdrm tflite flatbuffers nnstreamer_edge
 	@$(call download_repo,nnstreamer,apps/ml)
 	 $(call patch_apply,nnstreamer,apps/ml)
-	 $(call pkg_make_sysroot,nnstreamer,gst_plugins_base tflite nnstreamer_edge)
+	 $(call pkg_make_sysroot,nnstreamer,gstreamer gst_plugins_base libdrm tflite flatbuffers nnstreamer_edge)
+
+
+
 	 $(call pkg_prepare_build,nnstreamer)
 	 cd $(nnstreamer_S)
 	 mkdir -p $(nnstreamer_PKGROOT)/usr/lib/pkgconfig

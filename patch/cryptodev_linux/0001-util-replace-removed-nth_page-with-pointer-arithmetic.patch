@@ -1,0 +1,37 @@
+From: Andy Tang <andy.tang@nxp.com>
+Subject: [PATCH] util: handle nth_page() removal on kernel 6.18+
+
+On kernel 6.18+ nth_page() has been removed because struct page arrays
+are guaranteed contiguous, which causes an implicit-declaration build
+error in sg_advance():
+
+  util.c: In function 'sg_advance':
+  util.c:48:25: error: implicit declaration of function 'nth_page'
+
+Use a LINUX_VERSION_CODE guard (matching the Yocto cryptodev-linux
+recipe fix) so the module builds on both old and new kernels:
+  - >= 6.18.0 : plain pointer arithmetic sg_page(sg) + n
+  - <  6.18.0 : original nth_page(sg_page(sg), n)
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+ util.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/util.c b/util.c
+--- a/util.c
++++ b/util.c
+@@ -22,3 +22,4 @@
+ #include <crypto/scatterwalk.h>
+ #include <linux/scatterlist.h>
++#include <linux/version.h>
+ #include "util.h"
+@@ -47,4 +48,8 @@ struct scatterlist *sg_advance(struct scatterlist *sg, int consumed)
+ 	if (sg->offset >= PAGE_SIZE) {
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0))
++		struct page *page = sg_page(sg) + (sg->offset / PAGE_SIZE);
++#else
+ 		struct page *page =
+ 			nth_page(sg_page(sg), sg->offset / PAGE_SIZE);
++#endif
+ 		sg_set_page(sg, page, sg->length, sg->offset % PAGE_SIZE);

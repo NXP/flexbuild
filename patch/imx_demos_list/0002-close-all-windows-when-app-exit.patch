@@ -1,7 +1,7 @@
-From 23671dbae112f9a800e546cbcb1f7d765fd776e2 Mon Sep 17 00:00:00 2001
-From: Yuantian Tang <andy.tang@nxp.com>
-Date: Mon, 9 Feb 2026 23:29:06 -0800
-Subject: [PATCH 2/2] close all windows when app exit
+From 9c89bb7223f5de18b1bdcc0617ab8f46d23ab542 Mon Sep 17 00:00:00 2001
+From: Andy Tang <andy.tang@nxp.com>
+Date: Sun, 19 Jul 2026 22:49:40 -0700
+Subject: [PATCH] close all windows when app exit
 
 Signed-off-by: Andy Tang <andy.tang@nxp.com>
 ---
@@ -87,7 +87,7 @@ index 57610b7..3b2344d 100644
  
          _, error = self.output_process.communicate()
 diff --git a/scripts/machine_learning/nnstreamer/classification/image_classification.py b/scripts/machine_learning/nnstreamer/classification/image_classification.py
-index 1dd67ad..8a4e688 100644
+index 9406a14..55441a6 100644
 --- a/scripts/machine_learning/nnstreamer/classification/image_classification.py
 +++ b/scripts/machine_learning/nnstreamer/classification/image_classification.py
 @@ -15,6 +15,7 @@ import glob
@@ -107,7 +107,7 @@ index 1dd67ad..8a4e688 100644
          gtk.main_quit()
  
      def about_button_activate(self, widget):
-@@ -444,6 +447,7 @@ class NNStreamerLauncher:
+@@ -445,6 +448,7 @@ class NNStreamerLauncher:
              stdout=subprocess.PIPE,
              stderr=subprocess.PIPE,
              encoding="utf-8",
@@ -116,7 +116,7 @@ index 1dd67ad..8a4e688 100644
          )
  
 diff --git a/scripts/machine_learning/nnstreamer/classification_detection/classification_detection.py b/scripts/machine_learning/nnstreamer/classification_detection/classification_detection.py
-index f8b66a9..09a39b8 100644
+index 0cde8bd..d4a536d 100644
 --- a/scripts/machine_learning/nnstreamer/classification_detection/classification_detection.py
 +++ b/scripts/machine_learning/nnstreamer/classification_detection/classification_detection.py
 @@ -15,6 +15,7 @@ import glob
@@ -136,7 +136,7 @@ index f8b66a9..09a39b8 100644
          gtk.main_quit()
  
      def about_button_activate(self, widget):
-@@ -653,6 +656,7 @@ class NNStreamerLauncher:
+@@ -656,6 +659,7 @@ class NNStreamerLauncher:
              stdout=subprocess.PIPE,
              stderr=subprocess.PIPE,
              encoding="utf-8",
@@ -174,7 +174,7 @@ index 6079883..2398831 100644
  
          return True
 diff --git a/scripts/machine_learning/nnstreamer/dual_classification/dual_classification.py b/scripts/machine_learning/nnstreamer/dual_classification/dual_classification.py
-index 03db23c..20003af 100644
+index a91f74a..35c302f 100644
 --- a/scripts/machine_learning/nnstreamer/dual_classification/dual_classification.py
 +++ b/scripts/machine_learning/nnstreamer/dual_classification/dual_classification.py
 @@ -15,6 +15,7 @@ import glob
@@ -203,7 +203,7 @@ index 03db23c..20003af 100644
  
          return True
 diff --git a/scripts/machine_learning/nnstreamer/emotion_detection/emotion_detection.py b/scripts/machine_learning/nnstreamer/emotion_detection/emotion_detection.py
-index e03d9f1..7c0343e 100644
+index fad028c..1cd481f 100644
 --- a/scripts/machine_learning/nnstreamer/emotion_detection/emotion_detection.py
 +++ b/scripts/machine_learning/nnstreamer/emotion_detection/emotion_detection.py
 @@ -15,6 +15,7 @@ import glob
@@ -223,7 +223,7 @@ index e03d9f1..7c0343e 100644
          gtk.main_quit()
  
      def about_button_activate(self, widget):
-@@ -469,6 +472,7 @@ class NNStreamerLauncher:
+@@ -470,6 +473,7 @@ class NNStreamerLauncher:
              stdout=subprocess.PIPE,
              stderr=subprocess.PIPE,
              encoding="utf-8",
@@ -232,7 +232,7 @@ index e03d9f1..7c0343e 100644
          )
  
 diff --git a/scripts/machine_learning/nnstreamer/face_detection/face_detection.py b/scripts/machine_learning/nnstreamer/face_detection/face_detection.py
-index f48a9fb..d1859b1 100644
+index e7261fb..c230eb6 100644
 --- a/scripts/machine_learning/nnstreamer/face_detection/face_detection.py
 +++ b/scripts/machine_learning/nnstreamer/face_detection/face_detection.py
 @@ -15,6 +15,7 @@ import glob
@@ -252,7 +252,7 @@ index f48a9fb..d1859b1 100644
          gtk.main_quit()
  
      def about_button_activate(self, widget):
-@@ -410,6 +413,7 @@ class NNStreamerLauncher:
+@@ -411,6 +414,7 @@ class NNStreamerLauncher:
              stdout=subprocess.PIPE,
              stderr=subprocess.PIPE,
              encoding="utf-8",
@@ -261,7 +261,7 @@ index f48a9fb..d1859b1 100644
          )
  
 diff --git a/scripts/machine_learning/nnstreamer/object_detection/object_detection.py b/scripts/machine_learning/nnstreamer/object_detection/object_detection.py
-index 68a2b43..faaa16e 100644
+index efe13c8..2f5c766 100644
 --- a/scripts/machine_learning/nnstreamer/object_detection/object_detection.py
 +++ b/scripts/machine_learning/nnstreamer/object_detection/object_detection.py
 @@ -15,6 +15,7 @@ import glob
@@ -281,7 +281,7 @@ index 68a2b43..faaa16e 100644
          gtk.main_quit()
  
      def about_button_activate(self, widget):
-@@ -489,6 +492,7 @@ class NNStreamerLauncher:
+@@ -490,6 +493,7 @@ class NNStreamerLauncher:
              stdout=subprocess.PIPE,
              stderr=subprocess.PIPE,
              encoding="utf-8",
@@ -319,7 +319,7 @@ index f5ce1ff..7677f24 100644
  
          return True
 diff --git a/scripts/machine_learning/nnstreamer/pose_estimation/pose_estimation.py b/scripts/machine_learning/nnstreamer/pose_estimation/pose_estimation.py
-index 5fda982..0942c62 100644
+index 776aa2a..e324b07 100644
 --- a/scripts/machine_learning/nnstreamer/pose_estimation/pose_estimation.py
 +++ b/scripts/machine_learning/nnstreamer/pose_estimation/pose_estimation.py
 @@ -15,6 +15,7 @@ import glob
@@ -339,7 +339,7 @@ index 5fda982..0942c62 100644
          gtk.main_quit()
  
      def about_button_activate(self, widget):
-@@ -410,6 +413,7 @@ class NNStreamerLauncher:
+@@ -411,6 +414,7 @@ class NNStreamerLauncher:
              stdout=subprocess.PIPE,
              stderr=subprocess.PIPE,
              encoding="utf-8",
@@ -348,7 +348,7 @@ index 5fda982..0942c62 100644
          )
  
 diff --git a/scripts/machine_learning/nnstreamer/pose_face/pose_face.py b/scripts/machine_learning/nnstreamer/pose_face/pose_face.py
-index 2c29dde..40cd727 100644
+index 720b188..ae1f94b 100644
 --- a/scripts/machine_learning/nnstreamer/pose_face/pose_face.py
 +++ b/scripts/machine_learning/nnstreamer/pose_face/pose_face.py
 @@ -15,6 +15,7 @@ import glob
@@ -368,7 +368,7 @@ index 2c29dde..40cd727 100644
          gtk.main_quit()
  
      def about_button_activate(self, widget):
-@@ -471,6 +474,7 @@ class NNStreamerLauncher:
+@@ -470,6 +473,7 @@ class NNStreamerLauncher:
              stdout=subprocess.PIPE,
              stderr=subprocess.PIPE,
              encoding="utf-8",
@@ -406,7 +406,7 @@ index bbd30aa..c317a60 100644
  
          return True
 diff --git a/scripts/multimedia/gstreamer/multi_cameras/imx8mp_camera_demo.py b/scripts/multimedia/gstreamer/multi_cameras/imx8mp_camera_demo.py
-index c69824d..fbc2f0b 100644
+index ac5524b..68c23f9 100644
 --- a/scripts/multimedia/gstreamer/multi_cameras/imx8mp_camera_demo.py
 +++ b/scripts/multimedia/gstreamer/multi_cameras/imx8mp_camera_demo.py
 @@ -10,11 +10,11 @@ from subprocess import Popen

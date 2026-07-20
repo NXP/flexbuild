@@ -24,6 +24,7 @@ imx_secure_enclave: openssl mbedtls
 	export CFLAGS="-O2 -I$(imx_secure_enclave_SYSROOT)/usr/include $(EXTRA_CFLAGS)"
 	export LDFLAGS="-L$(imx_secure_enclave_SYSROOT)/usr/lib $(EXTRA_LDFLAGS)"
 	$(MAKE) PLAT=ele clean $(LOG_MUTE); make clean $(LOG_MUTE)
+	install -d -m 755 $(imx_secure_enclave_PKGROOT)/etc
 	if [ "$(CONFIG_SOC_IMX95)" = "y" ]; then
 		$(MAKE) \
 			SYSTEMD_DIR=/usr/lib/systemd/system \

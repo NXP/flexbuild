@@ -9,7 +9,7 @@ $(eval $(call pkg_dirs,imx_ebike_vit,apps/gopoint))
 imx_ebike_vit:
 	@$(call download_repo,imx_ebike_vit,apps/gopoint,git)
 	 $(call patch_apply,imx_ebike_vit,apps/gopoint)
-	 $(call pkg_check_sysroot,imx_ebike_vit)
+	 $(call pkg_make_sysroot,imx_ebike_vit)
 	 $(call pkg_prepare_build,imx_ebike_vit)
 	 $(call fbprint_b,"imx_ebike_vit")
 	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(imx_ebike_vit_SYSROOT)"

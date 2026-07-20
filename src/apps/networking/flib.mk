@@ -12,7 +12,7 @@ flib:
 	@$(call download_repo,flib,apps/networking)
 	 $(call patch_apply,flib,apps/networking)
 	 $(call fbprint_b,"flib")
-	 $(call pkg_check_sysroot,flib)
+	 $(call pkg_make_sysroot,flib)
 	 $(call pkg_prepare_build,flib)
 	 $(MAKE) -C $(flib_S) install DESTDIR=$(flib_PKGROOT) $(LOG_MUTE)
 	 $(call fbprint_d,"flib")

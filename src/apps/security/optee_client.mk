@@ -14,7 +14,7 @@ $(eval $(call pkg_dirs,optee_client,apps/security))
 optee_client:
 	@$(call download_repo,optee_client,apps/security)
 	 $(call patch_apply,optee_client,apps/security)
-	 $(call pkg_check_sysroot,optee_client)
+	 $(call pkg_make_sysroot,optee_client)
 	 $(call pkg_prepare_build,optee_client)
 	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(optee_client_SYSROOT)"
 	 export LDFLAGS="-L$(optee_client_SYSROOT)/usr/lib -L$(optee_client_SYSROOT)/usr/lib/aarch64-linux-gnu"

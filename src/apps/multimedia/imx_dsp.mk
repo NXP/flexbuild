@@ -19,7 +19,7 @@ $(eval $(call pkg_dirs,imx_dsp,apps/multimedia))
 
 imx_dsp:
 	@$(call dl_by_wget,imx_dsp_bin,imx_dsp.bin)
-	$(call pkg_check_sysroot,imx_dsp)
+	$(call pkg_make_sysroot,imx_dsp)
 	$(call pkg_prepare_build,imx_dsp)
 	cd $(MMDIR)
 	if [ ! -d "$(imx_dsp_S)" ]; then

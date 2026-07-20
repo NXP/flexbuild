@@ -24,7 +24,7 @@ openssl_provider_se05x:
 	@$(call download_repo,openssl_provider_se05x,apps/security,submod)
 	 $(call patch_apply,openssl_provider_se05x,apps/security)
 	 $(call fbprint_b,"openssl_provider_se05x")
-	 $(call pkg_check_sysroot,openssl_provider_se05x)
+	 $(call pkg_make_sysroot,openssl_provider_se05x)
 	 $(call pkg_prepare_build,openssl_provider_se05x)
 	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(openssl_provider_se05x_SYSROOT)"
 	 cmake  -S $(openssl_provider_se05x_S) \

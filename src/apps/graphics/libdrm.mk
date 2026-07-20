@@ -17,7 +17,7 @@ libdrm:
 	 $(call patch_apply,libdrm,apps/graphics)
 	 $(call fbprint_b,"libdrm")
 	 # The base sysroot must always exist and must not be modified by the build.
-	 $(call pkg_check_sysroot,libdrm)
+	 $(call pkg_make_sysroot,libdrm)
 	 # Out-of-tree: clean build dir + pkgroot, generate the cross file in B,
 	 # never inside the (read-only) source tree.
 	 $(call pkg_prepare_build,libdrm)

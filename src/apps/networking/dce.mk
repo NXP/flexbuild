@@ -15,7 +15,7 @@ dce:
 	@$(call download_repo,dce,apps/networking,submod)
 	 $(call patch_apply,dce,apps/networking)
 	 $(call fbprint_b,"dce")
-	 $(call pkg_check_sysroot,dce)
+	 $(call pkg_make_sysroot,dce)
 	 $(call pkg_prepare_build,dce)
 	 cd $(dce_S)
 	 sed -i 's/DESTDIR)\/sbin/DESTDIR)\/usr\/bin/' Makefile

@@ -20,7 +20,7 @@ ethosu_vela:
 	@$(call download_repo,ethosu_vela,apps/ml)
 	 $(call patch_apply,ethosu_vela,apps/ml)
 	 $(call fbprint_b,"ethosu_vela")
-	 $(call pkg_check_sysroot,ethosu_vela)
+	 $(call pkg_make_sysroot,ethosu_vela)
 	 $(call pkg_prepare_build,ethosu_vela)
 	 cd $(ethosu_vela_S)
 	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(ethosu_vela_SYSROOT) -I$(ethosu_vela_SYSROOT)/usr/include/python3.13"

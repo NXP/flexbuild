@@ -11,7 +11,7 @@ $(eval $(call pkg_dirs,imx_vpu_hantro,apps/multimedia))
 
 imx_vpu_hantro: $(KHEADER_FILE)
 	@$(call dl_by_wget,vpu_hantro_bin,vpu_hantro.bin)
-	$(call pkg_check_sysroot,imx_vpu_hantro)
+	$(call pkg_make_sysroot,imx_vpu_hantro)
 	$(call pkg_prepare_build,imx_vpu_hantro)
 	cd $(MMDIR)
 	if [ ! -d "$(imx_vpu_hantro_S)" ]; then

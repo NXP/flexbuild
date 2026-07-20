@@ -12,7 +12,7 @@ spc:
 	@$(call download_repo,spc,apps/networking)
 	 $(call patch_apply,spc,apps/networking)
 	 $(call fbprint_b,"spc")
-	 $(call pkg_check_sysroot,spc)
+	 $(call pkg_make_sysroot,spc)
 	 $(call pkg_prepare_build,spc)
 	 xmlhdr=$(spc_SYSROOT)/usr/include/libxml2
 	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(spc_SYSROOT)"

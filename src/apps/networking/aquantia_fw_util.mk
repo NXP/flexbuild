@@ -14,7 +14,7 @@ aquantia_fw_util:
 	@$(call download_repo,aquantia_fw_util,apps/networking)
 	 $(call patch_apply,aquantia_fw_util,apps/networking)
 	 $(call fbprint_b,"aquantia_fw_util")
-	 $(call pkg_check_sysroot,aquantia_fw_util)
+	 $(call pkg_make_sysroot,aquantia_fw_util)
 	 $(call pkg_prepare_build,aquantia_fw_util)
 	 cd $(aquantia_fw_util_S)
 	 $(MAKE) $(LOG_MUTE)

@@ -30,7 +30,7 @@ optee_os:
 	@$(call download_repo,optee_os,apps/security)
 	$(call patch_apply,optee_os,apps/security)
 	$(call fbprint_b,"optee_os")
-	$(call pkg_check_sysroot,optee_os)
+	$(call pkg_make_sysroot,optee_os)
 	$(call pkg_prepare_build,optee_os)
 	cd $(optee_os_S)
 	if [ "$(CONFIG_PLATFORM_LS)" = "y" ]; then

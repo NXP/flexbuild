@@ -9,7 +9,7 @@ $(eval $(call pkg_dirs,imx_vpu_hantro_vc,apps/multimedia))
 
 imx_vpu_hantro_vc:
 	@$(call dl_by_wget,vpu_hantro_vc_bin,vpu_hantro_vc.bin)
-	$(call pkg_check_sysroot,imx_vpu_hantro_vc)
+	$(call pkg_make_sysroot,imx_vpu_hantro_vc)
 	$(call pkg_prepare_build,imx_vpu_hantro_vc)
 	cd $(MMDIR)
 	if [ ! -d "$(imx_vpu_hantro_vc_S)" ]; then

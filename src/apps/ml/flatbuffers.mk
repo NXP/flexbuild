@@ -21,7 +21,7 @@ flatbuffers:
 	@$(call download_repo,flatbuffers,apps/ml)
 	 $(call patch_apply,flatbuffers,apps/ml)
 	 $(call fbprint_b,"flatbuffers")
-	 $(call pkg_check_sysroot,flatbuffers)
+	 $(call pkg_make_sysroot,flatbuffers)
 	 $(call pkg_prepare_build,flatbuffers)
 	 cd $(flatbuffers_S)
 	 mkdir -p $(flatbuffers_B)/build_native

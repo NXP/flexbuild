@@ -13,7 +13,7 @@ gpp_aioptool:
 	@$(call download_repo,gpp_aioptool,apps/networking)
 	 $(call patch_apply,gpp_aioptool,apps/networking)
 	 $(call fbprint_b,"gpp_aioptool")
-	 $(call pkg_check_sysroot,gpp_aioptool)
+	 $(call pkg_make_sysroot,gpp_aioptool)
 	 $(call pkg_prepare_build,gpp_aioptool)
 	 cd $(gpp_aioptool_S)
 	 sed -i '/libio.h/d' flib/mc/fsl_mc_sys.h

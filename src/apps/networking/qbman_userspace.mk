@@ -12,7 +12,7 @@ qbman_userspace:
 	@$(call fbprint_b,"qbman_userspace")
 	 $(call download_repo,qbman_userspace,apps/networking)
 	 $(call patch_apply,qbman_userspace,apps/networking)
-	 $(call pkg_check_sysroot,qbman_userspace)
+	 $(call pkg_make_sysroot,qbman_userspace)
 	 $(call pkg_prepare_build,qbman_userspace)
 	 cd $(qbman_userspace_S)
 	 export PREFIX=/usr

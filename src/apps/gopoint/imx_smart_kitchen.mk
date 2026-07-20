@@ -9,7 +9,7 @@ $(eval $(call pkg_dirs,imx_smart_kitchen,apps/gopoint))
 
 imx_smart_kitchen:
 	@$(call download_repo,imx_smart_kitchen,apps/gopoint,git)
-	 $(call pkg_check_sysroot,imx_smart_kitchen)
+	 $(call pkg_make_sysroot,imx_smart_kitchen)
 	 $(call pkg_prepare_build,imx_smart_kitchen)
 	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(imx_smart_kitchen_SYSROOT)"
 	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(imx_smart_kitchen_SYSROOT)"

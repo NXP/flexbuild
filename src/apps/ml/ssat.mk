@@ -14,7 +14,7 @@ ssat:
 	@$(call download_repo,ssat,apps/ml)
 	 $(call patch_apply,ssat,apps/ml)
 	 $(call fbprint_b,"ssat")
-	 $(call pkg_check_sysroot,ssat)
+	 $(call pkg_make_sysroot,ssat)
 	 $(call pkg_prepare_build,ssat)
 	 cd $(ssat_S)
 	 mkdir -p $(ssat_PKGROOT)/usr/bin

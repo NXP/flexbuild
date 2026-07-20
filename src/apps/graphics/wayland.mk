@@ -12,7 +12,7 @@ wayland:
 	@$(call download_repo,wayland,apps/graphics,git)
 	 $(call patch_apply,wayland,apps/graphics)
 	 $(call fbprint_b,"wayland")
-	 $(call pkg_check_sysroot,wayland)
+	 $(call pkg_make_sysroot,wayland)
 	 $(call pkg_prepare_build,wayland)
 	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(wayland_SYSROOT)"
 	 export PKG_CONFIG_SYSROOT_DIR=$(wayland_SYSROOT)

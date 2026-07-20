@@ -15,7 +15,7 @@ vulkan_headers:
 	@ $(call download_repo,vulkan_headers,apps/graphics)
 	$(call patch_apply,vulkan_headers,apps/graphics)
 	$(call fbprint_b,"vulkan_headers")
-	$(call pkg_check_sysroot,vulkan_headers)
+	$(call pkg_make_sysroot,vulkan_headers)
 	$(call pkg_prepare_build,vulkan_headers)
 	cmake -S $(vulkan_headers_S) -B $(vulkan_headers_B) $(LOG_MUTE)
 	DESTDIR=$(vulkan_headers_PKGROOT) \

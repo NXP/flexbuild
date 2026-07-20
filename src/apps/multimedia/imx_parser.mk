@@ -17,7 +17,7 @@ imx_parser:
 	@$(call download_repo,imx_parser,apps/multimedia,submod)
 	$(call fbprint_b,"imx_parser")
 	# The base sysroot must always exist and must not be modified by the build.
-	$(call pkg_check_sysroot,imx_parser)
+	$(call pkg_make_sysroot,imx_parser)
 	# Out-of-tree: clean build dir + pkgroot, generate the cross file in B,
 	# never inside the (read-only) source tree.
 	$(call pkg_prepare_build,imx_parser)

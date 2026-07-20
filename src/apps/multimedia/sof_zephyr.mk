@@ -11,7 +11,7 @@ $(eval $(call pkg_dirs,sof_zephyr,apps/multimedia))
 
 sof_zephyr:
 	@$(call dl_by_wget,sof_zephyr_tar,sof_zephyr.tar.gz)
-	$(call pkg_check_sysroot,sof_zephyr)
+	$(call pkg_make_sysroot,sof_zephyr)
 	$(call pkg_prepare_build,sof_zephyr)
 	$(call fbprint_b,"sof_zephyr")
 	if [ ! -d "$(sof_zephyr_S)" ]; then

@@ -29,7 +29,7 @@ imx_sw_pdm_CLANGCXX := clang++ --target=$(imx_sw_pdm_TARGET) --sysroot=$(imx_sw_
 
 imx_sw_pdm:
 	@$(call download_repo,imx_sw_pdm,apps/multimedia,submod)
-	$(call pkg_check_sysroot,imx_sw_pdm)
+	$(call pkg_make_sysroot,imx_sw_pdm)
 	$(call pkg_prepare_build,imx_sw_pdm)
 	$(call fbprint_b,"imx_sw_pdm")
 	cd $(imx_sw_pdm_S)

@@ -20,7 +20,7 @@ nnstreamer_edge:
 	@$(call download_repo,nnstreamer_edge,apps/ml)
 	$(call patch_apply,nnstreamer_edge,apps/ml)
 	$(call fbprint_b,"nnstreamer_edge")
-	$(call pkg_check_sysroot,nnstreamer_edge)
+	$(call pkg_make_sysroot,nnstreamer_edge)
 	$(call pkg_prepare_build,nnstreamer_edge)
 	cd $(nnstreamer_edge_S)
 	export CC="$(CROSS_COMPILE)gcc --sysroot=$(nnstreamer_edge_SYSROOT)"

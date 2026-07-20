@@ -20,7 +20,7 @@ firmwared:
 	@$(call download_repo,firmwared,apps/utils)
 	 $(call patch_apply,firmwared,apps/utils)
 	 $(call fbprint_b,"firmwared")
-	 $(call pkg_check_sysroot,firmwared)
+	 $(call pkg_make_sysroot,firmwared)
 	 $(call pkg_prepare_build,firmwared)
 	 cd $(firmwared_S)
 	 export CROSS=$(CROSS_COMPILE)

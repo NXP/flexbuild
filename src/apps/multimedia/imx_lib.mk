@@ -10,7 +10,7 @@ imx_lib_KUAPIINC := $(PKG_WORK_DIR)/imx_lib/include-kuapi
 imx_lib: $(KHEADER_FILE)
 	@$(call download_repo,imx_lib,apps/multimedia)
 	 $(call patch_apply,imx_lib,apps/multimedia)
-	 $(call pkg_check_sysroot,imx_lib)
+	 $(call pkg_make_sysroot,imx_lib)
 	 $(call pkg_prepare_build,imx_lib)
 	 # pxp_lib.c uses NXP dma-buf extensions (DMA_BUF_IOCTL_PHYS, struct
 	 # dma_buf_phys) that exist only in the NXP kernel uapi linux/dma-buf.h.

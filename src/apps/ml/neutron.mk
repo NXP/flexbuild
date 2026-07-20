@@ -14,7 +14,7 @@ neutron:
 	@$(call download_repo,neutron,apps/ml)
 	$(call patch_apply,neutron,apps/ml)
 	$(call fbprint_b,"neutron")
-	$(call pkg_check_sysroot,neutron)
+	$(call pkg_make_sysroot,neutron)
 	$(call pkg_prepare_build,neutron)
 	cd $(neutron_S)
 	install -d $(neutron_PKGROOT)/lib/firmware

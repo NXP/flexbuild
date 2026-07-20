@@ -12,7 +12,7 @@ $(eval $(call pkg_dirs,imx_codec,apps/multimedia))
 
 imx_codec:
 	@$(call dl_by_wget,imx_codec_bin,imx_codec.bin)
-	$(call pkg_check_sysroot,imx_codec)
+	$(call pkg_make_sysroot,imx_codec)
 	$(call pkg_prepare_build,imx_codec)
 	cd $(MMDIR)
 	if [ ! -d "$(imx_codec_S)" ]; then

@@ -18,7 +18,7 @@ $(eval $(call pkg_dirs,gstreamer,apps/multimedia))
 gstreamer:
 	@$(call download_repo,gstreamer,apps/multimedia)
 	 $(call patch_apply,gstreamer,apps/multimedia)
-	 $(call pkg_check_sysroot,gstreamer)
+	 $(call pkg_make_sysroot,gstreamer)
 	 $(call pkg_prepare_build,gstreamer)
 	 cd $(gstreamer_S)
 	 $(call fbprint_b,"gstreamer")

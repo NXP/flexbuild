@@ -10,7 +10,7 @@ $(eval $(call pkg_dirs,imx_demos_list,apps/gopoint))
 imx_demos_list:
 	@$(call download_repo,imx_demos_list,apps/gopoint)
 	 $(call patch_apply,imx_demos_list,apps/gopoint)
-	 $(call pkg_check_sysroot,imx_demos_list)
+	 $(call pkg_make_sysroot,imx_demos_list)
 	 $(call pkg_prepare_build,imx_demos_list)
 	 $(call fbprint_b,"imx_demos_list")
 	 cd $(imx_demos_list_S)

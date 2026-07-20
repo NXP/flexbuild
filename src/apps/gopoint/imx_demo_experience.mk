@@ -15,7 +15,7 @@ $(eval $(call pkg_dirs,imx_demo_experience,apps/gopoint))
 imx_demo_experience:
 	@$(call download_repo,imx_demo_experience,apps/gopoint)
 	 $(call patch_apply,imx_demo_experience,apps/gopoint)
-	 $(call pkg_check_sysroot,imx_demo_experience)
+	 $(call pkg_make_sysroot,imx_demo_experience)
 	 $(call pkg_prepare_build,imx_demo_experience)
 	 $(call fbprint_b,"imx_demo_experience")
 	 export INSTALL_ROOT=$(imx_demo_experience_PKGROOT)

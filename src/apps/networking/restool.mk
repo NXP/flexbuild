@@ -14,7 +14,7 @@ restool:
 	@$(call download_repo,restool,apps/networking)
 	 $(call patch_apply,restool,apps/networking)
 	 $(call fbprint_b,"restool")
-	 $(call pkg_check_sysroot,restool)
+	 $(call pkg_make_sysroot,restool)
 	 $(call pkg_prepare_build,restool)
 	 cd $(restool_S)
 	 $(MAKE) clean $(LOG_MUTE)

@@ -15,7 +15,7 @@ tsntool:
 	 @$(call download_repo,tsntool,apps/networking)
 	 $(call patch_apply,tsntool,apps/networking)
 	 $(call fbprint_b,"tsntool")
-	 $(call pkg_check_sysroot,tsntool)
+	 $(call pkg_make_sysroot,tsntool)
 	 $(call pkg_prepare_build,tsntool)
 	 if [ ! -f $(tsntool_SYSROOT)/lib/aarch64-linux-gnu/libnl-genl-3.so -a ! -f $(tsntool_SYSROOT)/usr/lib/libnl-genl-3.so ]; then
 	     echo missing libnl-genl-3.so in $(tsntool_SYSROOT) && exit 1

@@ -19,7 +19,7 @@ $(eval $(call pkg_dirs,imx_dsp_codec_ext,apps/multimedia))
 
 imx_dsp_codec_ext:
 	@$(call dl_by_wget,imx_dsp_codec_ext_bin,imx_dsp_codec_ext.bin)
-	$(call pkg_check_sysroot,imx_dsp_codec_ext)
+	$(call pkg_make_sysroot,imx_dsp_codec_ext)
 	$(call pkg_prepare_build,imx_dsp_codec_ext)
 	cd $(MMDIR)
 	if [ ! -d "$(imx_dsp_codec_ext_S)" ]; then

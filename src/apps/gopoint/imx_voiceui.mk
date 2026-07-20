@@ -23,7 +23,7 @@ imx_voiceui:
 	@$(call download_repo,imx_voiceui,apps/gopoint)
 	 $(call patch_apply,imx_voiceui,apps/gopoint)
 	 $(call fbprint_b,"imx_voiceui")
-	 $(call pkg_check_sysroot,imx_voiceui)
+	 $(call pkg_make_sysroot,imx_voiceui)
 	 $(call pkg_prepare_build,imx_voiceui)
 	 cd $(imx_voiceui_S)
 	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(imx_voiceui_SYSROOT)"

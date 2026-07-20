@@ -16,7 +16,7 @@ openssl: cryptodev_linux
 	 @$(call download_repo,openssl,apps/security,submod)
 	 $(call patch_apply,openssl,apps/security)
 	 $(call fbprint_b,"OpenSSL")
-	 $(call pkg_check_sysroot,openssl)
+	 $(call pkg_make_sysroot,openssl)
 	 $(call pkg_prepare_build,openssl)
 	 cd $(openssl_S)
 	 ./Configure enable-devcryptoeng linux-aarch64 shared \

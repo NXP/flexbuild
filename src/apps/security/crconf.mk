@@ -12,7 +12,7 @@ crconf:
 	 @$(call download_repo,crconf,apps/security)
 	 $(call patch_apply,crconf,apps/security)
 	 $(call fbprint_b,"crconf")
-	 $(call pkg_check_sysroot,crconf)
+	 $(call pkg_make_sysroot,crconf)
 	 $(call pkg_prepare_build,crconf)
 	 sed -i -e 's/CC =/CC ?=/' -e 's/DESTDIR=/DESTDIR?=/' $(crconf_S)/Makefile
 	 cd $(crconf_S)

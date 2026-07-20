@@ -16,7 +16,7 @@ fmlib:
 	 @$(call download_repo,fmlib,apps/networking)
 	 $(call patch_apply,fmlib,apps/networking)
 	 $(call fbprint_b,"fmlib")
-	 $(call pkg_check_sysroot,fmlib)
+	 $(call pkg_make_sysroot,fmlib)
 	 $(call pkg_prepare_build,fmlib)
 	 cd $(fmlib_S)
 	 export PREFIX=/usr

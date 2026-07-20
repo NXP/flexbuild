@@ -16,7 +16,7 @@ eiq_examples:
 	@$(call download_repo,eiq_examples,apps/ml)
 	 $(call patch_apply,eiq_examples,apps/ml)
 	 $(call fbprint_b,"eiq_examples")
-	 $(call pkg_check_sysroot,eiq_examples)
+	 $(call pkg_make_sysroot,eiq_examples)
 	 $(call pkg_prepare_build,eiq_examples)
 	 cd $(eiq_examples_S)
 	 install -d $(eiq_examples_PKGROOT)/usr/bin/eiq-examples

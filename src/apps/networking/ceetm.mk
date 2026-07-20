@@ -14,7 +14,7 @@ ceetm:
 	@$(call download_repo,ceetm,apps/networking)
 	 $(call patch_apply,ceetm,apps/networking)
 	 $(call fbprint_b,"CEETM")
-	 $(call pkg_check_sysroot,ceetm)
+	 $(call pkg_make_sysroot,ceetm)
 	 $(call pkg_prepare_build,ceetm)
 	 cd $(ceetm_S)
 	 if [ ! -d $(IPROUTE2_PKG) ]; then

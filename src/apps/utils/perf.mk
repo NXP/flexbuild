@@ -23,7 +23,7 @@ $(eval $(call pkg_dirs,perf,apps/utils))
 # are left unset so perf's feature detection turns DWARF on automatically.
 perf:
 	@$(call fbprint_b,"kernel tools/perf")
-	 $(call pkg_check_sysroot,perf)
+	 $(call pkg_make_sysroot,perf)
 	 $(call pkg_prepare_build,perf)
 	 cd $(PKGDIR)/linux
 	 $(MAKE) tools/perf -C $(KERNEL_PATH) O=$(KOUTDIR) CROSS_COMPILE=$(CROSS_COMPILE) \

@@ -10,7 +10,7 @@ $(eval $(call pkg_dirs,basler_camera,apps/multimedia))
 
 basler_camera:
 	@$(call fbprint_b,"basler_camera")
-	 $(call pkg_check_sysroot,basler_camera)
+	 $(call pkg_make_sysroot,basler_camera)
 	 $(call pkg_prepare_build,basler_camera)
 	 cd $(MMDIR)
 	 if [ ! -d $(basler_camera_S) ]; then

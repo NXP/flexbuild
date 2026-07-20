@@ -16,7 +16,7 @@ ethosu_firmware:
 	@$(call download_repo,ethosu_firmware,apps/ml)
 	 $(call patch_apply,ethosu_firmware,apps/ml)
 	 $(call fbprint_b,"ethosu_firmware")
-	 $(call pkg_check_sysroot,ethosu_firmware)
+	 $(call pkg_make_sysroot,ethosu_firmware)
 	 $(call pkg_prepare_build,ethosu_firmware)
 	 cd $(ethosu_firmware_S)
 	 mkdir -p $(ethosu_firmware_PKGROOT)/lib/firmware

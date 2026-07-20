@@ -12,7 +12,7 @@ mbedtls:
 	@$(call download_repo,mbedtls,apps/security,submod)
 	$(call patch_apply,mbedtls,apps/security)
 	$(call fbprint_b,"mbedtls")
-	$(call pkg_check_sysroot,mbedtls)
+	$(call pkg_make_sysroot,mbedtls)
 	$(call pkg_prepare_build,mbedtls)
 	cd $(mbedtls_S)
 	export CC="$(CROSS_COMPILE)gcc --sysroot=$(mbedtls_SYSROOT)"

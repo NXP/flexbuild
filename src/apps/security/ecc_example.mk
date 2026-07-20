@@ -18,7 +18,7 @@ ecc_example:
 	@$(call download_repo,ecc_example,apps/security)
 	 $(call patch_apply,ecc_example,apps/security)
 	 $(call fbprint_b,"ecc_example")
-	 $(call pkg_check_sysroot,ecc_example)
+	 $(call pkg_make_sysroot,ecc_example)
 	 $(call pkg_prepare_build,ecc_example)
 	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(ecc_example_SYSROOT)"
 	 mkdir -p $(ecc_example_PKGROOT)/usr/bin

@@ -8,7 +8,7 @@ imx_video2texture:
 #imx_video2texture: gst_plugins_good
 	@$(call download_repo,imx_video2texture,apps/gopoint)
 	$(call patch_apply,imx_video2texture,apps/gopoint)
-	$(call pkg_check_sysroot,imx_video2texture)
+	$(call pkg_make_sysroot,imx_video2texture)
 	$(call pkg_prepare_build,imx_video2texture)
 	$(call fbprint_b,"imx_video2texture")
 	export CC="$(CROSS_COMPILE)gcc --sysroot=$(imx_video2texture_SYSROOT)"

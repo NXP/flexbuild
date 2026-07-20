@@ -10,7 +10,7 @@ $(eval $(call pkg_dirs,imx_dspc_asrc,apps/multimedia))
 
 imx_dspc_asrc:
 	@$(call dl_by_wget,imx_dspc_asrc_bin,imx_dspc_asrc.bin)
-	$(call pkg_check_sysroot,imx_dspc_asrc)
+	$(call pkg_make_sysroot,imx_dspc_asrc)
 	$(call pkg_prepare_build,imx_dspc_asrc)
 	cd $(MMDIR)
 	if [ ! -d "$(imx_dspc_asrc_S)" ]; then

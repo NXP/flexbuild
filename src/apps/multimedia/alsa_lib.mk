@@ -12,7 +12,7 @@ $(eval $(call pkg_dirs,alsa_lib,apps/multimedia))
 alsa_lib:
 	@$(call download_repo,alsa_lib,apps/multimedia)
 	 $(call patch_apply,alsa_lib,apps/multimedia)
-	 $(call pkg_check_sysroot,alsa_lib)
+	 $(call pkg_make_sysroot,alsa_lib)
 	 $(call pkg_prepare_build,alsa_lib)
 	 $(call fbprint_b,"alsa_lib")
 	 cd $(alsa_lib_S)

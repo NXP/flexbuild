@@ -20,7 +20,7 @@ pytorch:
 	@$(call download_repo,pytorch,apps/ml)
 	 $(call patch_apply,pytorch,apps/ml)
 	 $(call fbprint_b,"pytorch")
-	 $(call pkg_check_sysroot,pytorch)
+	 $(call pkg_make_sysroot,pytorch)
 	 $(call pkg_prepare_build,pytorch)
 	 cd $(pytorch_S)
 	 install -d $(pytorch_PKGROOT)/$(PYTHON_SITEPACKAGES_DIR)

@@ -24,13 +24,13 @@ $(eval $(call pkg_dirs,wayland_protocols))
 
 wayland_protocols:
 	@$(call dl_by_wget,wayland_protocols,$(wayland_protocols_TARBALL))
-	$(call patch_apply,wayland_protocols,apps/graphics)
-	$(call pkg_make_sysroot,wayland_protocols)
-	$(call pkg_prepare_build,wayland_protocols)
 	if [ ! -d "$(wayland_protocols_S)" ]; then
 		mkdir -p $(wayland_protocols_S)
 		tar xf $(FBDIR)/dl/$(wayland_protocols_TARBALL) --strip-components=1 --wildcards -C $(wayland_protocols_S)
 	fi
+	$(call patch_apply,wayland_protocols,apps/graphics)
+	$(call pkg_make_sysroot,wayland_protocols)
+	$(call pkg_prepare_build,wayland_protocols)
 	$(call fbprint_b,"wayland_protocols")
 	sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(wayland_protocols_SYSROOT)%g' \
 	     -e 's%@DESTDIR@%$(wayland_protocols_PKGROOT)%g' $(FBDIR)/src/system/meson.cross > $(wayland_protocols_B)/meson.cross

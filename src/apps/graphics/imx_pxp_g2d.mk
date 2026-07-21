@@ -31,9 +31,17 @@ imx_pxp_g2d: libdrm $(KHEADER_FILE)
 	 # linux/dma-buf.h (missing the NXP dma_buf_phys / DMA_BUF_IOCTL_PHYS
 	 # extensions) shadows the correct sysroot header. Expose the sysroot UAPI
 	 # headers through a NON-system overlay dir so -I keeps front priority.
+	 # g2d.c includes NXP-only kernel uapi headers (linux/pxp_device.h,
+	 # linux/pxp_dma.h) that are absent from both the toolchain built-in
+	 # linux headers and the base Debian recipe-sysroot. Build a real overlay
+	 # dir seeded from the sysroot UAPI linux headers, then overlay the NXP
+	 # kernel uapi headers (kheader pkgroot) on top so the PXP headers resolve.
 	 rm -rf $(PKG_WORK_DIR)/imx_pxp_g2d/uapi-include
-	 mkdir -p $(PKG_WORK_DIR)/imx_pxp_g2d/uapi-include
-	 ln -sfn $(imx_pxp_g2d_SYSROOT)/usr/include/linux $(PKG_WORK_DIR)/imx_pxp_g2d/uapi-include/linux
+	 mkdir -p $(PKG_WORK_DIR)/imx_pxp_g2d/uapi-include/linux
+	 cp -af --remove-destination $(imx_pxp_g2d_SYSROOT)/usr/include/linux/. \
+	     $(PKG_WORK_DIR)/imx_pxp_g2d/uapi-include/linux/ 2>/dev/null || true
+	 cp -af --remove-destination $(PKG_PKGROOT_DIR)/kheader/usr/include/linux/. \
+	     $(PKG_WORK_DIR)/imx_pxp_g2d/uapi-include/linux/ 2>/dev/null || true
 	 $(MAKE) PLATFORM=IMX93 INCLUDE='-I$(PKG_WORK_DIR)/imx_pxp_g2d/uapi-include -I$(imx_pxp_g2d_SYSROOT)/usr/include' DEST_DIR=$(imx_pxp_g2d_PKGROOT) $(LOG_MUTE)
 	 $(MAKE) DEST_DIR=$(imx_pxp_g2d_PKGROOT) install $(LOG_MUTE)
 	 $(call fbprint_d,"imx_pxp_g2d")

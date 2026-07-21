@@ -1,0 +1,23 @@
+From d646a6047314fdd2c3ff05143729a982472d34d6 Mon Sep 17 00:00:00 2001
+From: NXP <nxp@nxp.com>
+Date: Tue, 21 Jul 2026 14:32:04 +0900
+Subject: [PATCH] Add unistd.h include for usleep in custom.c
+
+---
+ src/custom/custom.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/custom/custom.c b/src/custom/custom.c
+index 22c7c62..380d227 100644
+--- a/src/custom/custom.c
++++ b/src/custom/custom.c
+@@ -12,6 +12,7 @@
+  *      INCLUDES
+  *********************/
+ #include <stdio.h>
++#include <unistd.h>
+ #include "lvgl.h"
+ #include "custom.h"
+ 
+-- 
+2.47.3

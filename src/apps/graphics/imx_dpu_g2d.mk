@@ -22,14 +22,19 @@
 # See include/pkgbuild.mk.
 
 
-# Select DPU hardware version according to the target SoC / MACHINE.
+# Select DPU hardware version and dependencies according to the target SoC.
+# DPU v1 (imx8qm) additionally uses OpenCL for color conversion (includes
+# <CL/cl.h>, links -lOpenCL); those OpenCL headers and libOpenCL come from the
+# gpu_viv prebuilt package, so v1 depends on "libdrm gpu_viv". DPU v2 (imx95)
+# does not use OpenCL and only depends on libdrm.
 ifeq ($(CONFIG_SOC_IMX95),y)
   BUILD_DPU_VERSION := 2
-else ifeq ($(CONFIG_SOC_IMX8QMMEK),y)
-  BUILD_DPU_VERSION := 1
+  DEP_IMX_DPU_G2D := libdrm
 else
   BUILD_DPU_VERSION := 1
+  DEP_IMX_DPU_G2D := libdrm gpu_viv
 endif
+
 
 $(eval $(call pkg_dirs,imx_dpu_g2d))
 
@@ -41,11 +46,11 @@ $(eval $(call pkg_dirs,imx_dpu_g2d))
 # as a prerequisite and stage those headers into the recipe-sysroot under the
 # expected "imx/" prefix (usr/include/imx/{linux,drm}/) so <imx/...> resolves.
 
-imx_dpu_g2d: libdrm $(KHEADER_FILE)
+imx_dpu_g2d: $(DEP_IMX_DPU_G2D) $(KHEADER_FILE)
 	@$(call download_repo,imx_dpu_g2d,apps/graphics)
 	 $(call patch_apply,imx_dpu_g2d,apps/graphics)
 	 $(call fbprint_b,imx_dpu_g2d BUILD_DPU_VERSION=$(BUILD_DPU_VERSION))
-	 $(call pkg_make_sysroot,imx_dpu_g2d,libdrm)
+	 $(call pkg_make_sysroot,imx_dpu_g2d,$(DEP_IMX_DPU_G2D))
 	 $(call pkg_prepare_build,imx_dpu_g2d)
 	 mkdir -p $(imx_dpu_g2d_SYSROOT)/usr/include/imx/linux $(imx_dpu_g2d_SYSROOT)/usr/include/imx/drm
 	 cp -af --remove-destination $(PKG_PKGROOT_DIR)/kheader/usr/include/linux/. \

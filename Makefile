@@ -103,6 +103,7 @@ export MACHINE
 RFS_FILE := $(RFSDIR)/etc/buildinfo
 KOUTDIR := $(KERNEL_OUTPUT_PATH)/$(KERNEL_BRANCH)
 KTGT_DIR := $(FBOUTDIR)/linux/linux/arm64/$(SOCFAMILY)
+KMODULE_DIR := $(KTGT_DIR)/modules
 KERNEL_IMAGE := $(KTGT_DIR)/Image
 KHEADER_FILE := $(FBOUTDIR)/pkgroot/kheader/usr/include/linux/version.h
 

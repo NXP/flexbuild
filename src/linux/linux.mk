@@ -34,17 +34,28 @@ linux $(KERNEL_IMAGE):
 	cp -f $(KOUTDIR)/arch/arm64/boot/Image* $(KTGT_DIR)
 	\
 	$(MAKE) modules -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
-	$(MAKE) modules_install INSTALL_MOD_PATH=$(DESTDIR) -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
+	mkdir -p $(KMODULE_DIR)
+	$(MAKE) modules_install INSTALL_MOD_PATH=$(KMODULE_DIR) -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
 	krelease=$$(cat "$(KOUTDIR)/include/config/kernel.release" 2>/dev/null)
-	rm -rf $(DESTDIR)/lib/modules/"$$krelease"/build
+	rm -rf $(KMODULE_DIR)/lib/modules/"$$krelease"/build
 	cp -f $(KOUTDIR)/arch/arm64/boot/dts/freescale/$(DTBSTR) $(KTGT_DIR)
 	$(call fbprint_d,"linux $(KERNEL_BRANCH) in $(KTGT_DIR)")
 
+# linux-headers - Yocto-like install into its own per-recipe pkgroot.
+# The kheader recipe reuses the kernel source tree (S = $(PKGDIR)/linux/linux)
+# but only installs the exported UAPI headers into its own pkgroot (Yocto ${D}).
+# It does not cross-compile, so no recipe-sysroot is needed; it just uses its own
+# dedicated build/pkgroot directories. See include/pkgbuild.mk.
+$(eval $(call pkg_dirs,kheader,linux))
+kheader_S := $(PKGDIR)/linux/linux
+
 linux-headers $(KHEADER_FILE): $(KERNEL_IMAGE)
 	@$(call download_repo,linux,linux)
-	 mkdir -p $(DESTDIR)/usr
-	 $(MAKE) headers_install INSTALL_HDR_PATH=$(FBOUTDIR)/pkgroot/kheader/usr -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
+	 $(call pkg_prepare_build,kheader)
+	 mkdir -p $(kheader_PKGROOT)/usr
+	 $(MAKE) headers_install INSTALL_HDR_PATH=$(kheader_PKGROOT)/usr -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
 	 $(call fbprint_d,"linux-headers")
+
 
 # ------------------------------
 # Build Debian kernel packages

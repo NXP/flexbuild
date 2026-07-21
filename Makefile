@@ -80,8 +80,8 @@ export DISTROTYPE := debian
 export DISTROVARIANT := server
 export FBOUTDIR := $(FBDIR)/build_$(DISTRIB_VERSION)
 export PKGDIR := $(FBDIR)/components_$(DISTRIB_VERSION)
-export DESTDIR := $(FBOUTDIR)/apps/apps_debian_$(MACHINE)
 export RFSDIR := $(FBOUTDIR)/rfs/rootfs_${DISTRIB_VERSION}_debian_$(SOCFAMILY)_sysroot
+
 export MAKE := make
 export MAKEFLAGS += -j$(JOBS) --no-print-directory
 export KERNEL_PATH := $(PKGDIR)/linux/linux
@@ -90,8 +90,9 @@ export INSTALL_MOD_PATH := $(FBOUTDIR)/linux/kernel/arm64/$(SOCFAMILY)
 export HOSTARCH := x86_64
 
 export PKG_CONFIG_SYSROOT_DIR := $(RFSDIR)
-export LD_LIBRARY_PATH := $(DESTDIR)/usr/lib:$(RFSDIR)/usr/lib:$(RFSDIR)/usr/lib/aarch64-linux-gnu
-export PKG_CONFIG_PATH := $(DESTDIR)/usr/lib/pkgconfig:$(RFSDIR)/usr/lib/pkgconfig:$(RFSDIR)/usr/lib/aarch64-linux-gnu/pkgconfig:$(RFSDIR)/usr/share/pkgconfig
+export LD_LIBRARY_PATH := $(RFSDIR)/usr/lib:$(RFSDIR)/usr/lib/aarch64-linux-gnu
+export PKG_CONFIG_PATH := $(RFSDIR)/usr/lib/pkgconfig:$(RFSDIR)/usr/lib/aarch64-linux-gnu/pkgconfig:$(RFSDIR)/usr/share/pkgconfig
+
 export KERNEL_BRANCH := $(DEFAULT_REPO_TAG)
 export FRAGMENT_CFG =
 export CFGLISTYML := sdk.yml
@@ -287,7 +288,6 @@ clean-bsp:
 	fi
 
 clean-apps:
-	@rm -rf "$(DESTDIR)"
 	@if [ -d "$(PKGDIR)/apps/networking/fmc/source" ]; then \
 		$(MAKE) clean -C "$(PKGDIR)/apps/networking/fmc/source"; \
 	fi

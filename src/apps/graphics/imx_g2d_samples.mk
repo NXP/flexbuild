@@ -35,8 +35,6 @@ else
 endif
 
 $(eval $(call pkg_dirs,imx_g2d_samples))
-# Dependent recipe: use a private recipe-sysroot assembled from base + deps.
-imx_g2d_samples_SYSROOT := $(PKG_WORK_DIR)/imx_g2d_samples/recipe-sysroot
 
 imx_g2d_samples: $(DEP_G2D)
 	@$(call download_repo,imx_g2d_samples,apps/graphics)
@@ -49,7 +47,11 @@ imx_g2d_samples: $(DEP_G2D)
 	export BUILD_IMPLEMENTATION=$(BUILD_IMPLEMENTATION)
 	export SDKTARGETSYSROOT=$(imx_g2d_samples_SYSROOT)
 	export CFLAGS="-I$(imx_g2d_samples_SYSROOT)/usr/include"
-	export LDFLAGS="-L$(imx_g2d_samples_SYSROOT)/usr/lib -Wl,-rpath-link=$(imx_g2d_samples_SYSROOT)/usr/lib"
+	# libg2d.so references floor/floorf but its DT_NEEDED does not list libm,
+	# and the per-test sub-Makefiles link -lg2d without -lm. Modern binutils
+	# refuses to auto-resolve a shared library's own undefined symbols, so the
+	# link fails. Allow ld to defer libg2d's undefined symbols to runtime.
+	export LDFLAGS="-L$(imx_g2d_samples_SYSROOT)/usr/lib -Wl,-rpath-link=$(imx_g2d_samples_SYSROOT)/usr/lib -Wl,--allow-shlib-undefined"
 	# Make pkg-config resolve against the private recipe-sysroot so the
 	# wayland_* sub-Makefiles emit -I/-L paths consistent with --sysroot.
 	# Otherwise setup.env points these at the BASE sysroot and the injected

@@ -32,22 +32,40 @@ else
 endif
 
 $(eval $(call pkg_dirs,imx_dpu_g2d))
-# Dependent recipe: use a private recipe-sysroot assembled from base + deps.
-imx_dpu_g2d_SYSROOT := $(PKG_WORK_DIR)/imx_dpu_g2d/recipe-sysroot
 
-imx_dpu_g2d: libdrm
+# The DPU sources include NXP kernel uapi headers via an "imx/" path prefix:
+#   os/linux/g2d_allocator_dmabuf.c: #include <imx/linux/dma-buf.h>
+#   dpuv2/include/imxdpuv2_be.h:     #include <imx/drm/imx_drm.h>
+# These are provided by the kheader recipe, which installs the exported kernel
+# UAPI headers into its pkgroot (usr/include/{linux,drm}/). We add $(KHEADER_FILE)
+# as a prerequisite and stage those headers into the recipe-sysroot under the
+# expected "imx/" prefix (usr/include/imx/{linux,drm}/) so <imx/...> resolves.
+
+imx_dpu_g2d: libdrm $(KHEADER_FILE)
 	@$(call download_repo,imx_dpu_g2d,apps/graphics)
 	 $(call patch_apply,imx_dpu_g2d,apps/graphics)
-	 $(call fbprint_b,"imx_dpu_g2d (BUILD_DPU_VERSION=$(BUILD_DPU_VERSION))")
+	 $(call fbprint_b,imx_dpu_g2d BUILD_DPU_VERSION=$(BUILD_DPU_VERSION))
 	 $(call pkg_make_sysroot,imx_dpu_g2d,libdrm)
 	 $(call pkg_prepare_build,imx_dpu_g2d)
+	 mkdir -p $(imx_dpu_g2d_SYSROOT)/usr/include/imx/linux $(imx_dpu_g2d_SYSROOT)/usr/include/imx/drm
+	 cp -af --remove-destination $(PKG_PKGROOT_DIR)/kheader/usr/include/linux/. \
+	     $(imx_dpu_g2d_SYSROOT)/usr/include/imx/linux/ 2>/dev/null || true
+	 cp -af --remove-destination $(PKG_PKGROOT_DIR)/kheader/usr/include/drm/. \
+	     $(imx_dpu_g2d_SYSROOT)/usr/include/imx/drm/ 2>/dev/null || true
 	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(imx_dpu_g2d_SYSROOT)"
 	 export PKG_CONFIG_SYSROOT_DIR=$(imx_dpu_g2d_SYSROOT)
 	 export PKG_CONFIG_PATH=$(imx_dpu_g2d_SYSROOT)/usr/lib/pkgconfig:$(imx_dpu_g2d_SYSROOT)/usr/share/pkgconfig
-	 cd $(imx_dpu_g2d_S)/source
+	 # The upstream Makefile has no O=/VPATH support: it compiles objects into
+	 # the current directory and copies the library up to ../lib/. To keep the
+	 # source tree clean and build out-of-tree, stage the whole source tree
+	 # (source/ plus its sibling include/ and lib/ dirs) into the build dir and
+	 # run make from there. Objects and the produced library land under
+	 # $(imx_dpu_g2d_B), not in the read-only source tree.
+	 cp -af $(imx_dpu_g2d_S)/. $(imx_dpu_g2d_B)/
+	 cd $(imx_dpu_g2d_B)/source
 	 $(MAKE) clean $(LOG_MUTE) || true
 	 $(MAKE) BUILD_DPU_VERSION=$(BUILD_DPU_VERSION) $(LOG_MUTE)
 	 mkdir -p $(imx_dpu_g2d_PKGROOT)/usr/lib $(imx_dpu_g2d_PKGROOT)/usr/include
-	 cp -af $(imx_dpu_g2d_S)/lib/lib*.so* $(imx_dpu_g2d_PKGROOT)/usr/lib/
-	 cp -af $(imx_dpu_g2d_S)/include/* $(imx_dpu_g2d_PKGROOT)/usr/include/
+	 cp -af $(imx_dpu_g2d_B)/lib/lib*.so* $(imx_dpu_g2d_PKGROOT)/usr/lib/
+	 cp -af $(imx_dpu_g2d_B)/include/* $(imx_dpu_g2d_PKGROOT)/usr/include/
 	 $(call fbprint_d,"imx_dpu_g2d")

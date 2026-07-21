@@ -29,6 +29,20 @@ tflite_ethosu_delegate: tflite ethosu_driver_stack
 	export CXXFLAGS="-O2 -pipe -g -fPIC -feliminate-unused-debug-types -I$(tflite_ethosu_delegate_SYSROOT)/usr/include"
 	export CMAKE_TLS_VERIFY=0
 	ln -sf /usr/aarch64-linux-gnu/lib/ld-linux-aarch64.so.1 /lib/ld-linux-aarch64.so.1
+	# The delegate ethosu_regor_converter.{h,cc} include regor.h and the
+	# CMakeLists links the regor library (-lregor). The regor sources live in
+	# the ethosu_vela source tree (ethosu/regor) and are NOT staged by any other
+	# recipe, so build the regor shared library here (cross compiled against the
+	# same recipe-sysroot), then stage regor.h + libregor.so into the sysroot so
+	# the delegate cmake can find and link against them.
+	rm -rf $(tflite_ethosu_delegate_B)-regor
+	cmake -S $(ethosu_vela_S)/ethosu/regor -B $(tflite_ethosu_delegate_B)-regor -Wno-dev \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_MAKE_PROGRAM=/usr/bin/make \
+		-DREGOR_ENABLE_TESTING=OFF -DREGOR_ENABLE_WERROR=OFF -DREGOR_ENABLE_LTO=OFF $(LOG_MUTE)
+	$(MAKE) -C $(tflite_ethosu_delegate_B)-regor regor-shared $(LOG_MUTE)
+	install -m 0644 $(ethosu_vela_S)/ethosu/regor/include/regor.h $(tflite_ethosu_delegate_SYSROOT)/usr/include/
+	install -m 0755 $(tflite_ethosu_delegate_B)-regor/libregor.so $(tflite_ethosu_delegate_SYSROOT)/usr/lib/
 	cmake  -S $(tflite_ethosu_delegate_S) \
 		-B $(tflite_ethosu_delegate_B) -Wno-dev \
 		-DPSIMD_SOURCE_DIR=$(TFLITE_BUILD_DIR)/psimd-source \

@@ -22,6 +22,16 @@ imx_pxp_g2d: libdrm $(KHEADER_FILE)
 	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(imx_pxp_g2d_SYSROOT)"
 	 cd $(imx_pxp_g2d_S)
 	 $(MAKE) clean $(LOG_MUTE)
-	 $(MAKE) PLATFORM=IMX93 INCLUDE='-I$(imx_pxp_g2d_SYSROOT)/usr/include' DEST_DIR=$(imx_pxp_g2d_PKGROOT) $(LOG_MUTE)
+	 # The cross-toolchain ships a stale UAPI copy at /usr/aarch64-linux-gnu/include
+	 # that is searched before the recipe-sysroot. GCC dedups a plain
+	 # -I<sysroot>/usr/include down to last (system) priority, so the stale
+	 # linux/dma-buf.h (missing the NXP dma_buf_phys / DMA_BUF_IOCTL_PHYS
+	 # extensions) shadows the correct sysroot header. Expose the sysroot UAPI
+	 # headers through a NON-system overlay dir so -I keeps front priority.
+	 rm -rf $(PKG_WORK_DIR)/imx_pxp_g2d/uapi-include
+	 mkdir -p $(PKG_WORK_DIR)/imx_pxp_g2d/uapi-include
+	 ln -sfn $(imx_pxp_g2d_SYSROOT)/usr/include/linux $(PKG_WORK_DIR)/imx_pxp_g2d/uapi-include/linux
+	 $(MAKE) PLATFORM=IMX93 INCLUDE='-I$(PKG_WORK_DIR)/imx_pxp_g2d/uapi-include -I$(imx_pxp_g2d_SYSROOT)/usr/include' DEST_DIR=$(imx_pxp_g2d_PKGROOT) $(LOG_MUTE)
+
 	 $(MAKE) DEST_DIR=$(imx_pxp_g2d_PKGROOT) install $(LOG_MUTE)
 	 $(call fbprint_d,"imx_pxp_g2d")

@@ -10,8 +10,6 @@
 # See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,imx_pxp_g2d))
-# Dependent recipe: use a private recipe-sysroot assembled from base + deps.
-imx_pxp_g2d_SYSROOT := $(PKG_WORK_DIR)/imx_pxp_g2d/recipe-sysroot
 
 imx_pxp_g2d: libdrm $(KHEADER_FILE)
 	@$(call download_repo,imx_pxp_g2d,apps/graphics)
@@ -20,7 +18,12 @@ imx_pxp_g2d: libdrm $(KHEADER_FILE)
 	 $(call pkg_make_sysroot,imx_pxp_g2d,libdrm)
 	 $(call pkg_prepare_build,imx_pxp_g2d)
 	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(imx_pxp_g2d_SYSROOT)"
-	 cd $(imx_pxp_g2d_S)
+	 # The upstream Makefile has no O=/VPATH support: it compiles objects into
+	 # the source directory. To keep the read-only source tree clean and build
+	 # out-of-tree, stage the whole source tree into the build dir and run make
+	 # from there. Objects and the produced library land under $(imx_pxp_g2d_B).
+	 cp -af $(imx_pxp_g2d_S)/. $(imx_pxp_g2d_B)/
+	 cd $(imx_pxp_g2d_B)
 	 $(MAKE) clean $(LOG_MUTE)
 	 # The cross-toolchain ships a stale UAPI copy at /usr/aarch64-linux-gnu/include
 	 # that is searched before the recipe-sysroot. GCC dedups a plain
@@ -32,6 +35,5 @@ imx_pxp_g2d: libdrm $(KHEADER_FILE)
 	 mkdir -p $(PKG_WORK_DIR)/imx_pxp_g2d/uapi-include
 	 ln -sfn $(imx_pxp_g2d_SYSROOT)/usr/include/linux $(PKG_WORK_DIR)/imx_pxp_g2d/uapi-include/linux
 	 $(MAKE) PLATFORM=IMX93 INCLUDE='-I$(PKG_WORK_DIR)/imx_pxp_g2d/uapi-include -I$(imx_pxp_g2d_SYSROOT)/usr/include' DEST_DIR=$(imx_pxp_g2d_PKGROOT) $(LOG_MUTE)
-
 	 $(MAKE) DEST_DIR=$(imx_pxp_g2d_PKGROOT) install $(LOG_MUTE)
 	 $(call fbprint_d,"imx_pxp_g2d")

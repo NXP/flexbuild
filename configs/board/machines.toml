@@ -1,0 +1,319 @@
+# Consolidated board machine definitions.
+#
+# This file replaces the individual configs/board/<machine>.conf files.
+# Each [<machine>] table defines the variables for one machine.
+# All variable references (formerly ${machine}, ${device_tree}, ...) are
+# already fully expanded below.
+
+[imx8mmevk]
+    machine = "imx8mmevk"
+    kconfig_soc = "SOC_IMX8MMEVK"
+    ATF_PLATFORM = "imx8mm"
+    UBOOT_CONFIG = "imx8mm_evk_defconfig"
+    COMPOSITE_IMG1_FILE_sd = "images/imx8mmevk-sd-flash.bin"
+    DISK_BOOTLOADER_OFFSET = "33792"
+
+
+[imx8mpevk]
+    machine = "imx8mpevk"
+    kconfig_soc = "SOC_IMX8MPEVK"
+    ATF_PLATFORM = "imx8mp"
+    UBOOT_CONFIG = "imx8mp_evk_defconfig"
+    COMPOSITE_IMG1_FILE_sd = "images/imx8mpevk-sd-flash.bin"
+
+
+[imx8mpfrdm]
+    machine = "imx8mpfrdm"
+    kconfig_soc = "SOC_IMX8MPFRDM"
+    ATF_PLATFORM = "imx8mp"
+    UBOOT_CONFIG = "imx8mp_frdm_defconfig"
+    COMPOSITE_IMG1_FILE_sd = "images/imx8mpfrdm-sd-flash.bin"
+
+
+[imx8qmmek]
+    machine = "imx8qmmek"
+    kconfig_soc = "SOC_IMX8QMMEK"
+    ATF_PLATFORM = "imx8qm"
+    UBOOT_CONFIG = "imx8qm_mek_defconfig"
+    DISK_BOOTLOADER_OFFSET = "32768"
+    COMPOSITE_IMG1_FILE_sd = "images/imx8qmmek-sd-flash.bin"
+
+
+[imx91evk]
+    machine = "imx91evk"
+    kconfig_soc = "SOC_IMX91EVK"
+    ATF_PLATFORM = "imx91"
+    UBOOT_CONFIG = "imx91_11x11_evk_defconfig"
+    COMPOSITE_IMG1_FILE_sd = "images/imx91evk-sd-flash.bin"
+
+
+[imx91frdm]
+    machine = "imx91frdm"
+    kconfig_soc = "SOC_IMX91FRDM"
+    ATF_PLATFORM = "imx91"
+    UBOOT_CONFIG = "imx91_11x11_frdm_defconfig"
+    COMPOSITE_IMG1_FILE_sd = "images/imx91frdm-sd-flash.bin"
+
+
+[imx91sfrdm]
+    machine = "imx91sfrdm"
+    kconfig_soc = "SOC_IMX91SFRDM"
+    ATF_PLATFORM = "imx91"
+    UBOOT_CONFIG = "imx91_11x11_frdm_imx91s_defconfig"
+    COMPOSITE_IMG1_FILE_sd = "images/imx91sfrdm-sd-flash.bin"
+
+
+[imx93evk]
+    machine = "imx93evk"
+    kconfig_soc = "SOC_IMX93EVK"
+    ATF_PLATFORM = "imx93"
+    UBOOT_CONFIG = "imx93_11x11_evk_defconfig"
+    COMPOSITE_IMG1_FILE_sd = "images/imx93evk-sd-flash.bin"
+
+
+[imx93frdm]
+    machine = "imx93frdm"
+    kconfig_soc = "SOC_IMX93FRDM"
+    ATF_PLATFORM = "imx93"
+    UBOOT_CONFIG = "imx93_11x11_frdm_defconfig"
+    COMPOSITE_IMG1_FILE_sd = "images/imx93frdm-sd-flash.bin"
+
+
+[imx95-15x15-evk]
+    machine = "imx95-15x15-evk"
+    kconfig_soc = "SOC_IMX95_15X15_EVK"
+    ATF_PLATFORM = "imx95"
+    UBOOT_CONFIG = "imx95_15x15_evk_defconfig"
+    COMPOSITE_IMG1_FILE_sd = "images/imx95-15x15-evk-sd-flash.bin"
+
+
+[imx95-15x15-frdm]
+    machine = "imx95-15x15-frdm"
+    kconfig_soc = "SOC_IMX95_15X15_FRDM"
+    ATF_PLATFORM = "imx95"
+    UBOOT_CONFIG = "imx95_15x15_frdm_defconfig"
+    COMPOSITE_IMG1_FILE_sd = "images/imx95-15x15-frdm-sd-flash.bin"
+
+
+[imx95-19x19-evk]
+    machine = "imx95-19x19-evk"
+    kconfig_soc = "SOC_IMX95_19X19_EVK"
+    ATF_PLATFORM = "imx95"
+    UBOOT_CONFIG = "imx95_19x19_evk_defconfig"
+    COMPOSITE_IMG1_FILE_sd = "images/imx95-19x19-evk-sd-flash.bin"
+
+
+[imx95-19x19-frdm-pro]
+    machine = "imx95-19x19-frdm-pro"
+    kconfig_soc = "SOC_IMX95_19X19_FRDM_PRO"
+    ATF_PLATFORM = "imx95"
+    UBOOT_CONFIG = "imx95_19x19_frdm_pro_defconfig"
+    COMPOSITE_IMG1_FILE_sd = "images/imx95-19x19-frdm-pro-sd-flash.bin"
+
+
+
+[ls1028ardb]
+    machine = "ls1028ardb"
+    kconfig_soc = "SOC_LS1028ARDB"
+
+    rcw_xspi = "bsp/rcw/ls1028ardb/R_SQPP_0x85bb/rcw_1500_gpu600.bin"
+    rcw_sd = "bsp/rcw/ls1028ardb/R_SQPP_0x85bb/rcw_1500_gpu600.bin"
+    rcw_emmc = "bsp/rcw/ls1028ardb/R_SQPP_0x85bb/rcw_1500_gpu600.bin"
+
+    device_tree = "linux/kernel/arm64/LS/fsl-ls1028a-rdb.dtb"
+    BOOT_TYPE = "sd emmc xspi"
+
+    UBOOT_CONFIG = "ls1028ardb_tfa_defconfig ls1028ardb_tfa_SECURE_BOOT_defconfig"
+
+    COMPOSITE_IMG1_FILE_sd = "bsp/atf/ls1028ardb/bl2_sd.pbl"
+    COMPOSITE_IMG1_FILE_sd_sec = "bsp/atf/ls1028ardb/bl2_sd_sec.pbl"
+    COMPOSITE_IMG1_FILE_xspi = "bsp/atf/ls1028ardb/bl2_flexspi_nor.pbl"
+    COMPOSITE_IMG1_FILE_xspi_sec = "bsp/atf/ls1028ardb/bl2_flexspi_nor_sec.pbl"
+    COMPOSITE_IMG1_FILE_emmc = "bsp/atf/ls1028ardb/bl2_emmc.pbl"
+
+    COMPOSITE_IMG2_FILE_sd = "bsp/atf/ls1028ardb/fip_sd.bin"
+    COMPOSITE_IMG2_FILE_sd_sec = "bsp/atf/ls1028ardb/fip_sd_sec.bin"
+    COMPOSITE_IMG2_FILE_xspi = "bsp/atf/ls1028ardb/fip_xspi.bin"
+    COMPOSITE_IMG2_FILE_xspi_sec = "bsp/atf/ls1028ardb/fip_xspi_sec.bin"
+    COMPOSITE_IMG2_FILE_emmc = "bsp/atf/ls1028ardb/fip_emmc.bin"
+
+    COMPOSITE_IMG4_FILE_sd_sec = "bsp/secboot_hdrs/ls1028ardb/secboot_hdrs_sdboot.bin"
+    COMPOSITE_IMG4_FILE_xspi_sec = "bsp/secboot_hdrs/ls1028ardb/secboot_hdrs_xspiboot.bin"
+
+    COMPOSITE_IMG6_FILE = "bsp/atf/ls1028ardb/fuse_fip.bin"
+    COMPOSITE_IMG6_FILE_sec = "bsp/atf/ls1028ardb/fuse_fip_sec.bin"
+
+    COMPOSITE_IMG8_FILE = "bsp/dp_fw_cadence/dp_ls1028a.bin"
+
+    COMPOSITE_IMG10_FILE = "images/flash_images.scr"
+
+    COMPOSITE_IMG14_FILE = "linux/kernel/arm64/LS/fsl-ls1028a-rdb.dtb"
+
+    xspi_script = "scripts/platforms/ls1028_secboot_hdr.sh"
+    sd_script = "scripts/platforms/ls1028_secboot_hdr.sh"
+    emmc_script = "scripts/platforms/ls1028_secboot_hdr.sh"
+
+
+[ls1043ardb]
+    machine = "ls1043ardb"
+    kconfig_soc = "SOC_LS1043ARDB"
+
+    rcw_nor = "bsp/rcw/ls1043ardb/RR_FQPP_1455/rcw_1600.bin"
+    rcw_nor_sec = "bsp/rcw/ls1043ardb/RR_FQPP_1455/rcw_1600_sben.bin"
+    rcw_sd = "bsp/rcw/ls1043ardb/RR_FQPP_1455/rcw_1600_sdboot.bin"
+    rcw_sd_sec = "bsp/rcw/ls1043ardb/RR_FQPP_1455/rcw_1600_sdboot_sben.bin"
+    rcw_nand = "bsp/rcw/ls1043ardb/RR_FQPP_1455/rcw_1600_nandboot.bin"
+    rcw_nand_sec = "bsp/rcw/ls1043ardb/RR_FQPP_1455/rcw_1600_nandboot_sben.bin"
+
+    uefi_nor = "bsp/uefi/ls1043ardb/LS1043ARDB_EFI_NORBOOT.fd"
+    device_tree = "linux/kernel/arm64/LS/fsl-ls1043a-rdb-sdk.dtb"
+
+    BOOT_TYPE = "sd nor nand"
+    BOOTLOADER_TYPE = "uboot"
+
+    UBOOT_CONFIG = "ls1043ardb_tfa_defconfig ls1043ardb_tfa_SECURE_BOOT_defconfig"
+
+    COMPOSITE_IMG1_FILE_sd = "bsp/atf/ls1043ardb/bl2_sd.pbl"
+    COMPOSITE_IMG1_FILE_sd_sec = "bsp/atf/ls1043ardb/bl2_sd_sec.pbl"
+    COMPOSITE_IMG1_FILE_nor = "bsp/atf/ls1043ardb/bl2_nor.pbl"
+    COMPOSITE_IMG1_FILE_nor_sec = "bsp/atf/ls1043ardb/bl2_nor_sec.pbl"
+    COMPOSITE_IMG1_FILE_nand = "bsp/atf/ls1043ardb/bl2_nand.pbl"
+
+    COMPOSITE_IMG2_FILE_sd = "bsp/atf/ls1043ardb/fip_sd.bin"
+    COMPOSITE_IMG2_FILE_sd_sec = "bsp/atf/ls1043ardb/fip_sd_sec.bin"
+    COMPOSITE_IMG2_FILE_nor = "bsp/atf/ls1043ardb/fip_nor.bin"
+    COMPOSITE_IMG2_FILE_nor_sec = "bsp/atf/ls1043ardb/fip_nor_sec.bin"
+    COMPOSITE_IMG2_FILE_nand = "bsp/atf/ls1043ardb/fip_nand.bin"
+
+    COMPOSITE_IMG3_FILE_uefi = "bsp/uefi/ls1043ardb/LS1043ARDBNV_EFI_NORBOOT.fd"
+
+    COMPOSITE_IMG4_FILE_sd_sec = "bsp/secboot_hdrs/ls1043ardb/secboot_hdrs_sdboot.bin"
+    COMPOSITE_IMG4_FILE_nor_sec = "bsp/secboot_hdrs/ls1043ardb/secboot_hdrs_norboot.bin"
+
+    COMPOSITE_IMG6_FILE = "bsp/atf/ls1043ardb/fuse_fip.bin"
+    COMPOSITE_IMG6_FILE_sec = "bsp/atf/ls1043ardb/fuse_fip_sec.bin"
+
+    COMPOSITE_IMG7_FILE = "bsp/fm_ucode/fsl_fman_ucode_ls1043_r1.1_106_4_18.bin"
+
+    COMPOSITE_IMG8_FILE = "bsp/qe_ucode/iram_Type_A_LS1021a_r1.0.bin"
+
+    COMPOSITE_IMG9_FILE = "bsp/phy_cortina/cs4315-cs4340-PHY-ucode.txt"
+
+    COMPOSITE_IMG10_FILE = "images/flash_images.scr"
+
+    COMPOSITE_IMG14_FILE = "linux/kernel/arm64/LS/fsl-ls1043a-rdb-sdk.dtb"
+
+    nand_script = "scripts/platforms/ls104x_1012_nand.sh"
+    sd_script = "scripts/platforms/ls104x_1012_sd.sh"
+    qspi_script = "scripts/platforms/ls104x_1012_qspi.sh"
+    nor_script = "scripts/platforms/ls104x_1012_nor.sh"
+
+
+[ls1046ardb]
+    machine = "ls1046ardb"
+    kconfig_soc = "SOC_LS1046ARDB"
+
+    rcw_qspi = "bsp/rcw/ls1046ardb/RR_FFSSPPPH_1133_5559/rcw_1800_qspiboot.bin"
+    rcw_qspi_sec = "bsp/rcw/ls1046ardb/RR_FFSSPPPH_1133_5559/rcw_1600_qspiboot_sben.bin"
+    rcw_sd = "bsp/rcw/ls1046ardb/RR_FFSSPPPH_1133_5559/rcw_1800_sdboot.bin"
+    rcw_sd_sec = "bsp/rcw/ls1046ardb/RR_FFSSPPPH_1133_5559/rcw_1800_sdboot_sben.bin"
+    rcw_emmc = "bsp/rcw/ls1046ardb/RR_FFSSPPPH_1133_5559/rcw_1800_emmcboot.bin"
+    rcw_emmc_sec = "bsp/rcw/ls1046ardb/RR_FFSSPPPH_1133_5559/rcw_1800_emmcboot_sben.bin"
+
+    uefi_qspi = "bsp/uefi/ls1046ardb/LS1046ARDB_EFI_QSPIBOOT.fd"
+    device_tree = "linux/kernel/arm64/LS/fsl-ls1046a-rdb-sdk.dtb"
+
+    BOOT_TYPE = "sd qspi emmc"
+    BOOTLOADER_TYPE = "uboot"
+
+    UBOOT_CONFIG = "ls1046ardb_tfa_defconfig ls1046ardb_tfa_SECURE_BOOT_defconfig"
+
+    COMPOSITE_IMG1_FILE_sd = "bsp/atf/ls1046ardb/bl2_sd.pbl"
+    COMPOSITE_IMG1_FILE_sd_sec = "bsp/atf/ls1046ardb/bl2_sd_sec.pbl"
+    COMPOSITE_IMG1_FILE_qspi = "bsp/atf/ls1046ardb/bl2_qspi.pbl"
+    COMPOSITE_IMG1_FILE_qspi_sec = "bsp/atf/ls1046ardb/bl2_qspi_sec.pbl"
+    COMPOSITE_IMG1_FILE_emmc = "bsp/atf/ls1046ardb/bl2_emmc.pbl"
+
+    COMPOSITE_IMG2_FILE_sd = "bsp/atf/ls1046ardb/fip_sd.bin"
+    COMPOSITE_IMG2_FILE_sd_sec = "bsp/atf/ls1046ardb/fip_sd_sec.bin"
+    COMPOSITE_IMG2_FILE_qspi = "bsp/atf/ls1046ardb/fip_qspi.bin"
+    COMPOSITE_IMG2_FILE_qspi_sec = "bsp/atf/ls1046ardb/fip_qspi_sec.bin"
+    COMPOSITE_IMG2_FILE_emmc = "bsp/atf/ls1046ardb/fip_emmc.bin"
+
+    COMPOSITE_IMG3_FILE_uefi = "bsp/uefi/ls1046ardb/LS1046ARDBNV_EFI_QSPIBOOT.fd"
+
+    COMPOSITE_IMG4_FILE_sd_sec = "bsp/secboot_hdrs/ls1046ardb/secboot_hdrs_sdboot.bin"
+    COMPOSITE_IMG4_FILE_qspi_sec = "bsp/secboot_hdrs/ls1046ardb/secboot_hdrs_qspiboot.bin"
+
+    COMPOSITE_IMG6_FILE = "bsp/atf/ls1046ardb/fuse_fip.bin"
+    COMPOSITE_IMG6_FILE_sec = "bsp/atf/ls1046ardb/fuse_fip_sec.bin"
+
+    COMPOSITE_IMG7_FILE = "bsp/fm_ucode/fsl_fman_ucode_ls1046_r1.0_106_4_18.bin"
+
+    COMPOSITE_IMG8_FILE = "bsp/qe_ucode/iram_Type_A_LS1021a_r1.0.bin"
+
+    COMPOSITE_IMG9_FILE = "bsp/phy_cortina/cs4315-cs4340-PHY-ucode.txt"
+
+    COMPOSITE_IMG10_FILE = "images/flash_images.scr"
+
+    COMPOSITE_IMG14_FILE = "linux/kernel/arm64/LS/fsl-ls1046a-rdb-sdk.dtb"
+
+    nand_script = "scripts/platforms/ls104x_1012_nand.sh"
+    sd_script = "scripts/platforms/ls104x_1012_sd.sh"
+    qspi_script = "scripts/platforms/ls104x_1012_qspi.sh"
+    nor_script = "scripts/platforms/ls104x_1012_nor.sh"
+
+
+[lx2160ardb]
+    machine = "lx2160ardb"
+    kconfig_soc = "SOC_LX2160ARDB"
+
+    rcw_xspi = "bsp/rcw/lx2160ardb/XGGFF_PP_HHHH_RR_19_5_2/rcw_2200_750_3200_19_5_2.bin"
+    rcw_sd = "bsp/rcw/lx2160ardb/XGGFF_PP_HHHH_RR_19_5_2/rcw_2200_750_3200_19_5_2.bin"
+    rcw_emmc = "bsp/rcw/lx2160ardb/XGGFF_PP_HHHH_RR_19_5_2/rcw_2200_750_3200_19_5_2.bin"
+
+    uefi_xspi = "bsp/uefi/lx2160ardb/LX2160ARDB_EFI_NORBOOT.fd"
+    device_tree = "linux/kernel/arm64/LS/fsl-lx2160a-rdb.dtb"
+
+    BOOT_TYPE = "sd xspi emmc"
+    BOOTLOADER_TYPE = "uboot"
+
+    UBOOT_CONFIG = "lx2160ardb_tfa_defconfig lx2160ardb_tfa_SECURE_BOOT_defconfig"
+
+    COMPOSITE_IMG1_FILE_sd = "bsp/atf/lx2160ardb/bl2_sd.pbl"
+    COMPOSITE_IMG1_FILE_sd_sec = "bsp/atf/lx2160ardb/bl2_sd_sec.pbl"
+    COMPOSITE_IMG1_FILE_xspi = "bsp/atf/lx2160ardb/bl2_flexspi_nor.pbl"
+    COMPOSITE_IMG1_FILE_xspi_sec = "bsp/atf/lx2160ardb/bl2_flexspi_nor_sec.pbl"
+    COMPOSITE_IMG1_FILE_emmc = "bsp/atf/lx2160ardb/bl2_emmc.pbl"
+
+    COMPOSITE_IMG2_FILE_sd = "bsp/atf/lx2160ardb/fip_sd.bin"
+    COMPOSITE_IMG2_FILE_sd_sec = "bsp/atf/lx2160ardb/fip_sd_sec.bin"
+    COMPOSITE_IMG2_FILE_xspi = "bsp/atf/lx2160ardb/fip_xspi.bin"
+    COMPOSITE_IMG2_FILE_xspi_sec = "bsp/atf/lx2160ardb/fip_xspi_sec.bin"
+    COMPOSITE_IMG2_FILE_emmc = "bsp/atf/lx2160ardb/fip_emmc.bin"
+
+    COMPOSITE_IMG3_FILE_uefi = "bsp/uefi/lx2160ardb/LX2160ARDBNV_EFI_NORBOOT.fd"
+
+    COMPOSITE_IMG4_FILE_sd_sec = "bsp/secboot_hdrs/lx2160ardb/secboot_hdrs_sdboot.bin"
+    COMPOSITE_IMG4_FILE_xspi_sec = "bsp/secboot_hdrs/lx2160ardb/secboot_hdrs_xspiboot.bin"
+
+    COMPOSITE_IMG5_FILE = "bsp/ddr_phy_bin/lx2160a/fip_ddr.bin"
+    COMPOSITE_IMG5_FILE_sec = "bsp/atf/lx2160ardb/ddr_fip_sec.bin"
+
+    COMPOSITE_IMG6_FILE = "bsp/atf/lx2160ardb/fuse_fip.bin"
+    COMPOSITE_IMG6_FILE_sec = "bsp/atf/lx2160ardb/fuse_fip_sec.bin"
+
+    COMPOSITE_IMG9_FILE = "bsp/phy_inphi/in112525-phy-ucode.txt"
+
+    COMPOSITE_IMG10_FILE = "images/flash_images.scr"
+
+    COMPOSITE_IMG11_FILE = "bsp/mc_bin/lx216xa/mc_lx2160a_10.40.0.itb"
+
+    COMPOSITE_IMG12_FILE = "bsp/mc_utils/config/lx2160a/LX2160A-RDB/dpl-eth.19.dtb"
+
+    COMPOSITE_IMG13_FILE = "bsp/mc_utils/config/lx2160a/LX2160A-RDB/dpc-usxgmii.dtb"
+
+    COMPOSITE_IMG14_FILE = "linux/kernel/arm64/LS/fsl-lx2160a-rdb.dtb"
+
+    sd_script = "scripts/platforms/lx2160_sd.sh"
+    xspi_script = "scripts/platforms/lx2160_xspi.sh"

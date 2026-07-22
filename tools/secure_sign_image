@@ -33,8 +33,6 @@ secure_sign_image() {
     fbprint_n "Signing image for $machine ${boot_type}boot"
 
     # 2. Workspace Initialization: Prepare CST directory and clean old artifacts
-    [ "$ENCAP" = "y" ] && cp "$FBOUTDIR/$bootscript_dec" "$cst_dir/bootscript_dec" && log_mute echo "Copying bootscript_decap"
-
     cd "$cst_dir" || exit 1
     rm -f bootscript uImage.dtb uImage.bin kernel.itb secboot_hdrs*.bin hdr*.out
 
@@ -82,14 +80,6 @@ secure_sign_image() {
     cp -f "$cst_dir/hdr_dtb.out"   "$out_hdr_dir/"
     cp -f "$cst_dir/hdr_linux.out" "$out_hdr_dir/"
     cp -f "$cst_dir/hdr_bs.out"    "$out_hdr_dir/hdr_${machine}_bs.out"
-
-    # Handle optional components (Encapsulation and IMA/EVM)
-    [ "$ENCAP" = "y" ] && cp -f "$cst_dir/hdr_bs_dec.out" "$out_hdr_dir/hdr_${machine}_bs_dec.out"
-
-    if [ "$IMA_EVM" = "y" ]; then
-        cp -f "$cst_dir/hdr_bs_enf.out"    "$out_hdr_dir/hdr_${machine}_bs_enf.out"
-        cp -f "$cst_dir/hdr_initramfs.out" "$out_hdr_dir/"
-    fi
 
     fbprint_d "Signing image for $machine ${boot_type}boot"
 }

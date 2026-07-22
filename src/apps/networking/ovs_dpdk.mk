@@ -19,9 +19,12 @@ ovs_dpdk: dpdk
 	 export PKG_CONFIG_SYSROOT_DIR=$(ovs_dpdk_SYSROOT)
 	 export PKG_CONFIG_LIBDIR=$(ovs_dpdk_SYSROOT)/usr/lib/aarch64-linux-gnu/pkgconfig:$(ovs_dpdk_SYSROOT)/usr/lib/pkgconfig
 	 export LDFLAGS="-L$(ovs_dpdk_SYSROOT)/usr/lib -L$(ovs_dpdk_SYSROOT)/lib/aarch64-linux-gnu"
-	 export LIBS="$(shell PKG_CONFIG_SYSROOT_DIR=$(ovs_dpdk_SYSROOT) \
-		PKG_CONFIG_LIBDIR=$(ovs_dpdk_SYSROOT)/usr/lib/aarch64-linux-gnu/pkgconfig:$(ovs_dpdk_SYSROOT)/usr/lib/pkgconfig \
-		pkg-config --libs libdpdk)"
+	 # Compute LIBS at recipe runtime (not make-parse time): the libdpdk.pc in
+	 # the recipe-sysroot only exists after pkg_make_sysroot has run above. A
+	 # make-level shell function would evaluate pkg-config before the sysroot
+	 # is populated, printing "Package libdpdk was not found" and leaving LIBS
+	 # empty. Shell command substitution defers it until this line executes.
+	 export LIBS="$$(pkg-config --libs libdpdk)"
 	 export ovs_cv_groff=no
 	 ./boot.sh $(LOG_MUTE)
 	 ./configure --prefix=/usr \

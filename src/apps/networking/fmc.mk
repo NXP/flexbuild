@@ -11,7 +11,6 @@
 # (Yocto ${D}). The base sysroot is never modified. See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,fmc,apps/networking))
-fmc_SYSROOT := $(PKG_WORK_DIR)/fmc/recipe-sysroot
 
 fmc: fmlib
 	@$(call download_repo,fmc,apps/networking)

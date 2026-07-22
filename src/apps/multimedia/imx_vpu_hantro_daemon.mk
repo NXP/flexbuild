@@ -13,7 +13,6 @@
 SOCLIST = IMX8MM IMX8MP
 
 $(eval $(call pkg_dirs,imx_vpu_hantro_daemon,apps/multimedia))
-imx_vpu_hantro_daemon_SYSROOT := $(PKG_WORK_DIR)/imx_vpu_hantro_daemon/recipe-sysroot
 
 imx_vpu_hantro_daemon: imx_vpu_hantro imx_vpu_hantro_vc
 	@$(call dl_by_wget,vpu_hantro_daemon_tar,imx_vpu_hantro_daemon.tar.gz)

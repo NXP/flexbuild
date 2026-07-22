@@ -14,7 +14,6 @@ else
 endif
 
 $(eval $(call pkg_dirs,libcamera,apps/multimedia))
-libcamera_SYSROOT := $(PKG_WORK_DIR)/libcamera/recipe-sysroot
 
 #libcamera:
 libcamera: libdrm gstreamer gst_plugins_base $(DEP_LIBCAM)

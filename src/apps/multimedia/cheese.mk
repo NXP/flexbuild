@@ -12,7 +12,6 @@
 
 
 $(eval $(call pkg_dirs,cheese,apps/multimedia))
-cheese_SYSROOT := $(PKG_WORK_DIR)/cheese/recipe-sysroot
 
 #cheese:
 cheese: clutter_gst gst_plugins_bad

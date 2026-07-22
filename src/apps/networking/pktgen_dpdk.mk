@@ -9,7 +9,6 @@
 # See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,pktgen_dpdk,apps/networking))
-pktgen_dpdk_SYSROOT := $(PKG_WORK_DIR)/pktgen_dpdk/recipe-sysroot
 
 pktgen_dpdk: dpdk
 	@$(call download_repo,pktgen_dpdk,apps/networking)

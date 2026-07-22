@@ -8,7 +8,6 @@
 # (Yocto ${D}). The base sysroot is never modified. See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,imx_secure_enclave,apps/security))
-imx_secure_enclave_SYSROOT := $(PKG_WORK_DIR)/imx_secure_enclave/recipe-sysroot
 
 imx_secure_enclave: openssl mbedtls
 	@$(call download_repo,imx_secure_enclave,apps/security,git)

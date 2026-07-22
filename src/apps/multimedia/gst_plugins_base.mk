@@ -23,7 +23,6 @@ endif
 
 
 $(eval $(call pkg_dirs,gst_plugins_base,apps/multimedia))
-gst_plugins_base_SYSROOT := $(PKG_WORK_DIR)/gst_plugins_base/recipe-sysroot
 # NXP kernel uapi dma-buf.h provides struct dma_buf_phys and DMA_BUF_IOCTL_PHYS,
 # which gstdmabufheaps.c needs but the base sysroot's sanitized copy lacks. It is
 # staged into a non-standard include dir (see recipe) and added to c_args, because

@@ -7,7 +7,6 @@
 # DEPENDS: glib-2.0 gstreamer1.0 nnstreamer cairo
 
 $(eval $(call pkg_dirs,imx_smart_fitness,apps/gopoint))
-imx_smart_fitness_SYSROOT := $(PKG_WORK_DIR)/imx_smart_fitness/recipe-sysroot
 
 IMX_SMART_FITNESS_DIR = $(GPNT_APPS_FOLDER)/scripts/machine_learning/imx_smart_fitness
 

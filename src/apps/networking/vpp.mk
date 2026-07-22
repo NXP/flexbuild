@@ -15,7 +15,6 @@
 # See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,vpp,apps/networking))
-vpp_SYSROOT := $(PKG_WORK_DIR)/vpp/recipe-sysroot
 
 vpp: dpdk
 	@$(call download_repo,vpp,apps/networking,git)

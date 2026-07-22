@@ -8,7 +8,6 @@
 # sysroot is never modified. See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,libpkcs11,apps/security))
-libpkcs11_SYSROOT := $(PKG_WORK_DIR)/libpkcs11/recipe-sysroot
 
 libpkcs11: secure_obj
 	@$(call download_repo,libpkcs11,apps/security)

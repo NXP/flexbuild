@@ -5,7 +5,6 @@
 # depends on libasound2 and libasound2-dev
 
 $(eval $(call pkg_dirs,imx_alsa_plugin,apps/multimedia))
-imx_alsa_plugin_SYSROOT := $(PKG_WORK_DIR)/imx_alsa_plugin/recipe-sysroot
 imx_alsa_plugin_KUAPIINC := $(imx_alsa_plugin_SYSROOT)/usr/include-kuapi
 
 imx_alsa_plugin: alsa_lib imx_sw_pdm $(KHEADER_FILE)

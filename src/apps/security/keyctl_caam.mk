@@ -8,7 +8,6 @@
 # The base sysroot is never modified. See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,keyctl_caam,apps/security))
-keyctl_caam_SYSROOT := $(PKG_WORK_DIR)/keyctl_caam/recipe-sysroot
 
 keyctl_caam: openssl
 	 @$(call download_repo,keyctl_caam,apps/security)

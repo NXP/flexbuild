@@ -12,7 +12,6 @@
 # See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,nnshark,apps/ml))
-nnshark_SYSROOT := $(PKG_WORK_DIR)/nnshark/recipe-sysroot
 
 nnshark: gstreamer gst_plugins_base gst_plugins_bad libgpuperfcnt
 	@$(call download_repo,nnshark,apps/ml,submod)

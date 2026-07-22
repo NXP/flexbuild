@@ -18,7 +18,6 @@
 TFLITE_VERSION = tensorflow-lite-2.19.0
 
 $(eval $(call pkg_dirs,tflite,apps/ml))
-tflite_SYSROOT := $(PKG_WORK_DIR)/tflite/recipe-sysroot
 # out-of-tree build dir shared with the delegate recipes below
 TFLITE_BUILD_DIR = $(tflite_B)
 

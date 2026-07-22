@@ -9,7 +9,6 @@
 # DEPENDS:  glib-2.0 gstreamer1.0 nnstreamer
 
 $(eval $(call pkg_dirs,imx_nnstreamer_examples,apps/gopoint))
-imx_nnstreamer_examples_SYSROOT := $(PKG_WORK_DIR)/imx_nnstreamer_examples/recipe-sysroot
 
 IMX_NNSTREANER_DIR = $(GPNT_APPS_FOLDER)/scripts/machine_learning/nnstreamer
 

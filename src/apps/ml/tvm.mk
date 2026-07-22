@@ -22,7 +22,6 @@
 PYTHON_SITEPACKAGES_DIR = "/usr/lib/python3/dist-packages"
 
 $(eval $(call pkg_dirs,tvm,apps/ml))
-tvm_SYSROOT := $(PKG_WORK_DIR)/tvm/recipe-sysroot
 
 tvm:
 #tvm: tim_vx

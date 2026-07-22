@@ -18,7 +18,6 @@ else ifeq ($(CONFIG_SOC_IMX8QMMEK),y)
 endif
 
 $(eval $(call pkg_dirs,imx_camera_rotation,apps/gopoint))
-imx_camera_rotation_SYSROOT := $(PKG_WORK_DIR)/imx_camera_rotation/recipe-sysroot
 
 imx_camera_rotation: libdrm $(DEP_CAMROTATION)
 	@$(call download_repo,imx_camera_rotation,apps/gopoint)

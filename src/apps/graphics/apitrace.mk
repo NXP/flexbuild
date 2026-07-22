@@ -15,7 +15,6 @@
 
 $(eval $(call pkg_dirs,apitrace))
 # Dependent recipe: use a private recipe-sysroot assembled from base + deps.
-apitrace_SYSROOT := $(PKG_WORK_DIR)/apitrace/recipe-sysroot
 
 apitrace: gpu_viv
 	@$(call fbprint_b,"apitrace")

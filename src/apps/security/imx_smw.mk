@@ -11,7 +11,6 @@
 # See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,imx_smw,apps/security))
-imx_smw_SYSROOT := $(PKG_WORK_DIR)/imx_smw/recipe-sysroot
 
 imx_smw: optee_client optee_os
 	@$(call download_repo,imx_smw,apps/security)

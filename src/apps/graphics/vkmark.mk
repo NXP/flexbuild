@@ -14,7 +14,6 @@
 
 $(eval $(call pkg_dirs,vkmark))
 # Dependent recipe: use a private recipe-sysroot assembled from base + deps.
-vkmark_SYSROOT := $(PKG_WORK_DIR)/vkmark/recipe-sysroot
 
 vkmark: vulkan_headers gpu_viv
 	@$(call download_repo,vkmark,apps/graphics)

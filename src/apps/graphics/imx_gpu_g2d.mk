@@ -17,7 +17,6 @@
 
 $(eval $(call pkg_dirs,imx_gpu_g2d))
 # Dependent recipe: use a private recipe-sysroot assembled from base + deps.
-imx_gpu_g2d_SYSROOT := $(PKG_WORK_DIR)/imx_gpu_g2d/recipe-sysroot
 # The Vivante userspace HAL headers (gc_hal.h and friends) are NOT shipped by
 # the gpu_viv prebuilt binary package. In this SDK the authoritative copy of
 # those headers lives in the kernel Vivante GPU driver tree. Stage them into

@@ -7,7 +7,6 @@
 # (Yocto ${D}). The base sysroot is never modified. See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,ovs_dpdk,apps/networking))
-ovs_dpdk_SYSROOT := $(PKG_WORK_DIR)/ovs_dpdk/recipe-sysroot
 
 ovs_dpdk: dpdk
 	@$(call download_repo,ovs_dpdk,apps/networking)

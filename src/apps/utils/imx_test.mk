@@ -13,7 +13,6 @@ IMX_TEST_PLAT = IMX8
 
 $(eval $(call pkg_dirs,imx_test,apps/utils))
 # Dependent recipe: use a private recipe-sysroot assembled from base + deps.
-imx_test_SYSROOT := $(PKG_WORK_DIR)/imx_test/recipe-sysroot
 
 imx_test: libdrm alsa_lib
 	@$(call download_repo,imx_test,apps/utils)

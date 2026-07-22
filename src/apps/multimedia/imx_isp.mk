@@ -10,7 +10,6 @@
 # disable the v4l_drm_test
 
 $(eval $(call pkg_dirs,imx_isp,apps/multimedia))
-imx_isp_SYSROOT := $(PKG_WORK_DIR)/imx_isp/recipe-sysroot
 imx_isp_KUAPIINC := $(PKG_WORK_DIR)/imx_isp/include-kuapi
 
 imx_isp: imx_gpu_g2d gpu_viv libdrm $(KHEADER_FILE)

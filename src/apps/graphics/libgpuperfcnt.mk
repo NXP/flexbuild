@@ -15,7 +15,6 @@
 
 $(eval $(call pkg_dirs,libgpuperfcnt))
 # Dependent recipe: use a private recipe-sysroot assembled from base + deps.
-libgpuperfcnt_SYSROOT := $(PKG_WORK_DIR)/libgpuperfcnt/recipe-sysroot
 # The Vivante GPU HAL headers (gc_hal.h, gc_hal_options.h, ...) are NOT shipped
 # by the gpu_viv prebuilt package. They live only in the kernel Vivante GPU
 # driver source (drivers/mxc/gpu-viv/hal/kernel/inc). Stage a private copy for

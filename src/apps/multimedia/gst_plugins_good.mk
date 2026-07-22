@@ -6,7 +6,6 @@
 
 
 $(eval $(call pkg_dirs,gst_plugins_good,apps/multimedia))
-gst_plugins_good_SYSROOT := $(PKG_WORK_DIR)/gst_plugins_good/recipe-sysroot
 
 gst_plugins_good: gstreamer gst_plugins_base libdrm
 	@$(call download_repo,gst_plugins_good,apps/multimedia)

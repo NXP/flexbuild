@@ -6,7 +6,6 @@
 # iMX multimedia VPU wrapper
 
 $(eval $(call pkg_dirs,imx_vpuwrap,apps/multimedia))
-imx_vpuwrap_SYSROOT := $(PKG_WORK_DIR)/imx_vpuwrap/recipe-sysroot
 
 imx_vpuwrap: imx_vpu_hantro imx_vpu_hantro_vc
 	@$(call download_repo,imx_vpuwrap,apps/multimedia)

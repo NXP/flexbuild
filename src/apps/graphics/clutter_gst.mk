@@ -18,7 +18,6 @@
 
 $(eval $(call pkg_dirs,clutter_gst))
 # Dependent recipe: use a private recipe-sysroot assembled from base + deps.
-clutter_gst_SYSROOT := $(PKG_WORK_DIR)/clutter_gst/recipe-sysroot
 
 clutter_gst: gst_plugins_bad cogl libdrm
 	@$(call download_repo,clutter_gst,apps/graphics,submod)

@@ -10,7 +10,6 @@
 
 
 $(eval $(call pkg_dirs,gst_plugins_bad,apps/multimedia))
-gst_plugins_bad_SYSROOT := $(PKG_WORK_DIR)/gst_plugins_bad/recipe-sysroot
 # NXP kernel uapi dma-buf.h provides struct dma_buf_phys / DMA_BUF_IOCTL_PHYS
 # needed by the kms/dmabuf code but missing from the base sysroot's sanitized
 # copy. Staged into a non-standard include dir and added to c_args (see recipe).

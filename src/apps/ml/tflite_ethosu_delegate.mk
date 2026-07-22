@@ -15,7 +15,6 @@
 # modified. See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,tflite_ethosu_delegate,apps/ml))
-tflite_ethosu_delegate_SYSROOT := $(PKG_WORK_DIR)/tflite_ethosu_delegate/recipe-sysroot
 
 tflite_ethosu_delegate: tflite ethosu_driver_stack
 	@$(call download_repo,tflite_ethosu_delegate,apps/ml)

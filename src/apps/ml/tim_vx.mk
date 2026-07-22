@@ -15,7 +15,6 @@
 # See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,tim_vx,apps/ml))
-tim_vx_SYSROOT := $(PKG_WORK_DIR)/tim_vx/recipe-sysroot
 
 tim_vx: gpu_viv
 	@$(call download_repo,tim_vx,apps/ml)

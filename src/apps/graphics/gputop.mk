@@ -12,7 +12,6 @@
 
 $(eval $(call pkg_dirs,gputop))
 # Dependent recipe: use a private recipe-sysroot assembled from base + deps.
-gputop_SYSROOT := $(PKG_WORK_DIR)/gputop/recipe-sysroot
 
 gputop: libgpuperfcnt
 	@ $(call download_repo,gputop,apps/graphics)

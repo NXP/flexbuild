@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 $(eval $(call pkg_dirs,neo_ipa_uguzzi,apps/multimedia))
-neo_ipa_uguzzi_SYSROOT := $(PKG_WORK_DIR)/neo_ipa_uguzzi/recipe-sysroot
 
 #neo_ipa_uguzzi:
 neo_ipa_uguzzi: libcamera

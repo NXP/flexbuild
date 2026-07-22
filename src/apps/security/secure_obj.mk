@@ -10,7 +10,6 @@
 # See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,secure_obj,apps/security))
-secure_obj_SYSROOT := $(PKG_WORK_DIR)/secure_obj/recipe-sysroot
 
 secure_obj: optee_os optee_client openssl
 	@$(call download_repo,secure_obj,apps/security)

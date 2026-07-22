@@ -15,7 +15,6 @@ else ifeq ($(CONFIG_SOC_IMX8M),y)
 endif
 
 $(eval $(call pkg_dirs,gtec_demo_framework,apps/gopoint))
-gtec_demo_framework_SYSROOT := $(PKG_WORK_DIR)/gtec_demo_framework/recipe-sysroot
 
 GPNT_GPU_DESTDIR = /opt/imx-gpu-sdk/GLES2/
 GPNT_GPU_SOURDIR = $(gtec_demo_framework_S)/build/Yocto/Ninja/release/DemoApps/GLES2

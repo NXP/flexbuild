@@ -14,7 +14,6 @@
 # TFLITE_BUILD_DIR is defined in src/apps/ml/tflite.mk. See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,tflite_vx_delegate,apps/ml))
-tflite_vx_delegate_SYSROOT := $(PKG_WORK_DIR)/tflite_vx_delegate/recipe-sysroot
 
 tflite_vx_delegate: tflite tim_vx
 	@$(call download_repo,tflite_vx_delegate,apps/ml)

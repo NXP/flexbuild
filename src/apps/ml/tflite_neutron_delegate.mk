@@ -10,7 +10,6 @@
 # TFLITE_BUILD_DIR is defined in src/apps/ml/tflite.mk. See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,tflite_neutron_delegate,apps/ml))
-tflite_neutron_delegate_SYSROOT := $(PKG_WORK_DIR)/tflite_neutron_delegate/recipe-sysroot
 
 tflite_neutron_delegate: tflite neutron
 	@$(call download_repo,tflite_neutron_delegate,apps/ml)

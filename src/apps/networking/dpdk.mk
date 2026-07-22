@@ -20,7 +20,6 @@ DPDK_EXAMPLES = "l2fwd,l3fwd,ipsec-secgw,l2fwd-crypto,l2fwd-event,ip_fragmentati
 DPDK_APPS = pdump,proc-info,test,test-crypto-perf,test-pmd
 
 $(eval $(call pkg_dirs,dpdk,apps/networking))
-dpdk_SYSROOT := $(PKG_WORK_DIR)/dpdk/recipe-sysroot
 
 dpdk: openssl
 	 @$(call download_repo,dpdk,apps/networking)

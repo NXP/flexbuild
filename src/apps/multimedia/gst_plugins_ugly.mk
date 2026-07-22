@@ -7,7 +7,6 @@
 
 
 $(eval $(call pkg_dirs,gst_plugins_ugly,apps/multimedia))
-gst_plugins_ugly_SYSROOT := $(PKG_WORK_DIR)/gst_plugins_ugly/recipe-sysroot
 
 gst_plugins_ugly: gst_plugins_base
 	@$(call download_repo,gst_plugins_ugly,apps/multimedia)

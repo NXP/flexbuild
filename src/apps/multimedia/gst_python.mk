@@ -4,7 +4,6 @@
 
 
 $(eval $(call pkg_dirs,gst_python,apps/multimedia))
-gst_python_SYSROOT := $(PKG_WORK_DIR)/gst_python/recipe-sysroot
 
 #gst_python:
 gst_python: gstreamer gst_plugins_base gst_plugins_bad libdrm

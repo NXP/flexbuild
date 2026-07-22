@@ -31,7 +31,6 @@ endif
 $(eval $(call pkg_dirs,imx_gst_plugin,apps/multimedia))
 
 
-imx_gst_plugin_SYSROOT := $(PKG_WORK_DIR)/imx_gst_plugin/recipe-sysroot
 imx_gst_plugin_KUAPIINC := $(PKG_WORK_DIR)/imx_gst_plugin/include-kuapi
 
 #imx_gst_plugin:

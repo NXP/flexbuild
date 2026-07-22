@@ -17,7 +17,6 @@
 PYTHON_SITEPACKAGES_DIR = "/usr/lib/python3/dist-packages"
 
 $(eval $(call pkg_dirs,ethosu_driver_stack,apps/ml))
-ethosu_driver_stack_SYSROOT := $(PKG_WORK_DIR)/ethosu_driver_stack/recipe-sysroot
 
 ethosu_driver_stack: flatbuffers
 	@$(call download_repo,ethosu_driver_stack,apps/ml)

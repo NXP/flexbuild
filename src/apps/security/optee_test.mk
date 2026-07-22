@@ -8,7 +8,6 @@
 # See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,optee_test,apps/security))
-optee_test_SYSROOT := $(PKG_WORK_DIR)/optee_test/recipe-sysroot
 
 optee_test: optee_client optee_os
 	@$(call download_repo,optee_test,apps/security)

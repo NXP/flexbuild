@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 $(eval $(call pkg_dirs,imx_ele,apps/gopoint))
-imx_ele_SYSROOT := $(PKG_WORK_DIR)/imx_ele/recipe-sysroot
 
 #imx_ele:
 imx_ele: imx_secure_enclave

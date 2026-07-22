@@ -12,7 +12,6 @@
 # The base sysroot is never modified. See include/pkgbuild.mk.
 
 $(eval $(call pkg_dirs,nnstreamer,apps/ml))
-nnstreamer_SYSROOT := $(PKG_WORK_DIR)/nnstreamer/recipe-sysroot
 
 nnstreamer: gstreamer gst_plugins_base libdrm tflite flatbuffers nnstreamer_edge
 	@$(call download_repo,nnstreamer,apps/ml)

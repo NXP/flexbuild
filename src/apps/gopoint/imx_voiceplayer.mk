@@ -8,7 +8,6 @@
 IMX_VOICE_PLAYER_DIR = $(GPNT_APPS_FOLDER)/scripts/multimedia/imx-voiceplayer
 
 $(eval $(call pkg_dirs,imx_voiceplayer,apps/gopoint))
-imx_voiceplayer_SYSROOT := $(PKG_WORK_DIR)/imx_voiceplayer/recipe-sysroot
 
 imx_voiceplayer: imx_voiceui
 	@$(call download_repo,imx_voiceplayer,apps/gopoint)

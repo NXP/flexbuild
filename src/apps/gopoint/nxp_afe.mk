@@ -6,7 +6,6 @@
 # description: NXP Audio Front End (AFE) for incorporating Voice Assistants
 
 $(eval $(call pkg_dirs,nxp_afe,apps/multimedia))
-nxp_afe_SYSROOT := $(PKG_WORK_DIR)/nxp_afe/recipe-sysroot
 
 #nxp_afe:
 nxp_afe: alsa_lib

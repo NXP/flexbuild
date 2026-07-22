@@ -23,7 +23,6 @@ endif
 
 $(eval $(call pkg_dirs,cogl))
 # Dependent recipe: use a private recipe-sysroot assembled from base + deps.
-cogl_SYSROOT := $(PKG_WORK_DIR)/cogl/recipe-sysroot
 
 cogl: $(DEP_COGL) libdrm wayland_protocols
 	@$(call download_repo,cogl,apps/graphics,submod)

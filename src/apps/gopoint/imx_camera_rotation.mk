@@ -22,6 +22,7 @@ imx_camera_rotation_SYSROOT := $(PKG_WORK_DIR)/imx_camera_rotation/recipe-sysroo
 
 imx_camera_rotation: libdrm $(DEP_CAMROTATION)
 	@$(call download_repo,imx_camera_rotation,apps/gopoint)
+	$(call patch_apply,imx_camera_rotation,apps/gopoint)
 	$(call pkg_make_sysroot,imx_camera_rotation,libdrm $(DEP_CAMROTATION))
 	$(call pkg_prepare_build,imx_camera_rotation)
 	$(call fbprint_b,"imx_camera_rotation")

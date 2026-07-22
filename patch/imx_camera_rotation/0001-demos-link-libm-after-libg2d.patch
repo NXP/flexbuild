@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andy Tang <andy.tang@nxp.com>
+Date: Mon, 21 Jul 2026 00:00:00 -0700
+Subject: [PATCH] demos: link libm after libg2d to fix undefined floor/floorf
+
+libg2d.so references floor/floorf from the math library. The g2d demo
+Makefile did not link libm at all, and the opengl demo Makefile listed
+-lm before -lg2d, so the linker discarded libm before resolving the
+libg2d references. This produced:
+
+  libg2d.so: undefined reference to `floorf'
+  libg2d.so: undefined reference to `floor'
+
+Ensure -lm is listed after -lg2d in both demo Makefiles.
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+ demos/imx-camera-rotation-g2d/Makefile    | 2 +-
+ demos/imx-camera-rotation-opengl/Makefile | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/demos/imx-camera-rotation-g2d/Makefile b/demos/imx-camera-rotation-g2d/Makefile
+index 1111111..2222222 100644
+--- a/demos/imx-camera-rotation-g2d/Makefile
++++ b/demos/imx-camera-rotation-g2d/Makefile
+@@ -10,7 +10,7 @@
+ # Host deps
+ WAYLAND_FLAGS = $(shell $(PKG_CONFIG) wayland-client --cflags --libs)
+ WAYLAND_PROTOCOLS_DIR = $(shell $(PKG_CONFIG) wayland-protocols --variable=pkgdatadir)
+-LIBS = -lg2d
++LIBS = -lg2d -lm
+ 
+ # Build deps
+ WAYLAND_SCANNER ?= wayland-scanner
+diff --git a/demos/imx-camera-rotation-opengl/Makefile b/demos/imx-camera-rotation-opengl/Makefile
+index 3333333..4444444 100644
+--- a/demos/imx-camera-rotation-opengl/Makefile
++++ b/demos/imx-camera-rotation-opengl/Makefile
+@@ -10,7 +10,7 @@
+ # Host deps
+ WAYLAND_FLAGS = $(shell $(PKG_CONFIG) wayland-client --cflags --libs)
+ WAYLAND_PROTOCOLS_DIR = $(shell $(PKG_CONFIG) wayland-protocols --variable=pkgdatadir)
+-LIBS = -lwayland-egl -lEGL -lGLESv2 -lm -lg2d
++LIBS = -lwayland-egl -lEGL -lGLESv2 -lg2d -lm
+ 
+ # Build deps
+ WAYLAND_SCANNER ?= wayland-scanner
+-- 
+2.40.0

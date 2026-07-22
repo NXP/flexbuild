@@ -17,8 +17,13 @@ neutron:
 	$(call pkg_make_sysroot,neutron)
 	$(call pkg_prepare_build,neutron)
 	cd $(neutron_S)
-	install -d $(neutron_PKGROOT)/lib/firmware
-	install -m 0644 imx95/firmware/* $(neutron_PKGROOT)/lib/firmware
+	# Install firmware under usr/lib/firmware to match the merged-usr layout
+	# used by the base sysroot (where /lib is a symlink to usr/lib). Installing
+	# into a real lib/ dir would collide with that symlink when this pkgroot is
+	# overlaid into a dependent recipe-sysroot.
+	install -d $(neutron_PKGROOT)/usr/lib/firmware
+	install -m 0644 imx95/firmware/* $(neutron_PKGROOT)/usr/lib/firmware
+
 	install -d $(neutron_PKGROOT)/usr/include/neutron
 	mkdir -p $(neutron_PKGROOT)/usr/lib
 	cp -af imx95/include/* $(neutron_PKGROOT)/usr/include/neutron

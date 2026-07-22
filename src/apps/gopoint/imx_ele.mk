@@ -7,6 +7,7 @@ $(eval $(call pkg_dirs,imx_ele,apps/gopoint))
 #imx_ele:
 imx_ele: imx_secure_enclave
 	@$(call download_repo,imx_ele,apps/gopoint,git)
+	 $(call patch_apply,imx_ele,apps/gopoint)
 	 $(call pkg_make_sysroot,imx_ele,imx_secure_enclave)
 	 $(call pkg_prepare_build,imx_ele)
 	 $(call fbprint_b,"imx_ele")

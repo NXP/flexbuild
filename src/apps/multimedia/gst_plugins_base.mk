@@ -35,6 +35,7 @@ gst_plugins_base_KUAPIINC := $(gst_plugins_base_SYSROOT)/usr/include-kuapi
 #gst_plugins_base:
 gst_plugins_base: $(DEP_GSTBASE) libdrm gstreamer alsa_lib wayland_protocols $(KHEADER_FILE)
 	@$(call download_repo,gst_plugins_base,apps/multimedia)
+	 $(call patch_apply,gst_plugins_base,apps/multimedia)
 	 $(call pkg_make_sysroot,gst_plugins_base,$(DEP_GSTBASE) libdrm gstreamer alsa_lib wayland_protocols)
 	 $(call pkg_prepare_build,gst_plugins_base)
 	 cd $(gst_plugins_base_S)

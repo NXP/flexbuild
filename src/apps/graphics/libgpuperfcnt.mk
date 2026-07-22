@@ -26,6 +26,7 @@ libgpuperfcnt_KHALSRC := $(PKGDIR)/linux/linux/drivers/mxc/gpu-viv/hal/kernel/in
 
 libgpuperfcnt: gpu_viv
 	@$(call download_repo,libgpuperfcnt,apps/graphics,submod)
+	$(call patch_apply,libgpuperfcnt,apps/graphics)
 	$(call fbprint_b,"libgpuperfcnt")
 	$(call pkg_make_sysroot,libgpuperfcnt,gpu_viv)
 	$(call pkg_prepare_build,libgpuperfcnt)

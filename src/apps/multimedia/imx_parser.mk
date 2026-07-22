@@ -15,6 +15,7 @@ $(eval $(call pkg_dirs,imx_parser,apps/multimedia))
 
 imx_parser:
 	@$(call download_repo,imx_parser,apps/multimedia,submod)
+	$(call patch_apply,imx_parser,apps/multimedia)
 	$(call fbprint_b,"imx_parser")
 	# The base sysroot must always exist and must not be modified by the build.
 	$(call pkg_make_sysroot,imx_parser)

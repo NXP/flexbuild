@@ -21,11 +21,14 @@ imx_smart_kitchen:
 	 # misc/patches/. Apply that bundled copy instead of a flexbuild-local patch.
 	 if [ ! -f lvgl/.patchdone ]; then
 	     cd lvgl
-		 git am $(imx_smart_kitchen_S)/misc/patches/0001-Added-custom_tick_get-function.patch $(LOG_MUTE)
+		 git am $(FBDIR)/patch/imx_smart_kitchen/0001-Added-custom_tick_get-function.patch $(LOG_MUTE)
 		 touch .patchdone
 	 fi
 	 cd $(imx_smart_kitchen_S)
-
+	 if [ ! -f .patchdone ]; then
+		 git am $(FBDIR)/patch/imx_smart_kitchen/0001-Update-lv_anim_set_exec_cb-with-correct-function-typ.patch $(LOG_MUTE)
+		 touch .patchdone
+	 fi
 	 cp -af wayland-client/* lv_drivers/wayland/
 	 # ui.h includes "lvgl.h" but lvgl.h lives under lvgl/; add that include dir.
 	 sed -i 's|-I$$(LVGL_DIR)/ |-I$$(LVGL_DIR)/ -I$$(LVGL_DIR)/lvgl/ |g' Makefile

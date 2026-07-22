@@ -31,6 +31,7 @@ imx_gpu_g2d_UAPIDMABUF := $(KERNEL_PATH)/include/uapi/linux/dma-buf.h
 
 imx_gpu_g2d: gpu_viv
 	@$(call download_repo,imx_gpu_g2d,apps/graphics,submod)
+	$(call patch_apply,imx_gpu_g2d,apps/graphics)
 	$(call fbprint_b,"imx_gpu_g2d")
 	$(call pkg_make_sysroot,imx_gpu_g2d,gpu_viv)
 	$(call pkg_prepare_build,imx_gpu_g2d)

@@ -39,7 +39,7 @@ secure_sign_image() {
     rm -f bootscript uImage.dtb uImage.bin kernel.itb secboot_hdrs*.bin hdr*.out
 
     # Batch copy required images to signing workspace
-    cp -f "$FBOUTDIR/$distro_bootscript" "bootscript"
+    cp -f "$FBOUTDIR/boot/LS_boot.scr"   "bootscript"
     cp -f "$FBOUTDIR/$device_tree"       "uImage.dtb"
     cp -f "$tiny_itb"                    "kernel.itb"
     cp -f "$kernel_img"                  "uImage.bin"

@@ -11,6 +11,7 @@
     ATF_PLATFORM = "imx8mm"
     UBOOT_CONFIG = "imx8mm_evk_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx8mmevk-sd-flash.bin"
+    COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
     DISK_BOOTLOADER_OFFSET = "33792"
 
 
@@ -20,6 +21,7 @@
     ATF_PLATFORM = "imx8mp"
     UBOOT_CONFIG = "imx8mp_evk_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx8mpevk-sd-flash.bin"
+    COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
 
 
 [imx8mpfrdm]
@@ -28,6 +30,7 @@
     ATF_PLATFORM = "imx8mp"
     UBOOT_CONFIG = "imx8mp_frdm_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx8mpfrdm-sd-flash.bin"
+    COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
 
 
 [imx8qmmek]
@@ -37,6 +40,7 @@
     UBOOT_CONFIG = "imx8qm_mek_defconfig"
     DISK_BOOTLOADER_OFFSET = "32768"
     COMPOSITE_IMG1_FILE_sd = "images/imx8qmmek-sd-flash.bin"
+    COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
 
 
 [imx91evk]
@@ -45,6 +49,7 @@
     ATF_PLATFORM = "imx91"
     UBOOT_CONFIG = "imx91_11x11_evk_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx91evk-sd-flash.bin"
+    COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
 
 
 [imx91frdm]
@@ -53,6 +58,7 @@
     ATF_PLATFORM = "imx91"
     UBOOT_CONFIG = "imx91_11x11_frdm_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx91frdm-sd-flash.bin"
+    COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
 
 
 [imx91sfrdm]
@@ -61,6 +67,7 @@
     ATF_PLATFORM = "imx91"
     UBOOT_CONFIG = "imx91_11x11_frdm_imx91s_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx91sfrdm-sd-flash.bin"
+    COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
 
 
 [imx93evk]
@@ -69,6 +76,7 @@
     ATF_PLATFORM = "imx93"
     UBOOT_CONFIG = "imx93_11x11_evk_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx93evk-sd-flash.bin"
+    COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
 
 
 [imx93frdm]
@@ -77,6 +85,7 @@
     ATF_PLATFORM = "imx93"
     UBOOT_CONFIG = "imx93_11x11_frdm_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx93frdm-sd-flash.bin"
+    COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
 
 
 [imx95-15x15-evk]
@@ -85,6 +94,7 @@
     ATF_PLATFORM = "imx95"
     UBOOT_CONFIG = "imx95_15x15_evk_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx95-15x15-evk-sd-flash.bin"
+    COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
 
 
 [imx95-15x15-frdm]
@@ -93,6 +103,7 @@
     ATF_PLATFORM = "imx95"
     UBOOT_CONFIG = "imx95_15x15_frdm_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx95-15x15-frdm-sd-flash.bin"
+    COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
 
 
 [imx95-19x19-evk]
@@ -101,6 +112,7 @@
     ATF_PLATFORM = "imx95"
     UBOOT_CONFIG = "imx95_19x19_evk_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx95-19x19-evk-sd-flash.bin"
+    COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
 
 
 [imx95-19x19-frdm-pro]
@@ -109,6 +121,7 @@
     ATF_PLATFORM = "imx95"
     UBOOT_CONFIG = "imx95_19x19_frdm_pro_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx95-19x19-frdm-pro-sd-flash.bin"
+    COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
 
 
 
@@ -148,6 +161,8 @@
     COMPOSITE_IMG10_FILE = "images/flash_images.scr"
 
     COMPOSITE_IMG14_FILE = "linux/kernel/arm64/LS/fsl-ls1028a-rdb.dtb"
+
+    COMPOSITE_IMG15_FILE = "images/${DISTRIB_VERSION}_poky_tiny_LS_arm64.itb"
 
     xspi_script = "scripts/platforms/ls1028_secboot_hdr.sh"
     sd_script = "scripts/platforms/ls1028_secboot_hdr.sh"
@@ -203,6 +218,8 @@
 
     COMPOSITE_IMG14_FILE = "linux/kernel/arm64/LS/fsl-ls1043a-rdb-sdk.dtb"
 
+    COMPOSITE_IMG15_FILE = "images/${DISTRIB_VERSION}_poky_tiny_LS_arm64.itb"
+
     nand_script = "scripts/platforms/ls104x_1012_nand.sh"
     sd_script = "scripts/platforms/ls104x_1012_sd.sh"
     qspi_script = "scripts/platforms/ls104x_1012_qspi.sh"
@@ -257,6 +274,8 @@
     COMPOSITE_IMG10_FILE = "images/flash_images.scr"
 
     COMPOSITE_IMG14_FILE = "linux/kernel/arm64/LS/fsl-ls1046a-rdb-sdk.dtb"
+
+    COMPOSITE_IMG15_FILE = "images/${DISTRIB_VERSION}_poky_tiny_LS_arm64.itb"
 
     nand_script = "scripts/platforms/ls104x_1012_nand.sh"
     sd_script = "scripts/platforms/ls104x_1012_sd.sh"
@@ -314,6 +333,8 @@
     COMPOSITE_IMG13_FILE = "bsp/mc_utils/config/lx2160a/LX2160A-RDB/dpc-usxgmii.dtb"
 
     COMPOSITE_IMG14_FILE = "linux/kernel/arm64/LS/fsl-lx2160a-rdb.dtb"
+
+    COMPOSITE_IMG15_FILE = "images/${DISTRIB_VERSION}_poky_tiny_LS_arm64.itb"
 
     sd_script = "scripts/platforms/lx2160_sd.sh"
     xspi_script = "scripts/platforms/lx2160_xspi.sh"

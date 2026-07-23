@@ -1,28 +1,16 @@
 #!/usr/bin/env python3
+import os
 import sys
-import glob
 from kconfiglib import Kconfig
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from board_conf import get_board_value
 
 
 def die(msg):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(1)
 
-
-def load_board_conf(board):
-    for path in glob.glob("configs/board/*.conf"):
-        data = {}
-        with open(path) as f:
-            for line in f:
-                line = line.strip()
-                if not line or line.startswith("#"):
-                    continue
-                if "=" in line:
-                    k, v = line.split("=", 1)
-                    data[k.strip()] = v.strip()
-        if data.get("machine") == board:
-            return data
-    return None
 
 
 if len(sys.argv) != 3:
@@ -31,13 +19,9 @@ if len(sys.argv) != 3:
 kconfig_path = sys.argv[1]
 board = sys.argv[2]
 
-conf = load_board_conf(board)
-if not conf:
-    die(f"Board '{board}' not found in configs/board")
-
-soc = conf.get("kconfig_soc")
+soc = get_board_value(board, "kconfig_soc")
 if not soc:
-    die(f"Board '{board}' does not define kconfig_soc")
+    die(f"Board '{board}' not found or does not define kconfig_soc")
 
 kconf = Kconfig(kconfig_path)
 

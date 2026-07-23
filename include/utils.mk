@@ -69,3 +69,8 @@ endef
 $(call set_loglevel)
 
 .SHELLFLAGS := $(if $(strip $(MKDEBUG)),-ex -o pipefail -c,-ec)
+
+# Board variables live in the consolidated configs/board/machines.toml.
+# Instead of importing the whole board table, fetch individual values on
+# demand with $(call board_get,<VAR>). Each caller pulls only what it needs.
+board_get = $(shell $(PYTHON) $(FBDIR)/tools/board_conf.py --get $(1) $(MACHINE))

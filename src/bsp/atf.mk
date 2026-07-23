@@ -9,6 +9,10 @@
 .PHONY: atf
 bldstr := "BUILD_STRING=$(DEFAULT_REPO_TAG)"
 
+# Fetch only the board variables ATF needs, on demand.
+ATF_PLATFORM := $(call board_get,ATF_PLATFORM)
+BOOT_TYPE := $(call board_get,BOOT_TYPE)
+
 ATF_DEPS =
 ifdef CONFIG_OPTEE
 	ATF_DEPS += optee_os
@@ -38,7 +42,6 @@ ifdef CONFIG_PLATFORM_LS
 		ATF_DEPS += cst
 		ATF_FUSEINFO := [FUSE enabled]
 	endif
-    $(foreach var,$(filter rcw_%,$(.VARIABLES)),$(eval export $(var) := $($(var))))
 endif
 
 define atf_imx
@@ -57,8 +60,8 @@ define atf_ls
 	if [ "$(CONFIG_SECURE_BOOT)" = y ]; then
 		cp -f $(PKGDIR)/apps/security/cst/srk.* $(PKGDIR)/bsp/atf
 	fi
-	rcw_boot=rcw_"$1""$(RCWExt)"
-	rcw_rel=$$(echo $${!rcw_boot} | tr -d '"')
+	rcw_key=rcw_"$1""$(RCWExt)"
+	rcw_rel=$$(python3 $(FBDIR)/tools/board_conf.py --get "$$rcw_key" $(MACHINE) | tr -d '"')
 	rcwbin="$(FBOUTDIR)/$$rcw_rel"
 	[ -f "$$rcwbin" ] || { $(call fbprint_e,"$$rcwbin not exist"); exit 1; }
 	if [ "$(CONFIG_FUSE_PROVISIONING)" = y ]; then

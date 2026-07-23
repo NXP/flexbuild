@@ -58,11 +58,11 @@ EOF
 check_and_setup_config() {
     local machine="$1"
     local config_file=".config"
-    local board_conf="configs/board/${machine}.conf"
 
-    # Check if board config exists
-    if [[ ! -f "$board_conf" ]]; then
-        fbprint_e "Error: Board configuration not found: $board_conf"
+    # Check if board is defined in the consolidated board TOML
+    if ! python3 tools/board_conf.py --list | grep -qx "$machine"; then
+        fbprint_e "Error: Board configuration not found for machine: $machine"
+
         fbprint_e "Please check if '$machine' is a valid machine name."
         fbprint_n "Run 'bld list' or 'make list' to see supported machines."
         exit 1

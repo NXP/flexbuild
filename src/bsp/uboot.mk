@@ -7,6 +7,7 @@
 
 
 
+UBOOT_CONFIG := $(call board_get,UBOOT_CONFIG)
 UBOOT_CONFIG_CLEAN := $(subst ",,$(UBOOT_CONFIG))
 UBOOT_CONFIG_1 := $(word 1,$(UBOOT_CONFIG_CLEAN))
 UBOOT_CONFIG_2 := $(word 2,$(UBOOT_CONFIG_CLEAN))

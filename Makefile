@@ -257,8 +257,6 @@ help:
 
 ifneq ($(wildcard .config),)
 
-include configs/board/$(MACHINE).conf
-
 -include $(FBDIR)/configs/.sdk.cfg
 
 include $(FBDIR)/src/Makefile
@@ -331,12 +329,8 @@ clean-config:
 
 .PHONY: list
 list:
-	@for conf in configs/board/*.conf; do
-		if [ -f "$$conf" ]; then
-			. "$$conf"
-			echo "  - $$machine"
-		fi
-	done
+	@python3 tools/board_conf.py --list | sed 's/^/  - /'
+
 
 .PHONY: show-enabled-apps
 show-enabled-apps:

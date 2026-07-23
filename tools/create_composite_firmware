@@ -28,7 +28,12 @@ create_composite_firmware() {
         . $FBDIR/configs/board/common/imx_memorylayout.cfg
     fi
 
-    . $FBDIR/configs/board/${MACHINE}.conf
+    # Fetch a single board variable on demand from the consolidated TOML file.
+    board_get() { python3 "$FBDIR/tools/board_conf.py" --get "$1" "${MACHINE}"; }
+
+    local BOOT_TYPE DISK_BOOTLOADER_OFFSET
+    BOOT_TYPE=$(board_get BOOT_TYPE)
+    DISK_BOOTLOADER_OFFSET=$(board_get DISK_BOOTLOADER_OFFSET)
 
     if [ -z "${BOOTTYPE}" ] && [ -n "$BOOT_TYPE" ]; then
         BOOTTYPELIST=${BOOT_TYPE}
@@ -74,7 +79,7 @@ create_composite_firmware() {
 
                 # Find the first defined variable in candidates
                 for var in $candidates; do
-                    img_file=$(eval echo '$'"$var")
+                    img_file=$(board_get "$var")
                     [ -n "$img_file" ] && break
                 done
 
@@ -83,7 +88,14 @@ create_composite_firmware() {
                 [ "$i" = 1 ] && [ -z "${img_file}" ] && rm -f "${fw_img}" && break
             else
                 # Default logic for non-LS families
-                img_file=$(eval echo '$'COMPOSITE_IMG"$i"_FILE_"$boottype")
+                img_file=$(board_get "COMPOSITE_IMG${i}_FILE_${boottype}")
+            fi
+
+            # Values fetched from machines.toml are literal strings; unlike the
+            # sourced *.cfg files, any ${VAR} references (e.g. ${DISTRIB_VERSION},
+            # ${DESTARCH}) are not expanded by the shell. Expand them here.
+            if [ -n "${img_file}" ] && [ "${img_file}" != "${img_file#*\$}" ]; then
+                img_file=$(eval "echo \"${img_file}\"")
             fi
 
             # Skip ITB image if specified by type
@@ -91,7 +103,7 @@ create_composite_firmware() {
 
             # Write image to firmware if file exists
             if [ -n "${img_file}" ] && [ -e "$FBOUTDIR/${img_file}" ]; then
-                log_mute echo " Writing ${img_offset} <---> ${FBOUTDIR##*/}/${img_file}"
+                echo " Writing ${img_offset} <---> ${FBOUTDIR##*/}/${img_file}"
 
                 target_offset=${img_offset}
                 # Adjust offset for SD/eMMC boot media (skipping MBR/partition table area)

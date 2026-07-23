@@ -15,20 +15,27 @@ secure_sign_image() {
     local machine="${1:?machine argument is required}"
     local boot_type="${2:?boot_type argument is required}"
     local _distr_ver="$(dequote "${DISTRIB_VERSION:-}")"
-    local conf_file="$FBDIR/configs/board/${machine}.conf"
+    local board_toml="$FBDIR/configs/board/machines.toml"
+
     local cst_dir="$PKGDIR/apps/security/cst"
     local out_hdr_dir="$FBOUTDIR/bsp/secboot_hdrs/${machine}"
     local tiny_itb=$FBOUTDIR/images/${_distr_ver}_poky_tiny_${SOCFAMILY}_arm64.itb
     local kernel_img=$FBOUTDIR/linux/kernel/arm64/$SOCFAMILY/Image
 
     # 1. Pre-validation: Check configuration existence and required security flags
-    [ ! -f "$conf_file" ] && { echo "Error: $conf_file does not exist!"; exit 1; }
-    if ! grep -q "IMG4_FILE_${boot_type}_sec" "$conf_file"; then
+    [ ! -f "$board_toml" ] && { echo "Error: $board_toml does not exist!"; exit 1; }
+
+    # Fetch a single board variable on demand from the consolidated TOML file.
+    board_get() { python3 "$FBDIR/tools/board_conf.py" --get "$1" "$machine"; }
+
+    # Only proceed when a secure IMG4 header is defined for this boot type.
+    # IMG4 headers use the COMPOSITE_IMG4_FILE_<boottype>_sec key.
+    local device_tree
+    device_tree=$(board_get device_tree)
+    if [ -z "$(board_get "COMPOSITE_IMG4_FILE_${boot_type}_sec")" ]; then
         return 0
     fi
 
-    # Source board-specific configurations
-    . "$conf_file"
 
     fbprint_n "Signing image for $machine ${boot_type}boot"
 
@@ -43,8 +50,8 @@ secure_sign_image() {
     cp -f "$kernel_img"                  "uImage.bin"
 
     # 3. RCW Validation: Verify if the boot type is supported for the specific machine
-    local rcw_var="rcw_${boot_type}"
-    local rcwimg_nonsec="${!rcw_var}" # Bash indirect expansion
+    local rcwimg_nonsec
+    rcwimg_nonsec="$(dequote "$(board_get "rcw_${boot_type}")")"
 
     if [[ -z "$rcwimg_nonsec" || "$rcwimg_nonsec" != *"$machine"* ]]; then
         echo "${boot_type}boot on ${machine} is not supported"
@@ -53,20 +60,17 @@ secure_sign_image() {
 
     # 4. SoC Specific Logic: Handle LX2160A composite images
     if [ "$CONFIG_SOC_LX2160ARDB" = "y" ]; then
-        cp -f "$FBOUTDIR/$COMPOSITE_IMG11_FILE" "$cst_dir/mc.itb"
-        cp -f "$FBOUTDIR/$COMPOSITE_IMG12_FILE" "$cst_dir/dpl.dtb"
-        cp -f "$FBOUTDIR/$COMPOSITE_IMG13_FILE" "$cst_dir/dpc.dtb"
+        cp -f "$FBOUTDIR/$(board_get COMPOSITE_IMG11_FILE)" "$cst_dir/mc.itb"
+        cp -f "$FBOUTDIR/$(board_get COMPOSITE_IMG12_FILE)" "$cst_dir/dpl.dtb"
+        cp -f "$FBOUTDIR/$(board_get COMPOSITE_IMG13_FILE)" "$cst_dir/dpc.dtb"
     fi
 
     # 5. Signing Execution: Execute the corresponding script based on boot media
     mkdir -p "$out_hdr_dir"
-    case "$boot_type" in
-        nand)             [ -n "$nand_script" ] && log_mute . "$nand_script" ;;
-        sd|emmc)          [ -n "$sd_script" ]   && log_mute . "$sd_script"   ;;
-        nor|qspi|xspi)
-            local script_var="${boot_type}_script"
-            [ -n "${!script_var}" ] && log_mute . "${!script_var}" ;;
-    esac
+    local sign_script
+    sign_script="$(board_get "${boot_type}_script")"
+    [ "$boot_type" = "emmc" ] && sign_script="$(board_get sd_script)"
+    [ -n "$sign_script" ] && log_mute . "$sign_script"
 
     # 6. Artifact Collection: Move signed headers to the output directory
     if [ "$CONFIG_SOC_LS1028ARDB" = "y" ]; then

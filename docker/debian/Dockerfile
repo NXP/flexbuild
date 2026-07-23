@@ -46,7 +46,7 @@ RUN set -eux; \
       autoconf automake libtool cmake meson ninja-build parted psmisc e2fsprogs udev \
       gawk gettext zip unzip xz-utils zstd ruby efitools fdisk whiptail \
       crossbuild-essential-arm64 gcc-aarch64-linux-gnu g++-aarch64-linux-gnu binutils-aarch64-linux-gnu \
-      device-tree-compiler u-boot-tools bc flex bison lzop && \
+      device-tree-compiler u-boot-tools bc flex bison lzop clang llvm && \
     sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && \
     locale-gen en_US.UTF-8 && \
     rm -rf /var/lib/apt/lists/*

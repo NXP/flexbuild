@@ -44,3 +44,9 @@ wayland_protocols:
 		--cross-file=$(wayland_protocols_B)/meson.cross $(LOG_MUTE)
 	DESTDIR=$(wayland_protocols_PKGROOT) ninja -C $(wayland_protocols_B) install $(LOG_MUTE)
 	$(call fbprint_d,"wayland_protocols")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/graphics/wayland_protocols/debian. Requires 'make wayland_protocols' to have
+# populated the recipe pkgroot first.
+wayland_protocols_deb: wayland_protocols
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/wayland_protocols

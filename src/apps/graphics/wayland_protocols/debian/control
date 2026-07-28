@@ -1,0 +1,9 @@
+Package: wayland-protocols
+Version: 1.47
+Section: libs
+Priority: optional
+Architecture: arm64
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX wayland-protocols runtime files
+ Runtime files for the flexbuild recipe wayland_protocols.
+ Corresponds to the yocto package wayland-protocols.

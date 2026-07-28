@@ -29,3 +29,9 @@ gpu_viv:
 	if [ -d gpu-tools ]; then cp -af gpu-tools/gmem-info/usr $(gpu_viv_PKGROOT)/; fi
 	if [ -d gpu-demos ]; then cp -af gpu-demos/opt $(gpu_viv_PKGROOT)/; fi
 	$(call fbprint_d,"gpu_viv")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/graphics/gpu_viv/debian. Requires 'make gpu_viv' to have
+# populated the recipe pkgroot first.
+gpu_viv_deb: gpu_viv
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/gpu_viv

@@ -45,3 +45,9 @@ imx_pxp_g2d: libdrm $(KHEADER_FILE)
 	 $(MAKE) PLATFORM=IMX93 INCLUDE='-I$(PKG_WORK_DIR)/imx_pxp_g2d/uapi-include -I$(imx_pxp_g2d_SYSROOT)/usr/include' DEST_DIR=$(imx_pxp_g2d_PKGROOT) $(LOG_MUTE)
 	 $(MAKE) DEST_DIR=$(imx_pxp_g2d_PKGROOT) install $(LOG_MUTE)
 	 $(call fbprint_d,"imx_pxp_g2d")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/graphics/imx_pxp_g2d/debian. Requires 'make imx_pxp_g2d' to have
+# populated the recipe pkgroot first.
+imx_pxp_g2d_deb: imx_pxp_g2d
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/imx_pxp_g2d

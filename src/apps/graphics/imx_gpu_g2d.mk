@@ -58,11 +58,6 @@ imx_gpu_g2d: gpu_viv
 	test -f $(imx_gpu_g2d_UAPIDMABUF) || { echo "ERROR: kernel uapi dma-buf.h not found at $(imx_gpu_g2d_UAPIDMABUF); kernel source required for imx_gpu_g2d"; exit 1; }
 	mkdir -p $(imx_gpu_g2d_SYSROOT)/usr/include/HAL/linux
 	cp -af $(imx_gpu_g2d_UAPIDMABUF) $(imx_gpu_g2d_SYSROOT)/usr/include/HAL/linux/dma-buf.h
-
-
-
-
-
 	# EXTRA_OEMAKE from the recipe: ARCH=arm64-yocto selects armv8, CPU_TYPE=0
 	# YOCTO_BUILD=1 BUILD_HARD_VFP=1. ROOTFS_USR/ROOTFS point at the private
 	# recipe-sysroot (base + gpu_viv, which supplies libGAL and HAL headers).
@@ -80,3 +75,9 @@ imx_gpu_g2d: gpu_viv
 	cp -af $(imx_gpu_g2d_S)/lib/lib*.so* $(imx_gpu_g2d_PKGROOT)/usr/lib/
 	cp -af $(imx_gpu_g2d_S)/include/* $(imx_gpu_g2d_PKGROOT)/usr/include/
 	$(call fbprint_d,"imx_gpu_g2d")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/graphics/imx_gpu_g2d/debian. Requires 'make imx_gpu_g2d' to have
+# populated the recipe pkgroot first.
+imx_gpu_g2d_deb: imx_gpu_g2d
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/imx_gpu_g2d

@@ -111,3 +111,9 @@ weston: $(DEP_WESTON) libdrm wayland_protocols
 	 install -m 644 $(FBDIR)/src/system/weston/weston.png $(weston_PKGROOT)/usr/share/icons/hicolor/48x48/apps/weston.png
 	 install -m 644 $(FBDIR)/src/system/weston/weston.desktop $(weston_PKGROOT)/usr/share/applications/weston.desktop
 	 $(call fbprint_d,"weston")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/graphics/weston/debian. Requires 'make weston' to have
+# populated the recipe pkgroot first.
+weston_deb: weston
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/weston

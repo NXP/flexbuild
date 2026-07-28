@@ -29,3 +29,9 @@ gputop: libgpuperfcnt
 	mkdir -p $(gputop_PKGROOT)/usr/local/share/man/man8/
 	install -m 0444 $(gputop_S)/man/* $(gputop_PKGROOT)/usr/local/share/man/man8/
 	$(call fbprint_d,"gputop")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/graphics/gputop/debian. Requires 'make gputop' to have
+# populated the recipe pkgroot first.
+gputop_deb: gputop
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/gputop

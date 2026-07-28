@@ -1,0 +1,9 @@
+Package: weston
+Version: 15.0.1
+Section: libs
+Priority: optional
+Architecture: arm64
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX weston runtime files
+ Runtime files for the flexbuild recipe weston.
+ Corresponds to the yocto package weston.

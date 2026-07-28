@@ -74,3 +74,9 @@ libgpuperfcnt: gpu_viv
 		install -m 0644 $(libgpuperfcnt_S)/man/* $(libgpuperfcnt_PKGROOT)/usr/share/man/man3/ || true; \
 	fi
 	$(call fbprint_d,"libgpuperfcnt")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/graphics/libgpuperfcnt/debian. Requires 'make libgpuperfcnt' to have
+# populated the recipe pkgroot first.
+libgpuperfcnt_deb: libgpuperfcnt
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/libgpuperfcnt

@@ -21,3 +21,9 @@ vulkan_headers:
 	DESTDIR=$(vulkan_headers_PKGROOT) \
 	cmake --install $(vulkan_headers_B) --prefix /usr $(LOG_MUTE)
 	$(call fbprint_d,"vulkan_headers")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/graphics/vulkan_headers/debian. Requires 'make vulkan_headers' to have
+# populated the recipe pkgroot first.
+vulkan_headers_deb: vulkan_headers
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/vulkan_headers

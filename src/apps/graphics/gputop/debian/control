@@ -1,0 +1,9 @@
+Package: gputop
+Version: 6.18.20
+Section: libs
+Priority: optional
+Architecture: arm64
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX gputop runtime files
+ Runtime files for the flexbuild recipe gputop.
+Depends: libgpuperfcnt

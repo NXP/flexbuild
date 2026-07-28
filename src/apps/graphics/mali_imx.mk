@@ -26,3 +26,9 @@ mali_imx:
 	cp -af ./etc/* $(mali_imx_PKGROOT)/etc/
 	cp -af ./usr/* $(mali_imx_PKGROOT)/usr/
 	$(call fbprint_d,"mali_imx")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/graphics/mali_imx/debian. Requires 'make mali_imx' to have
+# populated the recipe pkgroot first.
+mali_imx_deb: mali_imx
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/mali_imx

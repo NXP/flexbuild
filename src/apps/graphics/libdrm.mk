@@ -54,3 +54,9 @@ libdrm:
 	 PYTHONNOUSERSITE=y DESTDIR=$(libdrm_PKGROOT) \
 	 ninja install -C $(libdrm_B) $(LOG_MUTE)
 	 $(call fbprint_d,"libdrm")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/graphics/libdrm/debian. Requires 'make libdrm' to have
+# populated the recipe pkgroot first.
+libdrm_deb: libdrm
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/libdrm

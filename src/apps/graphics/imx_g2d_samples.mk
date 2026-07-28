@@ -65,3 +65,9 @@ imx_g2d_samples: $(DEP_G2D)
 	$(MAKE) install DESTDIR=$(imx_g2d_samples_PKGROOT) $(LOG_MUTE)
 	$(call fbprint_d,"imx_g2d_samples")
 
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/graphics/imx_g2d_samples/debian. Requires 'make imx_g2d_samples' to have
+# populated the recipe pkgroot first.
+imx_g2d_samples_deb: imx_g2d_samples
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/imx_g2d_samples

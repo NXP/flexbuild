@@ -1,0 +1,9 @@
+Package: vulkan-headers
+Version: 1.4.341.0
+Section: libs
+Priority: optional
+Architecture: arm64
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX vulkan-headers runtime files
+ Runtime files for the flexbuild recipe vulkan_headers.
+ Corresponds to the yocto package vulkan-headers.

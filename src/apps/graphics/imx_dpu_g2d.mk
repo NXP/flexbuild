@@ -74,3 +74,9 @@ imx_dpu_g2d: $(DEP_IMX_DPU_G2D) $(KHEADER_FILE)
 	 cp -af $(imx_dpu_g2d_B)/lib/lib*.so* $(imx_dpu_g2d_PKGROOT)/usr/lib/
 	 cp -af $(imx_dpu_g2d_B)/include/* $(imx_dpu_g2d_PKGROOT)/usr/include/
 	 $(call fbprint_d,"imx_dpu_g2d")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/graphics/imx_dpu_g2d/debian. Requires 'make imx_dpu_g2d' to have
+# populated the recipe pkgroot first.
+imx_dpu_g2d_deb: imx_dpu_g2d
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/imx_dpu_g2d

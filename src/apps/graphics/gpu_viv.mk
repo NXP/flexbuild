@@ -9,15 +9,23 @@
 # modified; downstream recipes compose their private recipe-sysroot from base
 # sysroot + this pkgroot. See include/pkgbuild.mk.
 
+# Derive the installer name automatically from the download URL defined in
+# configs/sdk.yml (repo_gpu_viv_bin_url), so bumping the version only needs a
+# single change in the YAML. Strip any double quotes that parse_yaml.py wraps
+# around the URL before $(notdir), otherwise the trailing quote leaks into the
+# installer name and the single-quoted flock string in dl_by_wget.
+gpu_viv_URL       := $(subst ",,$(repo_gpu_viv_bin_url))
+gpu_viv_INSTALLER := $(notdir $(gpu_viv_URL))
+
 $(eval $(call pkg_dirs,gpu_viv))
 
 gpu_viv:
-	@$(call dl_by_wget,gpu_viv_bin,gpu_viv.bin)
+	@$(call dl_by_wget,gpu_viv_bin,$(gpu_viv_INSTALLER))
 	cd $(GRAPHICSDIR)
 	if [ ! -d "$(GRAPHICSDIR)"/gpu_viv ]; then
-		chmod +x $(FBDIR)/dl/gpu_viv.bin
-		$(FBDIR)/dl/gpu_viv.bin --auto-accept --force $(LOG_MUTE)
-		mv $(basename $(notdir $(repo_gpu_viv_bin_url))) gpu_viv
+		chmod +x $(FBDIR)/dl/$(gpu_viv_INSTALLER)
+		$(FBDIR)/dl/$(gpu_viv_INSTALLER) --auto-accept --force $(LOG_MUTE)
+		mv $(basename $(gpu_viv_INSTALLER)) gpu_viv
 	fi
 	$(call fbprint_b,"gpu_viv ")
 	cd $(GRAPHICSDIR)/gpu_viv

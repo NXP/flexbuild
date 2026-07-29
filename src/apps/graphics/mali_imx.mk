@@ -9,16 +9,24 @@
 # modified; downstream recipes compose their private recipe-sysroot from base
 # sysroot + this pkgroot. See include/pkgbuild.mk.
 
+# Derive the installer name automatically from the download URL defined in
+# configs/sdk.yml (repo_mali_imx_bin_url), so bumping the version only needs a
+# single change in the YAML. Strip any double quotes that parse_yaml.py wraps
+# around the URL before $(notdir), otherwise the trailing quote leaks into the
+# installer name and the single-quoted flock string in dl_by_wget.
+mali_imx_URL       := $(subst ",,$(repo_mali_imx_bin_url))
+mali_imx_INSTALLER := $(notdir $(mali_imx_URL))
+
 $(eval $(call pkg_dirs,mali_imx))
 
 mali_imx:
 	@$(call fbprint_b,"mali_imx ")
 	mkdir -p $(GRAPHICSDIR) && cd $(GRAPHICSDIR)
-	$(call dl_by_wget,mali_imx_bin,mali_imx.bin)
+	$(call dl_by_wget,mali_imx_bin,$(mali_imx_INSTALLER))
 	if [ ! -d $(GRAPHICSDIR)/mali_imx ]; then
-		chmod a+x $(FBDIR)/dl/mali_imx.bin
-		$(FBDIR)/dl/mali_imx.bin --auto-accept --force $(LOG_MUTE)
-		mv $(basename $(notdir $(repo_mali_imx_bin_url))) mali_imx && rm -f mali_imx.bin
+		chmod a+x $(FBDIR)/dl/$(mali_imx_INSTALLER)
+		$(FBDIR)/dl/$(mali_imx_INSTALLER) --auto-accept --force $(LOG_MUTE)
+		mv $(basename $(mali_imx_INSTALLER)) mali_imx && rm -f $(mali_imx_INSTALLER)
 	fi
 	cd $(GRAPHICSDIR)/mali_imx
 	$(call pkg_prepare_build,mali_imx)

@@ -1,0 +1,10 @@
+Package: imx-vpu-hantro-vc
+Version: 1.12.0
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX imx-vpu-hantro-vc runtime files
+ Runtime files for the flexbuild recipe imx_vpu_hantro_vc.
+ Corresponds to the yocto package imx-vpu-hantro.

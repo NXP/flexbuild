@@ -31,3 +31,9 @@ imx_lib: $(KHEADER_FILE)
 	 PLATFORM=IMX8ULP $(MAKE) all $(LOG_MUTE)
 	 $(MAKE) install DEST_DIR=$(imx_lib_PKGROOT) $(LOG_MUTE)
 	 $(call fbprint_d,"imx_lib")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/multimedia/imx_lib/debian. Requires 'make imx_lib' to have
+# populated the recipe pkgroot first.
+imx_lib_deb: imx_lib
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/imx_lib

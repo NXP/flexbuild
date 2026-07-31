@@ -6,48 +6,37 @@
 # imx95 imx8mm imx8ulp imx8mq
 
 ifeq ($(CONFIG_SOC_IMX95),y)
-  DEP_LIBCAM = mali_imx
+  # Only imx95 pulls in the GStreamer stack; imx8 does not need it.
+  DEP_LIBCAM = mali_imx gstreamer gst_plugins_base
+  # Only imx95 ships the GStreamer/pycamera integration.
+  LIBCAM_GSTREAMER = enabled
+  LIBCAM_PYCAMERA = enabled
 else ifeq ($(CONFIG_SOC_IMX8),y)
   DEP_LIBCAM = gpu_viv
+  # imx8 does not build the GStreamer element or the pycamera bindings.
+  LIBCAM_GSTREAMER = disabled
+  LIBCAM_PYCAMERA = disabled
 else
   DEP_LIBCAM =
+  LIBCAM_GSTREAMER = disabled
+  LIBCAM_PYCAMERA = disabled
 endif
+
 
 $(eval $(call pkg_dirs,libcamera,apps/multimedia))
 
 #libcamera:
-libcamera: libdrm gstreamer gst_plugins_base $(DEP_LIBCAM)
+libcamera: libdrm $(DEP_LIBCAM)
 	@$(call download_repo,libcamera,apps/multimedia)
 	 $(call patch_apply,libcamera,apps/multimedia)
-	 $(call pkg_make_sysroot,libcamera,libdrm gstreamer gst_plugins_base $(DEP_LIBCAM))
+	 $(call pkg_make_sysroot,libcamera,libdrm $(DEP_LIBCAM))
 	 $(call pkg_prepare_build,libcamera)
 	 $(call fbprint_b,"libcamera")
 	 cd $(libcamera_S)
 	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(libcamera_SYSROOT)%g' \
 	     -e 's%@DESTDIR@%$(libcamera_PKGROOT)%g' $(FBDIR)/src/system/meson.cross > meson.cross
 	 sed 's%@STAGING_DIR@%$(FBDIR)%g' $(FBDIR)/src/system/meson.native > meson.native
-	 rm -rf build
 	 export PATH=/usr/lib/qt6/libexec:$(PATH)
-	 mkdir -p $(libcamera_SYSROOT)/usr/lib
-	 # These runtime libs (with their .so/.so.N symlinks) come from the
-	 # dependency pkgroots. Copy them from the specific dependency's pkgroot
-	 # rather than from this recipe's own recipe-sysroot usr/lib (which the
-	 # hardlink-farm merge leaves without the versioned .so symlinks).
-	 cp -af $(gstreamer_PKGROOT)/usr/lib/libgstbase-1.0.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
-	 cp -af $(gstreamer_PKGROOT)/usr/lib/libgstreamer-1.0.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
-	 cp -af $(gst_plugins_base_PKGROOT)/usr/lib/libgstallocators-1.0.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
-	 if [ "$(CONFIG_SOC_IMX8)" = "y" ]; then
-		cp -af $(gpu_viv_PKGROOT)/usr/lib/libEGL.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
-		cp -af $(gpu_viv_PKGROOT)/usr/lib/libGAL.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
-		cp -af $(gpu_viv_PKGROOT)/usr/lib/libgbm.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
-		cp -af $(gpu_viv_PKGROOT)/usr/lib/libgbm_viv.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
-		cp -af $(libdrm_PKGROOT)/usr/lib/libdrm.so* $(libcamera_SYSROOT)/usr/lib/ 2>/dev/null || true
-	 fi
-	 if [ -d "$(libcamera_SYSROOT)/usr/include/libpisp" ]; then
-		mkdir -p "$(libcamera_SYSROOT)/usr/include/libpisp"
-		cp -af "$(libcamera_SYSROOT)/usr/include/libpisp/." "$(libcamera_SYSROOT)/usr/include/libpisp/"
-		install -m 644 $(libcamera_SYSROOT)/usr/lib/libpisp.so* "$(libcamera_SYSROOT)/usr/lib"
-	 fi
 	 PKG_CONFIG_SYSROOT_DIR="" \
 	 LD_LIBRARY_PATH="" \
 	 PKG_CONFIG_Qt6Core_libexecdir=/usr/lib/qt6/libexec \
@@ -62,7 +51,15 @@ libcamera: libdrm gstreamer gst_plugins_base $(DEP_LIBCAM)
 		-Dlc-compliance=disabled \
 		-Dtest=false \
 		-Ddocumentation=disabled \
-		-Dgstreamer=enabled \
-		-Dpycamera=enabled $(LOG_MUTE)
+		-Dgstreamer=$(LIBCAM_GSTREAMER) \
+		-Dpycamera=$(LIBCAM_PYCAMERA) $(LOG_MUTE)
 	 DESTDIR=$(libcamera_PKGROOT) ninja -C $(libcamera_B) install -v $(LOG_MUTE)
+	 find $(libcamera_PKGROOT) -type d -name '__pycache__' -prune -exec rm -rf {} +
 	 $(call fbprint_d,"libcamera")
+
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/multimedia/libcamera/debian. Requires 'make libcamera' to have
+# populated the recipe pkgroot first.
+libcamera_deb: libcamera
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/libcamera

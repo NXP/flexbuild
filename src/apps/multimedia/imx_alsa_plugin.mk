@@ -42,3 +42,9 @@ imx_alsa_plugin: alsa_lib imx_sw_pdm $(KHEADER_FILE)
 	   CFLAGS="-O2 -Wall -W -pipe -g -I$(imx_alsa_plugin_KUAPIINC) -I$(imx_alsa_plugin_SYSROOT)/usr/include" $(LOG_MUTE)
 	 $(MAKE) install DESTDIR=$(imx_alsa_plugin_PKGROOT) $(LOG_MUTE)
 	 $(call fbprint_d,"imx_alsa_plugin")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/multimedia/imx_alsa_plugin/debian. Requires 'make imx_alsa_plugin' to have
+# populated the recipe pkgroot first.
+imx_alsa_plugin_deb: imx_alsa_plugin
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/imx_alsa_plugin

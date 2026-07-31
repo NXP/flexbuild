@@ -40,3 +40,9 @@ imx_parser:
 	PYTHONNOUSERSITE=y DESTDIR=$(imx_parser_PKGROOT) \
 	ninja install -C $(imx_parser_B) $(LOG_MUTE)
 	$(call fbprint_d,"imx_parser")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/multimedia/imx_parser/debian. Requires 'make imx_parser' to have
+# populated the recipe pkgroot first.
+imx_parser_deb: imx_parser
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/imx_parser

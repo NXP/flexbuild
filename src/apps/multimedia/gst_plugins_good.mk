@@ -15,13 +15,6 @@ gst_plugins_good: gstreamer gst_plugins_base libdrm
 	 cd $(gst_plugins_good_S)
 	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(gst_plugins_good_SYSROOT)%g' \
 	     -e 's%@DESTDIR@%$(gst_plugins_good_PKGROOT)%g' $(FBDIR)/src/system/meson.cross > meson.cross
-	 mkdir -p $(gst_plugins_good_SYSROOT)/usr/include/gstreamer-1.0 $(gst_plugins_good_SYSROOT)/usr/lib/
-	 # gstreamer-1.0 headers and libgsttag are provided by the gst_plugins_base
-	 # dependency and were already merged into the recipe-sysroot by pkg_make_sysroot
-	 # above. Source from the dependency pkgroot (guarded) rather than this recipe's
-	 # own pkgroot, which pkg_prepare_build empties.
-	 rsync -a $(gst_plugins_base_PKGROOT)/usr/include/gstreamer-1.0/ $(gst_plugins_good_SYSROOT)/usr/include/gstreamer-1.0/ 2>/dev/null || true
-	 rsync -a --inplace $(gst_plugins_base_PKGROOT)/usr/lib/libgsttag-1.0.so* $(gst_plugins_good_SYSROOT)/usr/lib/ 2>/dev/null || true
 	 $(call fbprint_b,"gst_plugins_good")
 	 meson setup $(gst_plugins_good_B) \
 		-Dc_args="-I$(gst_plugins_good_SYSROOT)/usr/include/gstreamer-1.0 \
@@ -81,3 +74,9 @@ gst_plugins_good: gstreamer gst_plugins_base libdrm
 		-Dwaveform=disabled $(LOG_MUTE)
 	 DESTDIR=$(gst_plugins_good_PKGROOT) ninja -C $(gst_plugins_good_B) install $(LOG_MUTE)
 	 $(call fbprint_d,"gst_plugins_good")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/multimedia/gst_plugins_good/debian. Requires 'make gst_plugins_good' to have
+# populated the recipe pkgroot first.
+gst_plugins_good_deb: gst_plugins_good
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/gst_plugins_good

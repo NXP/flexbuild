@@ -1,0 +1,11 @@
+Package: imx-vpu-hantro-daemon-@PLATFORM@
+Version: 1.10.0
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX imx-vpu-hantro-daemon runtime files
+ Runtime files for the flexbuild recipe imx_vpu_hantro_daemon.
+ Corresponds to the yocto package imx-vpu-hantro-daemon.
+Depends: imx-vpu-hantro

@@ -15,3 +15,9 @@ alsa_state:
 	 install -m 0644 $(FBDIR)/src/system/alsa_state/asound.state $(alsa_state_PKGROOT)/var/lib/alsa
 	 install -m 0644 $(FBDIR)/src/system/alsa_state/asound.conf $(alsa_state_PKGROOT)/etc
 	 $(call fbprint_d,"alsa_state")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/multimedia/alsa_state/debian. Requires 'make alsa_state' to have
+# populated the recipe pkgroot first.
+alsa_state_deb: alsa_state
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/alsa_state

@@ -1,0 +1,12 @@
+Package: imx-vpuwrap-@PLATFORM@
+Version: 4.10.3
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX VPU wrapper library runtime files
+ Runtime files for the flexbuild recipe imx_vpuwrap.
+ i.MX VPU wrapper library providing a unified interface to the HANTRO VPU
+ decoder and encoder used by the i.MX GStreamer plugins.
+Depends: imx-vpu-hantro

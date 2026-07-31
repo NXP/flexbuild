@@ -1,0 +1,9 @@
+Package: imx-lib
+Version: 5.9
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx93
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX imx-lib runtime files
+ Runtime files for the flexbuild recipe imx_lib.

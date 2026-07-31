@@ -1,0 +1,10 @@
+Package: imx-isp
+Version: 4.2.2.26.2
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX imx-isp runtime files
+ Runtime files for the flexbuild recipe imx_isp.
+Depends: imx-gpu-g2d, gpu-viv, libdrm

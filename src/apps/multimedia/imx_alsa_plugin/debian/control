@@ -1,0 +1,11 @@
+Package: imx-alsa-plugin
+Version: 1.0.26
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm,imx8qm,imx91,imx93,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX imx-alsa-plugin runtime files
+ Runtime files for the flexbuild recipe imx_alsa_plugin.
+ Corresponds to the yocto package imx-alsa-plugins.
+Depends: alsa-lib, imx-sw-pdm

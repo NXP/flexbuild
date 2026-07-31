@@ -16,7 +16,7 @@ ifeq ($(CONFIG_SOC_IMX95),y)
 else ifeq ($(CONFIG_SOC_IMX8M),y)
   DEP_GSTBASE := gpu_viv imx_gpu_g2d
 else ifeq ($(CONFIG_SOC_IMX8QMMEK),y)
-  DEP_GSTBASE := imx_dpu_g2d
+  DEP_GSTBASE := gpu_viv imx_dpu_g2d
 else
   DEP_GSTBASE :=
 endif
@@ -47,26 +47,13 @@ gst_plugins_base: $(DEP_GSTBASE) libdrm gstreamer alsa_lib wayland_protocols $(K
 	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(gst_plugins_base_SYSROOT)%g' \
 	     -e 's%@DESTDIR@%$(gst_plugins_base_PKGROOT)%g' $(FBDIR)/src/system/meson.cross > meson.cross
 	 mkdir -p $(gst_plugins_base_SYSROOT)/usr/include $(gst_plugins_base_SYSROOT)/usr/share/ $(gst_plugins_base_SYSROOT)/usr/lib/
-	 if [ ! -f $(gst_plugins_base_SYSROOT)/usr/include/gstreamer-1.0/gst/gstbytearrayinterface.h ]; then
-	     cp -af $(gst_plugins_base_PKGROOT)/usr/include/gstreamer-1.0 $(gst_plugins_base_SYSROOT)/usr/include
-	 fi
 	 $(call fbprint_b,"gst_plugins_base")
-	 # wayland-protocols.pc (usr/share/pkgconfig) and usr/share/wayland-protocols/*
-	 # are provided by the wayland_protocols dependency and were already merged into
-	 # the recipe-sysroot by pkg_make_sysroot above. Copy from the dependency pkgroot
-	 # (guarded) rather than this recipe's own pkgroot, which pkg_prepare_build empties.
-	 cp -af $(wayland_protocols_PKGROOT)/usr/share/pkgconfig $(gst_plugins_base_SYSROOT)/usr/share/ 2>/dev/null || true
-	 cp -af $(wayland_protocols_PKGROOT)/usr/share/wayland-protocols $(gst_plugins_base_SYSROOT)/usr/share/ 2>/dev/null || true
 	 # Stage the NXP kernel uapi dma-buf.h (struct dma_buf_phys / DMA_BUF_IOCTL_PHYS)
 	 # into a non-standard include dir so a plain -I (searched before toolchain
 	 # built-in linux headers) picks up the NXP version for <linux/dma-buf.h>.
 	 test -f $(gst_plugins_base_KUAPIDMABUF) || { echo "ERROR: kernel uapi dma-buf.h not found at $(gst_plugins_base_KUAPIDMABUF); kernel source required for gst_plugins_base"; exit 1; }
 	 mkdir -p $(gst_plugins_base_KUAPIINC)/linux
 	 cp -af $(gst_plugins_base_KUAPIDMABUF) $(gst_plugins_base_KUAPIINC)/linux/dma-buf.h
-
-	 rm -f $(gst_plugins_base_SYSROOT)/usr/lib/aarch64-linux-gnu/{libgstbase-1.0.so.0,libgstaudio-1.0.so.0,libgstvideo-1.0.so.0,libgsttag-1.0.so.0,libgstpbutils-1.0.so.0}
-
-	 rm -f $(gst_plugins_base_SYSROOT)/usr/lib/aarch64-linux-gnu/{libgstallocators-1.0.so.0,libgstreamer-1.0.so.0,libdrm.so.2}
 	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(gst_plugins_base_SYSROOT)"
 	 export CXX="$(CROSS_COMPILE)g++ --sysroot=$(gst_plugins_base_SYSROOT)"
 	 export GI_SCANNER_DISABLE_CACHE=1
@@ -105,7 +92,9 @@ gst_plugins_base: $(DEP_GSTBASE) libdrm gstreamer alsa_lib wayland_protocols $(K
 		-Dxvideo=enabled \
 		-Dxshm=enabled $(LOG_MUTE)
 	 DESTDIR=$(gst_plugins_base_PKGROOT) ninja -C $(gst_plugins_base_B) install $(LOG_MUTE)
-	 cp -af $(gst_plugins_base_PKGROOT)/usr/lib/libgstvideo-1.0.so* $(gst_plugins_base_SYSROOT)/usr/lib/
-	 cp -af $(gst_plugins_base_PKGROOT)/usr/lib/libgstpbutils-1.0.so* $(gst_plugins_base_SYSROOT)/usr/lib/
-	 cp -af $(gst_plugins_base_PKGROOT)/usr/lib/libgstaudio-1.0.so* $(gst_plugins_base_SYSROOT)/usr/lib/
 	 $(call fbprint_d,"gst_plugins_base")
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/multimedia/gst_plugins_base/debian. Requires 'make gst_plugins_base' to have
+# populated the recipe pkgroot first.
+gst_plugins_base_deb: gst_plugins_base
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/gst_plugins_base

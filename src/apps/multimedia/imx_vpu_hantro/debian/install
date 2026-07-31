@@ -1,0 +1,6 @@
+# Runtime shared libraries for the HANTRO VPU codec stack.
+# Only the versioned runtime .so.1 objects and their soname .so symlinks are
+# shipped; kernel uapi headers under usr/include/linux (staged for building)
+# and the unit_tests/ helper binaries are intentionally excluded.
+unit_tests/*
+usr/lib/*

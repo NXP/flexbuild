@@ -1,0 +1,9 @@
+Package: neo-ipa-uguzzi
+Version: 0.2.7
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX neo-ipa-uguzzi runtime files
+ Runtime files for the flexbuild recipe neo_ipa_uguzzi.

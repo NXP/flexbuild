@@ -26,3 +26,9 @@ neo_ipa_uguzzi: libcamera
 		--wrap-mode=nodownload $(LOG_MUTE)
 	 DESTDIR=$(neo_ipa_uguzzi_PKGROOT) ninja -C $(neo_ipa_uguzzi_B) install -v $(LOG_MUTE)
 	 $(call fbprint_d,"neo_ipa_uguzzi")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/multimedia/neo_ipa_uguzzi/debian. Requires 'make neo_ipa_uguzzi' to have
+# populated the recipe pkgroot first.
+neo_ipa_uguzzi_deb: neo_ipa_uguzzi
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/neo_ipa_uguzzi

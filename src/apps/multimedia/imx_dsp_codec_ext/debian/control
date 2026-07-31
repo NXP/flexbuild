@@ -1,0 +1,10 @@
+Package: imx-dsp-codec-ext-@PLATFORM@
+Version: 2.1.8
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8qm
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX imx-dsp-codec-ext runtime files
+ Runtime files for the flexbuild recipe imx_dsp_codec_ext.
+ Corresponds to the yocto package imx-dsp-codec-ext.

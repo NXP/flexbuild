@@ -1,0 +1,12 @@
+Package: imx-vpu-hantro
+Version: 1.40.0
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX HANTRO VPU libraries
+ Hardware accelerated video codec libraries for the HANTRO VPU found on
+ i.MX8M family SoCs (i.MX8MM, i.MX8MP, i.MX8MQ). Provides the G1/G2 decoder
+ and H1 encoder runtime shared libraries used by the i.MX GStreamer plugins
+ and VPU wrapper.

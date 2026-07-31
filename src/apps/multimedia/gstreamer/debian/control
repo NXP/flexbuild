@@ -1,0 +1,10 @@
+Package: gstreamer
+Version: 1.28.1
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm,imx8qm,imx91,imx93,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX gstreamer runtime files
+ Runtime files for the flexbuild recipe gstreamer.
+ Corresponds to the yocto package gstreamer1.0.

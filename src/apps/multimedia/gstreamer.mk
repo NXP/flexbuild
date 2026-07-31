@@ -50,3 +50,9 @@ gstreamer:
 		-Dlibunwind=disabled $(LOG_MUTE)
 	 DESTDIR=$(gstreamer_PKGROOT) ninja -C $(gstreamer_B) install $(LOG_MUTE)
 	 $(call fbprint_d,"gstreamer")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/multimedia/gstreamer/debian. Requires 'make gstreamer' to have
+# populated the recipe pkgroot first.
+gstreamer_deb: gstreamer
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/gstreamer

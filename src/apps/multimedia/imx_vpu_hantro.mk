@@ -7,17 +7,25 @@
 
 # RDEPEND: imx_vpu_hantro_daemon
 
+# Derive the installer name automatically from the download URL defined in
+# configs/sdk.yml (repo_vpu_hantro_bin_url), so bumping the version only needs a
+# single change in the YAML. Strip any double quotes that parse_yaml.py wraps
+# around the URL before $(notdir), otherwise the trailing quote leaks into the
+# installer name and the single-quoted flock string in dl_by_wget.
+imx_vpu_hantro_URL       := $(subst ",,$(repo_vpu_hantro_bin_url))
+imx_vpu_hantro_INSTALLER := $(notdir $(imx_vpu_hantro_URL))
+
 $(eval $(call pkg_dirs,imx_vpu_hantro,apps/multimedia))
 
 imx_vpu_hantro: $(KHEADER_FILE)
-	@$(call dl_by_wget,vpu_hantro_bin,vpu_hantro.bin)
+	@$(call dl_by_wget,vpu_hantro_bin,$(imx_vpu_hantro_INSTALLER))
 	$(call pkg_make_sysroot,imx_vpu_hantro)
 	$(call pkg_prepare_build,imx_vpu_hantro)
 	cd $(MMDIR)
 	if [ ! -d "$(imx_vpu_hantro_S)" ]; then
-		chmod +x $(FBDIR)/dl/vpu_hantro.bin
-		$(FBDIR)/dl/vpu_hantro.bin --auto-accept --force $(LOG_MUTE)
-		mv $(basename $(notdir $(repo_vpu_hantro_bin_url))) imx_vpu_hantro
+		chmod +x $(FBDIR)/dl/$(imx_vpu_hantro_INSTALLER)
+		$(FBDIR)/dl/$(imx_vpu_hantro_INSTALLER) --auto-accept --force $(LOG_MUTE)
+		mv $(basename $(imx_vpu_hantro_INSTALLER)) imx_vpu_hantro
 	fi
 	$(call fbprint_b,"imx_vpu_hantro")
 	cd $(imx_vpu_hantro_S)
@@ -38,3 +46,9 @@ imx_vpu_hantro: $(KHEADER_FILE)
 	$(MAKE) all -j1 $(LOG_MUTE)
 	$(MAKE) install PLATFORM=IMX8MM DEST_DIR=$(imx_vpu_hantro_PKGROOT) libdir=/usr/lib $(LOG_MUTE)
 	$(call fbprint_d,"imx_vpu_hantro")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/multimedia/imx_vpu_hantro/debian. Requires 'make imx_vpu_hantro'
+# to have populated the recipe pkgroot first.
+imx_vpu_hantro_deb: imx_vpu_hantro
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/imx_vpu_hantro

@@ -53,3 +53,9 @@ imx_sw_pdm:
 	install -d $(imx_sw_pdm_PKGROOT)/usr/include/imx-mm/audio-codec/swpdm
 	install -m 0644 $(imx_sw_pdm_S)/include/imx-swpdm.h $(imx_sw_pdm_PKGROOT)/usr/include/imx-mm/audio-codec/swpdm
 	$(call fbprint_d,"imx_sw_pdm")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/multimedia/imx_sw_pdm/debian. Requires 'make imx_sw_pdm' to have
+# populated the recipe pkgroot first.
+imx_sw_pdm_deb: imx_sw_pdm
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/imx_sw_pdm

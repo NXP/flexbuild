@@ -1,0 +1,10 @@
+Package: imx-dsp-@PLATFORM@
+Version: 2.1.10
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8qm
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX imx-dsp runtime files
+ Runtime files for the flexbuild recipe imx_dsp.
+ Corresponds to the yocto package imx-dsp.

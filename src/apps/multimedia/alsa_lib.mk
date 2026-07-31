@@ -25,3 +25,9 @@ alsa_lib:
 	 ./configure --host=aarch64 CC=aarch64-linux-gnu-gcc $(LOG_MUTE)
 	 $(MAKE) install DESTDIR=$(alsa_lib_PKGROOT) $(LOG_MUTE)
 	 $(call fbprint_d,"alsa_lib")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/multimedia/alsa_lib/debian. Requires 'make alsa_lib' to have
+# populated the recipe pkgroot first.
+alsa_lib_deb: alsa_lib
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/alsa_lib

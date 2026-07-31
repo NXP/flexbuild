@@ -1,0 +1,10 @@
+Package: imx-codec
+Version: 4.10.0
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm,imx8qm,imx91,imx93,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX imx-codec runtime files
+ Runtime files for the flexbuild recipe imx_codec.
+ Corresponds to the yocto package imx-codec.

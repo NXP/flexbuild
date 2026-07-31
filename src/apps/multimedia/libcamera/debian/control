@@ -1,0 +1,11 @@
+Package: libcamera
+Version: 0.7.1
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mm,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX libcamera runtime files
+ Runtime files for the flexbuild recipe libcamera.
+ Corresponds to the yocto package libcamera.
+depends: libdrm

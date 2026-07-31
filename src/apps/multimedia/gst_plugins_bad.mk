@@ -30,21 +30,6 @@ gst_plugins_bad: gstreamer gst_plugins_base libdrm wayland_protocols
 	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(gst_plugins_bad_SYSROOT)%g' \
 	     -e 's%@DESTDIR@%$(gst_plugins_bad_PKGROOT)%g' $(FBDIR)/src/system/meson.cross > meson.cross
 	 $(call fbprint_b,"gst_plugins_bad")
-	 if [ -f $(gst_plugins_bad_SYSROOT)/usr/lib/aarch64-linux-gnu/libgstvideo-1.0.so ]; then
-	     rm -f $(gst_plugins_bad_SYSROOT)/lib/aarch64-linux-gnu/{libgstbase-1.0.so,libgstbase-1.0.so.0,libgbm.so,libgbm.so.1}
-	     rm -f $(gst_plugins_bad_SYSROOT)/lib/aarch64-linux-gnu/{libgstallocators-1.0.so}
-	     rm -f $(gst_plugins_bad_SYSROOT)/lib/aarch64-linux-gnu/{libgstvideo-1.0.so,libgstvideo-1.0.so.0,libgstaudio-1.0.so.0}
-	 fi
-	 mkdir -p $(gst_plugins_bad_SYSROOT)/usr/include $(gst_plugins_bad_SYSROOT)/usr/lib/gstreamer-1.0
-	 # gstreamer-1.0 plugins/headers/libs are provided by the gstreamer and
-	 # gst_plugins_base dependencies and were already merged into the recipe-sysroot
-	 # by pkg_make_sysroot above. Source from the dependency pkgroots (guarded)
-	 # rather than this recipe's own pkgroot, which pkg_prepare_build empties.
-	 cp -af $(gst_plugins_base_PKGROOT)/usr/lib/gstreamer-1.0 $(gst_plugins_bad_SYSROOT)/usr/lib 2>/dev/null || true
-	 cp -af --remove-destination $(libdrm_PKGROOT)/usr/include/libdrm $(gst_plugins_bad_SYSROOT)/usr/include 2>/dev/null || true
-	 cp -af --remove-destination $(gst_plugins_base_PKGROOT)/usr/include/gstreamer-1.0 $(gst_plugins_bad_SYSROOT)/usr/include 2>/dev/null || true
-	 cp -af $(gstreamer_PKGROOT)/usr/lib/libgstbase-1.0.so.0* $(gst_plugins_bad_SYSROOT)/usr/lib/ 2>/dev/null || true
-	 cp -af $(gstreamer_PKGROOT)/usr/lib/libgstreamer-1.0.so* $(gst_plugins_bad_SYSROOT)/usr/lib/ 2>/dev/null || true
 	 # Stage the NXP kernel uapi dma-buf.h into a non-standard include dir so a
 	 # plain -I (searched before toolchain built-in linux headers) picks up the
 	 # NXP version (struct dma_buf_phys / DMA_BUF_IOCTL_PHYS) for <linux/dma-buf.h>.
@@ -177,3 +162,9 @@ gst_plugins_bad: gstreamer gst_plugins_base libdrm wayland_protocols
 		-Dzbar=disabled $(LOG_MUTE)
 	DESTDIR=$(gst_plugins_bad_PKGROOT) ninja -C $(gst_plugins_bad_B) install $(LOG_MUTE)
 	$(call fbprint_d,"gst_plugins_bad")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/multimedia/gst_plugins_bad/debian. Requires 'make gst_plugins_bad' to have
+# populated the recipe pkgroot first.
+gst_plugins_bad_deb: gst_plugins_bad
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/gst_plugins_bad

@@ -1,0 +1,11 @@
+Package: imx-gst-plugin-@PLATFORM@
+Version: 4.11.0
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm,imx8qm,imx91,imx93,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX imx-gst-plugin runtime files
+ Runtime files for the flexbuild recipe imx_gst_plugin.
+ Corresponds to the yocto package imx-gst1.0-plugin.
+Depends: imx-lib, libdrm, imx-parser, gstreamer, gst-plugins-bad, imx-codec

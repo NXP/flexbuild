@@ -1,0 +1,10 @@
+Package: alsa-state
+Version: 1.0
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm,imx8qm,imx91,imx93,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX alsa-state runtime files
+ Runtime files for the flexbuild recipe alsa_state.
+ Corresponds to the yocto package alsa-state.

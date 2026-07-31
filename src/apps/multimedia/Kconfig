@@ -100,28 +100,27 @@ config MM_IMX_CODEC
 config MM_IMX_DSPC_ASRC
 	bool "i.MX DSPC ASRC"
 	default y
-	depends on SOC_IMX8 && MM_IMX_DSP
 	help
 	  i.MX DSP-based Asynchronous Sample Rate Converter
 
 config MM_IMX_DSP_CODEC_EXT
 	bool "i.MX DSP codec extensions"
 	default y
-    depends on SOC_IMX8 && MM_IMX_DSP
+    depends on SOC_IMX8MP && SOC_IMX8QM && MM_IMX_DSP
 	help
 	  i.MX DSP codec extensions
 
 config MM_IMX_DSP
 	bool "i.MX DSP support"
 	default y
-	depends on SOC_IMX8
+	depends on SOC_IMX8MP && SOC_IMX8QM
 	help
 	  i.MX DSP audio processing support
 
 config MM_IMX_GST_PLUGIN
 	bool "i.MX GStreamer plugins"
 	default y
-	depends on (MM_GSTREAMER && MM_GST_PLUGINS_BAD && MM_IMX_CODEC && MM_IMX_PARSER && MM_IMX_LIB && GFX_LIBDRM) && \
+	depends on (MM_GSTREAMER && MM_GST_PLUGINS_BAD && MM_IMX_CODEC && MM_IMX_PARSER && GFX_LIBDRM) && \
 	           (!SOC_IMX8M || (MM_IMX_VPUWRAP && MM_IMX_VPU_HANTRO_VC && GFX_IMX_GPU_G2D)) &&  \
 	           (!(SOC_IMX91 || SOC_IMX93) || GFX_IMX_PXP_G2D) && \
 	           (!SOC_IMX95 || GFX_IMX_DPU_G2D) && \
@@ -132,13 +131,14 @@ config MM_IMX_GST_PLUGIN
 config MM_IMX_ISP
 	bool "i.MX ISP support"
 	default y
-	depends on GFX_LIBDRM && SOC_IMX8M && GFX_GPU_VIV && GFX_IMX_GPU_G2D
+	depends on GFX_LIBDRM && SOC_IMX8MP && GFX_GPU_VIV && GFX_IMX_GPU_G2D
 	help
 	  i.MX Image Signal Processor support
 
 config MM_IMX_LIB
 	bool "i.MX multimedia libraries"
 	default y
+	depends on SOC_IMX93
 	help
 	  i.MX multimedia support libraries
 
@@ -157,7 +157,8 @@ config MM_IMX_SW_PDM
 config MM_IMX_VPU_HANTRO_DAEMON
 	bool "i.MX VPU Hantro daemon"
 	default y
-	depends on SOC_IMX8M && MM_IMX_VPU_HANTRO && MM_IMX_VPU_HANTRO_VC
+	depends on SOC_IMX8M && MM_IMX_VPU_HANTRO
+	depends on !SOC_IMX8MP || MM_IMX_VPU_HANTRO_VC
 	help
 	  i.MX VPU Hantro hardware daemon
 
@@ -171,15 +172,15 @@ config MM_IMX_VPU_HANTRO
 config MM_IMX_VPU_HANTRO_VC
 	bool "i.MX VPU Hantro VC8000E"
 	default y
-	depends on SOC_IMX8M
-	# depends on SOC_IMX8MP
+	depends on SOC_IMX8MP
 	help
 	  i.MX VPU Hantro VC8000E encoder support
 
 config MM_IMX_VPUWRAP
 	bool "i.MX VPU wrapper"
 	default y
-	depends on SOC_IMX8M && MM_IMX_VPU_HANTRO && MM_IMX_VPU_HANTRO_VC
+	depends on SOC_IMX8M && MM_IMX_VPU_HANTRO
+	depends on !SOC_IMX8MP || MM_IMX_VPU_HANTRO_VC
 	help
 	  i.MX VPU wrapper library
 
@@ -201,6 +202,7 @@ config MM_NEO_IPA_UGUZZI
 config MM_SOF_ZEPHYR
 	bool "Sound Open Firmware with Zephyr"
 	default y
+	depends on SOC_IMX8MP || SOC_IMX8QM || SOC_IMX95
 	help
 	  Sound Open Firmware running on Zephyr RTOS
 

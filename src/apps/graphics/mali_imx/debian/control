@@ -3,6 +3,7 @@ Version: 4.6.0
 Section: libs
 Priority: optional
 Architecture: arm64
+Platforms: imx95
 Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP i.MX mali-imx runtime files
  Runtime files for the flexbuild recipe mali_imx.

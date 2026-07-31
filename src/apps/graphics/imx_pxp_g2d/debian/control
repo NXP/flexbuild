@@ -3,6 +3,7 @@ Version: 2.5
 Section: libs
 Priority: optional
 Architecture: arm64
+Platforms: imx93
 Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP i.MX imx-pxp-g2d runtime files
  Runtime files for the flexbuild recipe imx_pxp_g2d.

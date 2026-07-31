@@ -22,3 +22,9 @@ eiq_examples:
 	 install -d $(eiq_examples_PKGROOT)/usr/bin/eiq-examples
 	 cp -rfa * $(eiq_examples_PKGROOT)/usr/bin/eiq-examples
 	 $(call fbprint_d,"eiq_examples")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/ml/eiq_examples/debian. Requires 'make eiq_examples' to have
+# populated the recipe pkgroot first.
+eiq_examples_deb: eiq_examples
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/ml/eiq_examples

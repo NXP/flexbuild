@@ -17,9 +17,6 @@ nnstreamer: gstreamer gst_plugins_base libdrm tflite flatbuffers nnstreamer_edge
 	@$(call download_repo,nnstreamer,apps/ml)
 	 $(call patch_apply,nnstreamer,apps/ml)
 	 $(call pkg_make_sysroot,nnstreamer,gstreamer gst_plugins_base libdrm tflite flatbuffers nnstreamer_edge)
-
-
-
 	 $(call pkg_prepare_build,nnstreamer)
 	 cd $(nnstreamer_S)
 	 mkdir -p $(nnstreamer_PKGROOT)/usr/lib/pkgconfig
@@ -54,3 +51,9 @@ nnstreamer: gstreamer gst_plugins_base libdrm tflite flatbuffers nnstreamer_edge
 		-Dtvm-support=disabled $(LOG_MUTE)
 	 DESTDIR=$(nnstreamer_PKGROOT) ninja -C $(nnstreamer_B) install $(LOG_MUTE)
 	 $(call fbprint_d,"nnstreamer")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/ml/nnstreamer/debian. Requires 'make nnstreamer' to have
+# populated the recipe pkgroot first.
+nnstreamer_deb: nnstreamer
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/ml/nnstreamer

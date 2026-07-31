@@ -43,3 +43,9 @@ ethosu_driver_stack: flatbuffers
 	 cp -f build/lib.linux-*-cpython*/ethosu/interpreter.cpython-*-linux-gnu.so $(ethosu_driver_stack_PKGROOT)/$(PYTHON_SITEPACKAGES_DIR)/ethosu
 	 rename -f "s/x86_64/aarch64/" $(ethosu_driver_stack_PKGROOT)/$(PYTHON_SITEPACKAGES_DIR)/ethosu/*.so
 	 $(call fbprint_d,"ethosu_driver_stack")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/ml/ethosu_driver_stack/debian. Requires 'make ethosu_driver_stack' to have
+# populated the recipe pkgroot first.
+ethosu_driver_stack_deb: ethosu_driver_stack
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/ml/ethosu_driver_stack

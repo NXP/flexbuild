@@ -94,4 +94,13 @@ tflite: flatbuffers
 	 cp -af $(tflite_S)/tensorflow/lite/examples/python/label_image.py $(tflite_PKGROOT)/usr/bin/$(TFLITE_VERSION)/examples
 	 pip3 install --ignore-installed --disable-pip-version-check -vvv --platform linux_aarch64 -t $(tflite_PKGROOT)/usr/lib/python3/dist-packages \
 		--no-cache-dir --upgrade --no-deps $(tflite_B)/tflite_pip/dist/tflite_runtime-*.whl $(LOG_MUTE)
+	 find $(tflite_PKGROOT)/usr/lib/python3 -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
 	 $(call fbprint_d,"tflite")
+
+
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/ml/tflite/debian. Requires 'make tflite' to have
+# populated the recipe pkgroot first.
+tflite_deb: tflite
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/ml/tflite

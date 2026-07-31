@@ -1,0 +1,9 @@
+Package: neutron-imx95
+Version: 3.1.1
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX neutron runtime files
+ Runtime files for the flexbuild recipe neutron.

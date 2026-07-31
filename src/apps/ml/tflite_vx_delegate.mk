@@ -56,3 +56,9 @@ tflite_vx_delegate: tflite tim_vx
 	cp --parents -f vsi_npu_custom_op.h op_map.h utils.h delegate_main.h examples/util.h \
 	   $(tflite_vx_delegate_PKGROOT)/usr/include/tensorflow-lite-vx-delegate
 	$(call fbprint_d,"tflite_vx_delegate")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/ml/tflite_vx_delegate/debian. Requires 'make tflite_vx_delegate' to have
+# populated the recipe pkgroot first.
+tflite_vx_delegate_deb: tflite_vx_delegate
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/ml/tflite_vx_delegate

@@ -1,0 +1,11 @@
+Package: tflite
+Version: 2.19.0
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8qm,imx93,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX tflite runtime files
+ Runtime files for the flexbuild recipe tflite.
+ Corresponds to the yocto package tensorflow-lite-vx-delegate-dbg.
+Depends: flatbuffers

@@ -40,3 +40,9 @@ nnshark: gstreamer gst_plugins_base gst_plugins_bad libgpuperfcnt
 	 $(MAKE) $(LOG_MUTE)
 	 $(MAKE) install DESTDIR=$(nnshark_PKGROOT) $(LOG_MUTE)
 	 $(call fbprint_d,"nnshark")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/ml/nnshark/debian. Requires 'make nnshark' to have
+# populated the recipe pkgroot first.
+nnshark_deb: nnshark
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/ml/nnshark

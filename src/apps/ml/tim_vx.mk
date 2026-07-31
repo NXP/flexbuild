@@ -40,3 +40,9 @@ tim_vx: gpu_viv
 	 install -d $(tim_vx_PKGROOT)/usr/include/tim
 	 cp -af $(tim_vx_S)/include/tim/{transform,vx} $(tim_vx_PKGROOT)/usr/include/tim
 	 $(call fbprint_d,"tim_vx")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/ml/tim_vx/debian. Requires 'make tim_vx' to have
+# populated the recipe pkgroot first.
+tim_vx_deb: tim_vx
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/ml/tim_vx

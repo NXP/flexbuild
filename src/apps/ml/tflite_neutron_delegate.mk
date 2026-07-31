@@ -59,3 +59,9 @@ tflite_neutron_delegate: tflite neutron
 	 mkdir -p $(tflite_neutron_delegate_PKGROOT)/usr/lib
 	 install -m 0644 $(tflite_neutron_delegate_B)/libneutron_delegate.so $(tflite_neutron_delegate_PKGROOT)/usr/lib
 	 $(call fbprint_d,"tflite_neutron_delegate")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/ml/tflite_neutron_delegate/debian. Requires 'make tflite_neutron_delegate' to have
+# populated the recipe pkgroot first.
+tflite_neutron_delegate_deb: tflite_neutron_delegate
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/ml/tflite_neutron_delegate

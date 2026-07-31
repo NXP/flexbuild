@@ -43,3 +43,9 @@ flatbuffers:
 	 cmake --build $(flatbuffers_B) --target all $(LOG_MUTE)
 	 DESTDIR=$(flatbuffers_PKGROOT) cmake --install $(flatbuffers_B) --prefix /usr $(LOG_MUTE)
 	 $(call fbprint_d,"flatbuffers")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/ml/flatbuffers/debian. Requires 'make flatbuffers' to have
+# populated the recipe pkgroot first.
+flatbuffers_deb: flatbuffers
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/ml/flatbuffers

@@ -15,7 +15,7 @@ if APP_ML && PLATFORM_IMX
 config ML_EIQ_EXAMPLES
 	bool "eIQ ML examples"
 	default y
-	depends on SOC_IMX93 && ML_TFLITE
+	depends on (SOC_IMX93 || SOC_IMX95) && ML_TFLITE
 	help
 	  NXP eIQ machine learning examples and demos
 
@@ -63,6 +63,7 @@ config ML_NNSHARK
 config ML_NNSTREAMER_EDGE
 	bool "NNStreamer Edge"
 	default y
+	depends on SOC_IMX8 || SOC_IMX95 || SOC_IMX93
 	help
 	  NNStreamer for edge AI applications
 
@@ -111,14 +112,14 @@ config ML_TFLITE_NEUTRON_DELEGATE
 config ML_TFLITE_VX_DELEGATE
 	bool "TensorFlow Lite VX delegate"
 	default y
-	depends on SOC_IMX8 && ML_TFLITE && ML_TIM_VX
+	depends on (SOC_IMX8MP || SOC_IMX8QM) && ML_TFLITE && ML_TIM_VX
 	help
 	  TensorFlow Lite delegate for Vivante NPU
 
 config ML_TIM_VX
 	bool "TIM-VX - Tensor Interface Module"
 	default y
-	depends on SOC_IMX8 && GFX_GPU_VIV
+	depends on (SOC_IMX8MP || SOC_IMX8QM) && GFX_GPU_VIV
 	help
 	  Tensor Interface Module for Vivante NPU
 

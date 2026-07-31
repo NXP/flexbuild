@@ -22,3 +22,9 @@ ssat:
 	 install -p -m 0644 ssat-api.sh $(ssat_PKGROOT)/usr/bin/
 	 ln -sf ssat.sh $(ssat_PKGROOT)/usr/bin/ssat
 	 $(call fbprint_d,"ssat")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/ml/ssat/debian. Requires 'make ssat' to have
+# populated the recipe pkgroot first.
+ssat_deb: ssat
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/ml/ssat

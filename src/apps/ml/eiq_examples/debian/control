@@ -1,0 +1,9 @@
+Package: eiq-examples-@PLATFORM@
+Version: 1.0
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx93,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX eiq-examples runtime files
+ Runtime files for the flexbuild recipe eiq_examples.

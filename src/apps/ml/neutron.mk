@@ -23,9 +23,14 @@ neutron:
 	# overlaid into a dependent recipe-sysroot.
 	install -d $(neutron_PKGROOT)/usr/lib/firmware
 	install -m 0644 imx95/firmware/* $(neutron_PKGROOT)/usr/lib/firmware
-
 	install -d $(neutron_PKGROOT)/usr/include/neutron
 	mkdir -p $(neutron_PKGROOT)/usr/lib
 	cp -af imx95/include/* $(neutron_PKGROOT)/usr/include/neutron
 	cp --no-preserve=ownership -af imx95/library/* $(neutron_PKGROOT)/usr/lib/
 	$(call fbprint_d,"neutron")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/ml/neutron/debian. Requires 'make neutron' to have
+# populated the recipe pkgroot first.
+neutron_deb: neutron
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/ml/neutron

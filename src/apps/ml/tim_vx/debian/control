@@ -1,0 +1,10 @@
+Package: tim-vx
+Version: 1.2.2
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8qm
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX tim-vx runtime files
+ Runtime files for the flexbuild recipe tim_vx.
+ Corresponds to the yocto package tim-vx.

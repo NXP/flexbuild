@@ -22,3 +22,9 @@ ethosu_firmware:
 	 mkdir -p $(ethosu_firmware_PKGROOT)/lib/firmware
 	 cp -f ethosu_firmware $(ethosu_firmware_PKGROOT)/lib/firmware
 	 $(call fbprint_d,"ethosu_firmware")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/ml/ethosu_firmware/debian. Requires 'make ethosu_firmware' to have
+# populated the recipe pkgroot first.
+ethosu_firmware_deb: ethosu_firmware
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/ml/ethosu_firmware

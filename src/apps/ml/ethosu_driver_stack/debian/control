@@ -1,0 +1,10 @@
+Package: ethosu-driver-stack-imx93
+Version: 24.05
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx93
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX ethosu-driver-stack runtime files
+ Runtime files for the flexbuild recipe ethosu_driver_stack.
+Depends: flatbuffers

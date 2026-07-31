@@ -38,3 +38,9 @@ nnstreamer_edge:
 	mv $(nnstreamer_edge_PKGROOT)/pkgconfig/nnstreamer-edge.pc $(nnstreamer_edge_PKGROOT)/usr/lib/pkgconfig/
 	rm -rf $(nnstreamer_edge_PKGROOT)/pkgconfig
 	$(call fbprint_d,"nnstreamer_edge")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/ml/nnstreamer_edge/debian. Requires 'make nnstreamer_edge' to have
+# populated the recipe pkgroot first.
+nnstreamer_edge_deb: nnstreamer_edge
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/ml/nnstreamer_edge

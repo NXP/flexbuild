@@ -11,12 +11,12 @@ config APP_NETWORKING
 if APP_NETWORKING
 
 
-config NET_AIOPSL
-	bool "AIOP Service Layer"
-	default y
-	depends on SOC_LS
-	help
-	  AIOP (Advanced I/O Processor) Service Layer for DPAA2
+#config NET_AIOPSL
+#	bool "AIOP Service Layer"
+#	default y
+#	depends on SOC_LS
+#	help
+#	  AIOP (Advanced I/O Processor) Service Layer for DPAA2
 
 config NET_AQUANTIA_FW_UTIL
 	bool "Aquantia firmware utilities"
@@ -48,30 +48,30 @@ config NET_DPDK
 config NET_FLIB
 	bool "DPAA Frame Manager library"
 	default y
-	depends on SOC_LS
+	depends on SOC_LS104X
 	help
 	  DPAA Frame Manager user space library
 
 config NET_FMC
 	bool "Frame Manager Configuration tool"
 	default y
-	depends on SOC_LS && NET_FMLIB
+	depends on SOC_LS104X && NET_FMLIB
 	help
 	  Frame Manager Configuration tool for DPAA
 
 config NET_FMLIB
 	bool "Frame Manager library"
 	default y
-	depends on SOC_LS && NET_FLIB
+	depends on SOC_LS104X && NET_FLIB
 	help
 	  Frame Manager user space library for DPAA
 
-config NET_GPP_AIOPTOOL
-	bool "GPP AIOP programming tool"
-	default y
-	depends on SOC_LS && NET_AIOPSL
-	help
-	  General Purpose Processor tool for AIOP programming
+#config NET_GPP_AIOPTOOL
+#	bool "GPP AIOP programming tool"
+#	default y
+#	depends on SOC_LS && NET_AIOPSL
+#	help
+#	  General Purpose Processor tool for AIOP programming
 
 config NET_OVS_DPDK
 	bool "Open vSwitch with DPDK"

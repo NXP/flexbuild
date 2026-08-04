@@ -1,0 +1,10 @@
+Package: qbman-userspace
+Version: 1.0
+Section: net
+Priority: optional
+Architecture: arm64
+Platforms: layerscape
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP QBMan userspace driver runtime files
+ Runtime files for the flexbuild recipe qbman_userspace.
+ Queue and Buffer Manager (QBMan) userspace driver library for DPAA.

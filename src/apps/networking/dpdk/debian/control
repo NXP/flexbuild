@@ -1,0 +1,10 @@
+Package: dpdk
+Version: 25.11
+Section: net
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm,imx8qm,imx91,imx93,imx95,layerscape
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX dpdk runtime files
+ Runtime files for the flexbuild recipe dpdk.
+ Corresponds to the yocto package dpdk.

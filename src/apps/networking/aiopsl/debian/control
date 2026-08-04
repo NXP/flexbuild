@@ -1,0 +1,11 @@
+Package: aiopsl
+Version: 1.0
+Section: net
+Priority: optional
+Architecture: arm64
+Platforms: ls1088a, ls2088a
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP AIOP Service Layer runtime files
+ Runtime files for the flexbuild recipe aiopsl.
+ AIOP (Advanced I/O Processor) Service Layer prebuilt images, setup
+ scripts and traffic files for DPAA2 on Layerscape platforms.

@@ -35,3 +35,9 @@ pktgen_dpdk: dpdk
 	 mkdir -p $(pktgen_dpdk_PKGROOT)/usr/bin
 	 install -m 755 $$build_dir/app/pktgen Pktgen.lua $(pktgen_dpdk_PKGROOT)/usr/bin
 	 $(call fbprint_d,"pktgen_dpdk")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/networking/pktgen_dpdk/debian. Requires 'make pktgen_dpdk' to have
+# populated the recipe pkgroot first.
+pktgen_dpdk_deb: pktgen_dpdk
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/networking/pktgen_dpdk

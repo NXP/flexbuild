@@ -61,3 +61,9 @@ dpdk: openssl
 	 $(CROSS_COMPILE)strip $(dpdk_PKGROOT)/usr/local/bin/dpdk-*
 	 ln -sf $$build_dir/rte_build_config.h rte_build_config.h
 	 $(call fbprint_d,"dpdk")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/networking/dpdk/debian. Requires 'make dpdk' to have
+# populated the recipe pkgroot first.
+dpdk_deb: dpdk
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/networking/dpdk

@@ -1,0 +1,10 @@
+Package: pktgen-dpdk
+Version: 26.02.4
+Section: net
+Priority: optional
+Architecture: arm64
+Platforms: layerscape
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP Pktgen for DPDK runtime files
+ Runtime files for the flexbuild recipe pktgen_dpdk.
+ High-performance packet generator built on DPDK for Layerscape platforms.

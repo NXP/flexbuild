@@ -1,0 +1,6 @@
+# Runtime payload staged from the recipe pkgroot.
+etc/bash_completion.d/*
+usr/bin/*
+usr/sbin/*
+usr/lib/*.so*
+usr/share/openvswitch/*

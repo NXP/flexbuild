@@ -1,0 +1,11 @@
+Package: gpp-aioptool
+Version: 1.0
+Section: net
+Priority: optional
+Architecture: arm64
+Platforms: ls1088a,ls2088a
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP GPP AIOP programming tool runtime files
+ Runtime files for the flexbuild recipe gpp_aioptool.
+ General Purpose Processor tool for AIOP programming on DPAA2
+ Layerscape platforms.

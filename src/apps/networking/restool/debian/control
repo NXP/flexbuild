@@ -1,0 +1,10 @@
+Package: restool
+Version: 1.0
+Section: net
+Priority: optional
+Architecture: arm64
+Platforms: layerscape
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP DPAA2 resource manager tool runtime files
+ Runtime files for the flexbuild recipe restool.
+ Resource manager tool for DPAA2 objects on Layerscape platforms.

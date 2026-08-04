@@ -1,0 +1,4 @@
+# Runtime payload staged from the recipe pkgroot.
+usr/local/aiop/bin/*
+usr/local/aiop/scripts/*
+usr/local/aiop/traffic_files/*

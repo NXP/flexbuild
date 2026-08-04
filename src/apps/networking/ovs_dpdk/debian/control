@@ -1,0 +1,10 @@
+Package: ovs-dpdk
+Version: 3.7
+Section: net
+Priority: optional
+Architecture: arm64
+Platforms: layerscape
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP Open vSwitch with DPDK runtime files
+ Runtime files for the flexbuild recipe ovs_dpdk.
+ Open vSwitch accelerated with DPDK for Layerscape platforms.

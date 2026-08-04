@@ -27,3 +27,9 @@ fmlib:
 	 $(MAKE) $(LOG_MUTE)
 	 $(MAKE) install-libfm-arm $(LOG_MUTE)
 	 $(call fbprint_d,"fmlib")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/networking/fmlib/debian. Requires 'make fmlib' to have
+# populated the recipe pkgroot first.
+fmlib_deb: fmlib
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/networking/fmlib

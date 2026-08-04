@@ -1,0 +1,11 @@
+Package: ceetm
+Version: 1.0
+Section: net
+Priority: optional
+Architecture: arm64
+Platforms: Layerscape
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP CEETM QoS tc module runtime files
+ Runtime files for the flexbuild recipe ceetm.
+ Customer Edge Egress Traffic Management (CEETM) tc queuing discipline
+ module for DPAA QoS on Layerscape platforms.

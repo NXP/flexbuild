@@ -1,0 +1,10 @@
+Package: fmlib
+Version: 1.0
+Section: net
+Priority: optional
+Architecture: arm64
+Platforms: ls014x
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP DPAA1 Frame Manager library runtime files
+ Runtime files for the flexbuild recipe fmlib.
+ DPAA1 Frame Manager (FMan) user space library for Layerscape platforms.

@@ -22,3 +22,9 @@ qbman_userspace:
 	 cp -f lib_aarch64_static/libqbman.a $(qbman_userspace_PKGROOT)/usr/lib
 	 cp -f include/*.h $(qbman_userspace_PKGROOT)/usr/include
 	 $(call fbprint_d,"qbman_userspace")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/networking/qbman_userspace/debian. Requires 'make qbman_userspace' to have
+# populated the recipe pkgroot first.
+qbman_userspace_deb: qbman_userspace
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/networking/qbman_userspace

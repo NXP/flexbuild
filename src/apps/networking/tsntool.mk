@@ -33,3 +33,9 @@ tsntool:
 	 install -m 755 tsntool $(tsntool_PKGROOT)/usr/local/bin/tsntool
 	 install -m 755 libtsn.so $(tsntool_PKGROOT)/usr/lib/libtsn.so
 	 $(call fbprint_d,"tsntool")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/networking/tsntool/debian. Requires 'make tsntool' to have
+# populated the recipe pkgroot first.
+tsntool_deb: tsntool
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/networking/tsntool

@@ -27,7 +27,11 @@ ovs_dpdk: dpdk
 	 export LIBS="$$(pkg-config --libs libdpdk)"
 	 export ovs_cv_groff=no
 	 ./boot.sh $(LOG_MUTE)
+	 # --sysconfdir=/etc: autotools defaults sysconfdir to $prefix/etc, which
+	 # with --prefix=/usr puts bash_completion.d under /usr/etc. Set it to /etc
+	 # so configuration files land in /etc as expected.
 	 ./configure --prefix=/usr \
+	   --sysconfdir=/etc \
 	   --host=aarch64-linux-gnu \
 	   --with-dpdk=static \
 	   --disable-ssl \
@@ -35,3 +39,10 @@ ovs_dpdk: dpdk
 	 $(MAKE) --no-print-directory CFLAGS='-g -Ofast' install DESTDIR=$(ovs_dpdk_PKGROOT) $(LOG_MUTE)
 	 $(CROSS_COMPILE)strip $(ovs_dpdk_PKGROOT)/usr/sbin/{ovs-vswitchd,ovsdb-server}
 	 $(call fbprint_d,"ovs_dpdk")
+
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/networking/ovs_dpdk/debian. Requires 'make ovs_dpdk' to have
+# populated the recipe pkgroot first.
+ovs_dpdk_deb: ovs_dpdk
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/networking/ovs_dpdk

@@ -1,0 +1,10 @@
+Package: aquantia-fw-util
+Version: 1.0
+Section: net
+Priority: optional
+Architecture: arm64
+Platforms: layerscape
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP Aquantia PHY firmware utility runtime files
+ Runtime files for the flexbuild recipe aquantia_fw_util.
+ Utility to program Aquantia PHY firmware on Layerscape platforms.

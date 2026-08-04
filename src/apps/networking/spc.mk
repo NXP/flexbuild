@@ -27,3 +27,9 @@ spc:
 	 cp -af $(spc_S)/source/spc $(spc_PKGROOT)/usr/local/bin
 	 cp -af $(spc_S)/etc $(spc_PKGROOT)/
 	 $(call fbprint_d,"spc")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/networking/spc/debian. Requires 'make spc' to have
+# populated the recipe pkgroot first.
+spc_deb: spc
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/networking/spc

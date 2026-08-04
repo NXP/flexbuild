@@ -22,3 +22,9 @@ gpp_aioptool:
 	 $(MAKE) $(LOG_MUTE)
 	 $(MAKE) install DESTDIR=$(gpp_aioptool_PKGROOT) $(LOG_MUTE)
 	 $(call fbprint_d,"gpp_aioptool")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/networking/gpp_aioptool/debian. Requires 'make gpp_aioptool' to have
+# populated the recipe pkgroot first.
+gpp_aioptool_deb: gpp_aioptool
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/networking/gpp_aioptool

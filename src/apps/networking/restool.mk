@@ -21,3 +21,9 @@ restool:
 	 $(MAKE) $(LOG_MUTE)
 	 $(MAKE) install DESTDIR=$(restool_PKGROOT) $(LOG_MUTE)
 	 $(call fbprint_d,"restool")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/networking/restool/debian. Requires 'make restool' to have
+# populated the recipe pkgroot first.
+restool_deb: restool
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/networking/restool

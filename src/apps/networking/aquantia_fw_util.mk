@@ -21,3 +21,9 @@ aquantia_fw_util:
 	 mkdir -p $(aquantia_fw_util_PKGROOT)/usr/local/bin
 	 cp -f aq-firmware-tool $(aquantia_fw_util_PKGROOT)/usr/local/bin
 	 $(call fbprint_d,"aquantia_fw_util")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/networking/aquantia_fw_util/debian. Requires 'make aquantia_fw_util' to have
+# populated the recipe pkgroot first.
+aquantia_fw_util_deb: aquantia_fw_util
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/networking/aquantia_fw_util

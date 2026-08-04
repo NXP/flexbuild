@@ -53,4 +53,11 @@ fmc: fmlib
 	 install -d $(fmc_PKGROOT)/usr/lib/systemd/system/
 	 install -d $(fmc_PKGROOT)/etc/systemd/system/multi-user.target.wants/
 	 install -m 644 $(FBDIR)/src/system/fmc.service $(fmc_PKGROOT)/usr/lib/systemd/system/
+	 ln -sf /usr/lib/systemd/system/fmc.service $(fmc_PKGROOT)/etc/systemd/system/multi-user.target.wants/fmc.service
 	 $(call fbprint_d,"fmc")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/networking/fmc/debian. Requires 'make fmc' to have
+# populated the recipe pkgroot first.
+fmc_deb: fmc
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/networking/fmc

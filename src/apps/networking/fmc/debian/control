@@ -1,0 +1,11 @@
+Package: fmc
+Version: 1.0
+Section: net
+Priority: optional
+Architecture: arm64
+Platforms: ls014x
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP Frame Manager Configuration tool runtime files
+ Runtime files for the flexbuild recipe fmc.
+ Frame Manager Configuration (FMC) tool for DPAA on Layerscape platforms,
+ including its configuration files and systemd service.

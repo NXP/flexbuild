@@ -1,0 +1,12 @@
+# Runtime payload staged from the recipe pkgroot.
+etc/fmc/config/netpcd.xsd
+etc/fmc/config/hxs_pdl_v3.xml
+etc/fmc/config/private/common/*
+etc/fmc/config/private/ls1043ardb/*
+etc/fmc/config/private/ls1046ardb/*
+etc/fmc/config/shared_mac/*
+etc/systemd/*
+usr/lib/*
+usr/local/lib/*
+usr/local/bin/fmc
+usr/local/fmc/*

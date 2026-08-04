@@ -1,0 +1,10 @@
+Package: spc
+Version: 1.0
+Section: net
+Priority: optional
+Architecture: arm64
+Platforms: layerscape
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP Soft Parser Configuration tool runtime files
+ Runtime files for the flexbuild recipe spc.
+ Soft Parser Configuration (SPC) tool for DPAA2 on Layerscape platforms.

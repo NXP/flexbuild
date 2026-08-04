@@ -9,6 +9,7 @@
 
 $(eval $(call pkg_dirs,libpkcs11,apps/security))
 
+#libpkcs11:
 libpkcs11: secure_obj
 	@$(call download_repo,libpkcs11,apps/security)
 	 $(call patch_apply,libpkcs11,apps/security)
@@ -28,3 +29,9 @@ libpkcs11: secure_obj
 	 mv $(libpkcs11_PKGROOT)/usr/local/app/pkcs11_app $(libpkcs11_PKGROOT)/usr/local/bin
 	 cp -f images/thread_test $(libpkcs11_PKGROOT)/usr/local/bin
 	 $(call fbprint_d,"libpkcs11")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/security/libpkcs11/debian. Requires 'make libpkcs11' to have
+# populated the recipe pkgroot first.
+libpkcs11_deb: libpkcs11
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/security/libpkcs11

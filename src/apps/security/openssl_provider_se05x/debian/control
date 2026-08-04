@@ -1,0 +1,10 @@
+Package: openssl-provider-se05x
+Version: 1.0
+Section: admin
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm,imx8qm,imx91,imx93,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP OpenSSL provider for SE05x runtime files
+ Runtime files for the flexbuild recipe openssl_provider_se05x.
+ OpenSSL provider for the NXP EdgeLock SE05x secure element family.

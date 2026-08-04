@@ -30,3 +30,9 @@ optee_test: optee_client optee_os
 	 mkdir -p $(optee_test_PKGROOT)/usr/lib/tee-supplicant/plugins
 	 cp -f $(optee_test_S)/out/supp_plugin/*.plugin $(optee_test_PKGROOT)/usr/lib/tee-supplicant/plugins/
 	 $(call fbprint_d,"optee_test")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/security/optee_test/debian. Requires 'make optee_test' to have
+# populated the recipe pkgroot first.
+optee_test_deb: optee_test
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/security/optee_test

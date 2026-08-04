@@ -17,8 +17,14 @@ crconf:
 	 sed -i -e 's/CC =/CC ?=/' -e 's/DESTDIR=/DESTDIR?=/' $(crconf_S)/Makefile
 	 cd $(crconf_S)
 	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(crconf_SYSROOT)"
-	 export DESTDIR=$(crconf_PKGROOT)/usr/local
+	 export DESTDIR=$(crconf_PKGROOT)/usr
 	 $(MAKE) clean $(LOG_MUTE)
 	 $(MAKE) $(LOG_MUTE)
 	 $(MAKE) install $(LOG_MUTE)
 	 $(call fbprint_d,"crconf")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/security/crconf/debian. Requires 'make crconf' to have
+# populated the recipe pkgroot first.
+crconf_deb: crconf
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/security/crconf

@@ -1,0 +1,10 @@
+Package: imx-smw
+Version: 5.4
+Section: admin
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm,imx8qm,imx91,imx93,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX Security Middleware Library runtime files
+ Runtime files for the flexbuild recipe imx_smw.
+ i.MX Security Middleware Library (SMW) and its OP-TEE trusted application.

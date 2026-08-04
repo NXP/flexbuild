@@ -42,3 +42,9 @@ imx_secure_enclave: openssl mbedtls
 		DESTDIR=$(imx_secure_enclave_PKGROOT) \
 		install_tests $(LOG_MUTE)
 	$(call fbprint_d,"imx_secure_enclave")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/security/imx_secure_enclave/debian. Requires 'make imx_secure_enclave' to have
+# populated the recipe pkgroot first.
+imx_secure_enclave_deb: imx_secure_enclave
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/security/imx_secure_enclave

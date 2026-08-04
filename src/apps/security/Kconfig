@@ -14,27 +14,28 @@ if APP_SECURITY
 config SEC_CRCONF
 	bool "CrConf - Linux crypto layer configuraton tool"
 	default y
+	depends on SOC_LS
 	help
 	  Cryptographic configuration tool
 
 config SEC_CST
 	bool "Code Signing Tool"
 	default y
-	depends on PLATFORM_LS && SECURE_BOOT
+	depends on SOC_LS && SECURE_BOOT
 	help
 	  NXP Code Signing Tool for secure boot
 
 config SEC_ECC_EXAMPLE
 	bool "ECC cryptography examples"
 	default y
-	depends on PLATFORM_IMX && SEC_OPENSSL
+	depends on SOC_IMX && SEC_OPENSSL
 	help
 	  Elliptic Curve Cryptography example applications
 
 config SEC_IMX_SECURE_ENCLAVE
 	bool "i.MX Secure Enclave"
 	default y
-	depends on (SOC_IMX93 || SOC_IMX95) && SEC_OPENSSL && SEC_MBEDTLS
+	depends on (SOC_IMX91 || SOC_IMX93 || SOC_IMX95) && SEC_OPENSSL && SEC_MBEDTLS
 	help
 	  i.MX Secure Enclave firmware and libraries
 
@@ -48,14 +49,14 @@ config SEC_IMX_SMW
 config SEC_KEYCTL_CAAM
     bool "CAAM keyctl utility"
     default y
-    depends on SEC_OPENSSL
+    depends on (SOC_IMX8 || SOC_LS) && SEC_OPENSSL
     help
       Key control utility for CAAM (Cryptographic Acceleration and Assurance Module)
 
 config SEC_LIBPKCS11
 	bool "PKCS#11 cryptographic library"
 	default y
-	depends on PLATFORM_LS && OPTEE && SEC_SECURE_OBJ && SEC_OPENSSL
+	depends on SOC_LS && OPTEE && SEC_SECURE_OBJ && SEC_OPENSSL
 	help
 	  PKCS#11 Cryptographic Token Interface library
 
@@ -73,8 +74,8 @@ config SEC_OPENSSL
 
 config SEC_OPENSSL_PROVIDER_SE05X
 	bool "OpenSSL provider for SE05x secure element"
-	default n
-	depends on PLATFORM_IMX && SEC_OPENSSL
+	default y
+	depends on SOC_IMX && SEC_OPENSSL
 	help
 	  OpenSSL provider for NXP SE05x secure element
 

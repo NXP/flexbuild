@@ -1,0 +1,9 @@
+Package: crconf
+Version: 0.4
+Section: admin
+Priority: optional
+Architecture: arm64
+Platforms: layerscape
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX crconf runtime files
+ Runtime files for the flexbuild recipe crconf.

@@ -19,3 +19,9 @@ keyctl_caam: openssl
 	 export OPENSSL_PATH=$(openssl_S)
 	 $(MAKE) CC="$(CROSS_COMPILE)gcc --sysroot=$(keyctl_caam_SYSROOT)" DESTDIR=$(keyctl_caam_PKGROOT) install $(LOG_MUTE)
 	 $(call fbprint_d,"keyctl_caam")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/security/keyctl_caam/debian. Requires 'make keyctl_caam' to have
+# populated the recipe pkgroot first.
+keyctl_caam_deb: keyctl_caam
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/security/keyctl_caam

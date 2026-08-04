@@ -1,0 +1,5 @@
+# Runtime payload staged from the recipe pkgroot.
+etc/*
+usr/lib/*.so*
+usr/lib/optee_armtz/*
+usr/bin/*

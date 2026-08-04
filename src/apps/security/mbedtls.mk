@@ -43,3 +43,9 @@ mbedtls:
 	find $(mbedtls_PKGROOT)/usr/lib/mbedtls/ptest/tests/ -type f -name "*.c" -delete
 	cp -af framework/data_files $(mbedtls_PKGROOT)/usr/lib/mbedtls/ptest/framework/
 	$(call fbprint_d,"mbedtls")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/security/mbedtls/debian. Requires 'make mbedtls' to have
+# populated the recipe pkgroot first.
+mbedtls_deb: mbedtls
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/security/mbedtls

@@ -32,3 +32,9 @@ openssl: cryptodev_linux
 	 rm -rf $(openssl_PKGROOT)/usr/lib/ssl/private
 	 ln -sf engines-3/devcrypto.so $(openssl_PKGROOT)/usr/lib/libcryptodev.so
 	 $(call fbprint_d,"OpenSSL")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/security/openssl/debian. Requires 'make openssl' to have
+# populated the recipe pkgroot first.
+openssl_deb: openssl
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/security/openssl

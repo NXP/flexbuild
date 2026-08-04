@@ -1,0 +1,10 @@
+Package: openssl
+Version: 3.5.6
+Section: admin
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm,imx8qm,imx91,imx93,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX openssl runtime files
+ Runtime files for the flexbuild recipe openssl.
+ Corresponds to the yocto package openssl.

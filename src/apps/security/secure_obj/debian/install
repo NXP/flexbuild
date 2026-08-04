@@ -1,0 +1,6 @@
+# Runtime payload staged from the recipe pkgroot.
+usr/lib/optee_armtz/*
+usr/lib/aarch64-linux-gnu/openssl-1.0.0/engines/*.so*
+usr/local/lib/*.so*
+usr/local/bin/*
+usr/lib/modules/6.18.20/updates/securekeydev.ko

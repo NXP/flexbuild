@@ -1,0 +1,10 @@
+Package: libpkcs11
+Version: 1.0
+Section: admin
+Priority: optional
+Architecture: arm64
+Platforms: ls
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP PKCS#11 cryptographic library runtime files
+ Runtime files for the flexbuild recipe libpkcs11.
+ PKCS#11 Cryptographic Token Interface library and example applications.

@@ -1,0 +1,4 @@
+# Runtime payload staged from the recipe pkgroot.
+usr/local/app/*
+usr/local/bin/*
+usr/local/lib/*.so*

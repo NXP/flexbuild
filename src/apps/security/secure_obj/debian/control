@@ -1,0 +1,11 @@
+Package: secure-obj
+Version: 1.0
+Section: admin
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm,imx8qm,imx91,imx93,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP Secure Object library runtime files
+ Runtime files for the flexbuild recipe secure_obj.
+ Secure Object library, OpenSSL engine, trusted applications and helper
+ binaries for trusted-application-backed key storage.

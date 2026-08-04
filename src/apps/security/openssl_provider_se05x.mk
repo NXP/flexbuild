@@ -38,3 +38,9 @@ openssl_provider_se05x:
 	 cmake --build $(openssl_provider_se05x_B) --target all $(LOG_MUTE)
 	 DESTDIR=$(openssl_provider_se05x_PKGROOT) cmake --install $(openssl_provider_se05x_B) --prefix /usr $(LOG_MUTE)
 	 $(call fbprint_d,"openssl_provider_se05x")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/security/openssl_provider_se05x/debian. Requires 'make openssl_provider_se05x' to have
+# populated the recipe pkgroot first.
+openssl_provider_se05x_deb: openssl_provider_se05x
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/security/openssl_provider_se05x

@@ -12,6 +12,10 @@ ifdef CONFIG_PLATFORM_IMX
 
 ifeq ($(CONFIG_SOC_IMX8MP),y)
 	OPTEE_BRD = mx8mpevk
+else ifeq ($(CONFIG_SOC_IMX8MM),y)
+	OPTEE_BRD = mx8mmevk
+else ifeq ($(CONFIG_SOC_IMX8QM),y)
+	OPTEE_BRD = mx8qmmek
 else ifeq ($(CONFIG_SOC_IMX91),y)
 	OPTEE_BRD = mx91evk
 else ifeq ($(CONFIG_SOC_IMX93),y)
@@ -45,3 +49,9 @@ optee_os:
 		 cp -f out/arm-plat-imx/export-ta_arm64/ta/*.ta $(optee_os_PKGROOT)/usr/lib/optee_armtz/
 	fi
 	$(call fbprint_d,"optee_os")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/security/optee_os/debian. Requires 'make optee_os' to have
+# populated the recipe pkgroot first.
+optee_os_deb: optee_os
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/security/optee_os

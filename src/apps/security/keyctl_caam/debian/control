@@ -1,0 +1,9 @@
+Package: keyctl-caam
+Version: 1.0
+Section: admin
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm,imx8qm,ls
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX keyctl-caam runtime files
+ Runtime files for the flexbuild recipe keyctl_caam.

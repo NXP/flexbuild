@@ -36,7 +36,7 @@ secure_obj: optee_os optee_client openssl
 	 export OPTEE_CLIENT_EXPORT=$(secure_obj_SYSROOT)/usr
 	 export KERNEL_SRC=$(KERNEL_PATH)
 	 export KERNEL_BUILD=$$kerneloutdir
-	 export INSTALL_MOD_PATH=$(secure_obj_PKGROOT)
+	 export INSTALL_MOD_PATH=$(secure_obj_PKGROOT)/usr
 	 export SECURE_STORAGE_PATH=$(secure_obj_S)/secure_storage_ta/ta
 	 export OPENSSL_PATH=$(openssl_S)
 	 mkdir -p $(secure_obj_PKGROOT)/usr/local/secure_obj/$(KERNEL_BRANCH)
@@ -50,3 +50,9 @@ secure_obj: optee_os optee_client openssl
 	 cp -f images/{*_app,mp_verify} $(secure_obj_PKGROOT)/usr/local/bin
 	 cp -af securekey_lib/include/* $(secure_obj_PKGROOT)/usr/local/include
 	 $(call fbprint_d,"secure_obj")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/security/secure_obj/debian. Requires 'make secure_obj' to have
+# populated the recipe pkgroot first.
+secure_obj_deb: secure_obj
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/security/secure_obj

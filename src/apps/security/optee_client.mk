@@ -24,3 +24,9 @@ optee_client:
 	 $(MAKE) ARCH=arm64 CFLAGS="-I$(optee_client_SYSROOT)/usr/include/uuid" $(LOG_MUTE)
 	 $(MAKE) ARCH=arm64 install DESTDIR=$(optee_client_PKGROOT) $(LOG_MUTE) || :
 	 $(call fbprint_d,"optee_client")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/security/optee_client/debian. Requires 'make optee_client' to have
+# populated the recipe pkgroot first.
+optee_client_deb: optee_client
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/security/optee_client

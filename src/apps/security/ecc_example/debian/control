@@ -1,0 +1,9 @@
+Package: ecc-example
+Version: 04.07.01
+Section: admin
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm,imx8qm,imx91,imx93,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX ecc-example runtime files
+ Runtime files for the flexbuild recipe ecc_example.

@@ -1,0 +1,4 @@
+# Runtime payload staged from the recipe pkgroot.
+usr/lib/*.so*
+usr/lib/aarch64-linux-gnu/*.so*
+usr/bin/*

@@ -29,3 +29,9 @@ ecc_example:
 	 DESTDIR=$(ecc_example_PKGROOT) cmake --install $(ecc_example_B) --prefix /usr $(LOG_MUTE)
 	 install -m 0755 $(ecc_example_B)/ex_ecc $(ecc_example_PKGROOT)/usr/bin/
 	 $(call fbprint_d,"ecc_example")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/security/ecc_example/debian. Requires 'make ecc_example' to have
+# populated the recipe pkgroot first.
+ecc_example_deb: ecc_example
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/security/ecc_example

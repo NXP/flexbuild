@@ -27,8 +27,7 @@ config UTILS_IMX_FIRMWARE
 
 config UTILS_IMX_TEST
 	bool "i.MX test utilities"
-	default n
-	depends on SOC_IMX8
+	default y
 	help
 	  Test utilities and unit tests for i.MX platforms
 
@@ -49,7 +48,7 @@ endif # PLATFORM_IMX
 config UTILS_FIRMWARE_IMX
 	bool "i.MX system firmware package"
 	default y
-	depends on PLATFORM_IMX || SOC_LS1028ARDB
+	depends on SOC_IMX || SOC_LS1028ARDB
 	help
 	  Firmware binaries for i.MX platforms (HDMI, VPU, etc.)
 

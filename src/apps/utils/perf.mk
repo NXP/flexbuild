@@ -39,3 +39,9 @@ perf:
 	 cp -f $(KOUTDIR)/tools/perf/perf $(perf_PKGROOT)/usr/bin/
 	 $(call fbprint_d,"kernel tools/perf")
 
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/utils/perf/debian. Requires 'make perf' to have
+# populated the recipe pkgroot first.
+perf_deb: perf
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/utils/perf

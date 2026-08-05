@@ -42,3 +42,9 @@ firmwared:
 	 install -m 0644 $(FBDIR)/src/system/firmwared.service $(firmwared_PKGROOT)/usr/lib/systemd/system/
 	 ln -sf /usr/lib/systemd/system/firmwared.service $(firmwared_PKGROOT)/etc/systemd/system/multi-user.target.wants/firmwared.service
 	 $(call fbprint_d,"firmwared")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/utils/firmwared/debian. Requires 'make firmwared' to have
+# populated the recipe pkgroot first.
+firmwared_deb: firmwared
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/utils/firmwared

@@ -1,0 +1,9 @@
+Package: mcore-demo
+Version: 1.0
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm,imx8qm,imx93,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX mcore-demo runtime files
+ Runtime files for the flexbuild recipe mcore_demo.

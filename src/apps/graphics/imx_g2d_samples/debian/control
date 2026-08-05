@@ -8,4 +8,3 @@ Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP i.MX imx-g2d-samples runtime files
  Runtime files for the flexbuild recipe imx_g2d_samples.
  Corresponds to the yocto package imx-g2d-samples.
-Depends: @DEPENDS_EXTRA@

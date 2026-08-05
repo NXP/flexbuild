@@ -7,4 +7,3 @@ Platforms: imx8qm,imx95
 Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP i.MX imx-dpu-g2d runtime files
  Runtime files for the flexbuild recipe imx_dpu_g2d.
-Depends: @DEPENDS_EXTRA@

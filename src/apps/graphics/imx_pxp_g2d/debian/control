@@ -1,4 +1,4 @@
-Package: imx-pxp-g2d
+Package: imx-pxp-g2d-imx93
 Version: 2.5
 Section: libs
 Priority: optional

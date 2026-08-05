@@ -103,7 +103,7 @@ create_composite_firmware() {
 
             # Write image to firmware if file exists
             if [ -n "${img_file}" ] && [ -e "$FBOUTDIR/${img_file}" ]; then
-                echo " Writing ${img_offset} <---> ${FBOUTDIR##*/}/${img_file}"
+                log_mute echo " Writing ${img_offset} <---> ${FBOUTDIR##*/}/${img_file}"
 
                 target_offset=${img_offset}
                 # Adjust offset for SD/eMMC boot media (skipping MBR/partition table area)

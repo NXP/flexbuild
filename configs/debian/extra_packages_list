@@ -423,8 +423,9 @@ imx_dev=(
     # DBus (perf tool)
     libdbus-1-dev
 
-    # XML / JSON / config (imx_isp: tinyxml2/jsoncpp; tsntool: cjson/libnl)
-    libtinyxml2-dev libjsoncpp-dev libcjson-dev
+    # XML / JSON / config (imx_isp: tinyxml2/jsoncpp; tsntool: cjson/libnl;
+    # imx_smw: json-c)
+    libtinyxml2-dev libjsoncpp-dev libcjson-dev libjson-c-dev
     libnl-3-dev libnl-genl-3-dev
 
     # System / udev / input (weston)

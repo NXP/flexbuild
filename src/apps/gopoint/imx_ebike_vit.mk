@@ -8,7 +8,6 @@ $(eval $(call pkg_dirs,imx_ebike_vit,apps/gopoint))
 
 imx_ebike_vit:
 	@$(call download_repo,imx_ebike_vit,apps/gopoint,git)
-	 $(call patch_apply,imx_ebike_vit,apps/gopoint)
 	 $(call pkg_make_sysroot,imx_ebike_vit)
 	 $(call pkg_prepare_build,imx_ebike_vit)
 	 $(call fbprint_b,"imx_ebike_vit")
@@ -27,3 +26,9 @@ imx_ebike_vit:
 	 install -d -m 755 $(imx_ebike_vit_PKGROOT)$(EBIKE_DIR)
 	 cp -af ebike-vit-deploy/* $(imx_ebike_vit_PKGROOT)$(EBIKE_DIR)/
 	 $(call fbprint_d,"imx_ebike_vit")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/gopoint/imx_ebike_vit/debian. Requires 'make imx_ebike_vit' to have
+# populated the recipe pkgroot first.
+imx_ebike_vit_deb: imx_ebike_vit
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/gopoint/imx_ebike_vit

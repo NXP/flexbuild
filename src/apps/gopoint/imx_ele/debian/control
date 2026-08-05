@@ -1,0 +1,9 @@
+Package: imx-ele
+Version: 6.18.20
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx93
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX imx-ele runtime files
+ Runtime files for the flexbuild recipe imx_ele.

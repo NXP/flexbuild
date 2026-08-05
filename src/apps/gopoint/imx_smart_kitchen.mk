@@ -38,7 +38,12 @@ imx_smart_kitchen:
 
 	 rm -rf smart-kitchen-deploy
 	 $(MAKE) $(LOG_MUTE)
-
 	 install -d -m 755 $(imx_smart_kitchen_PKGROOT)$(SMART_KITCHEN_DIR)
 	 cp -af smart-kitchen-deploy/* $(imx_smart_kitchen_PKGROOT)$(SMART_KITCHEN_DIR)
 	 $(call fbprint_d,"imx_smart_kitchen")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/gopoint/imx_smart_kitchen/debian. Requires 'make imx_smart_kitchen' to have
+# populated the recipe pkgroot first.
+imx_smart_kitchen_deb: imx_smart_kitchen
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/gopoint/imx_smart_kitchen

@@ -35,7 +35,7 @@ config GP_IMX_DEMOS_LIST
 config GP_IMX_EBIKE_VIT
 	bool "i.MX E-bike VIT demo"
 	default y
-	depends on SOC_IMX8 || SOC_IMX95 || SOC_IMX93
+	depends on SOC_IMX8M || SOC_IMX93
 	#depends on GP_NXP_AFE
 	#depends on GP_IMX_VOICEUI
 	help
@@ -58,14 +58,14 @@ config GP_IMX_NNSTREAMER_EXAMPLES
 config GP_IMX_SMART_FITNESS
 	bool "i.MX Smart Fitness demo"
 	default y
-	depends on (SOC_IMX93 || SOC_IMX8M) && ML_TFLITE && ML_NNSTREAMER
+	depends on (SOC_IMX93 || SOC_IMX8MP) && ML_TFLITE && ML_NNSTREAMER
 	help
 	  Smart fitness tracking demonstration
 
 config GP_IMX_SMART_KITCHEN
 	bool "i.MX Smart Kitchen demo"
 	default y
-	depends on SOC_IMX8M || SOC_IMX95 || SOC_IMX93
+	depends on SOC_IMX8M || SOC_IMX93
 	#depends on GP_IMX_VOICEUI
 	help
 	  Smart kitchen assistant demonstration

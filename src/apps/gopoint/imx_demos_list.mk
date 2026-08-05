@@ -17,3 +17,9 @@ imx_demos_list:
 	 install -d -m 777 $(imx_demos_list_PKGROOT)/$(GPNT_APPS_FOLDER)
 	 cp -af * $(imx_demos_list_PKGROOT)/$(GPNT_APPS_FOLDER)/
 	 $(call fbprint_d,"imx_demos_list")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/gopoint/imx_demos_list/debian. Requires 'make imx_demos_list' to have
+# populated the recipe pkgroot first.
+imx_demos_list_deb: imx_demos_list
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/gopoint/imx_demos_list

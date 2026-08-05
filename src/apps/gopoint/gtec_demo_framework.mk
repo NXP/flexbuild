@@ -47,12 +47,8 @@ gtec_demo_framework: $(DEP_GTEC)
 	 # onto the multiarch path in this private recipe-sysroot so both locations
 	 # provide the viv library.
 	 if [ -f $(gtec_demo_framework_SYSROOT)/usr/lib/libgbm.so.1.0.0 ]; then \
-	     cp -af $(gtec_demo_framework_SYSROOT)/usr/lib/libgbm.so.1.0.0 $(gtec_demo_framework_SYSROOT)/usr/lib/aarch64-linux-gnu/libgbm.so.1.0.0 ; \
-	     ln -sf libgbm.so.1.0.0 $(gtec_demo_framework_SYSROOT)/usr/lib/aarch64-linux-gnu/libgbm.so.1 ; \
-	     ln -sf libgbm.so.1.0.0 $(gtec_demo_framework_SYSROOT)/usr/lib/aarch64-linux-gnu/libgbm.so ; \
+	     ln -sfn ../libgbm.so.1.0.0 $(gtec_demo_framework_SYSROOT)/usr/lib/aarch64-linux-gnu/libgbm.so.1.0.0; \
 	 fi
-
-
 	 cd $(gtec_demo_framework_S)
 	 source ./prepare.sh && export DESTDIR=''
 	 # *DESTDIR* is for compiling, it is not the *DESTDIR* of flexbuild
@@ -68,3 +64,9 @@ gtec_demo_framework: $(DEP_GTEC)
 	 done
 	 [ -f $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner.bak ] && mv $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner.bak $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner || true
 	 $(call fbprint_d,"gtec_demo_framework")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/gopoint/gtec_demo_framework/debian. Requires 'make gtec_demo_framework' to have
+# populated the recipe pkgroot first.
+gtec_demo_framework_deb: gtec_demo_framework
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/gopoint/gtec_demo_framework

@@ -1,0 +1,10 @@
+Package: imx-nnstreamer-examples
+Version: 6.18.20
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx8mm,imx8qm,imx91,imx93,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX imx-nnstreamer-examples runtime files
+ Runtime files for the flexbuild recipe imx_nnstreamer_examples.
+ Corresponds to the yocto package imx-nnstreamer-examples.

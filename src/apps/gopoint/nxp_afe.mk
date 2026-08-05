@@ -30,3 +30,9 @@ nxp_afe: alsa_lib
 	 install -m 0644 deploy_afe/TODO.md    $(nxp_afe_PKGROOT)/unit_tests/nxp-afe
 	 install -m 0755 deploy_afe/UAC_VCOM_composite.sh  $(nxp_afe_PKGROOT)/unit_tests/nxp-afe
 	 $(call fbprint_d,"imx_afe")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/gopoint/nxp_afe/debian. Requires 'make nxp_afe' to have
+# populated the recipe pkgroot first.
+nxp_afe_deb: nxp_afe
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/gopoint/nxp_afe

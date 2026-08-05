@@ -36,3 +36,9 @@ imx_smart_fitness: gstreamer gst_plugins_base nnstreamer
 	 mkdir -p $(imx_smart_fitness_PKGROOT)/$(IMX_SMART_FITNESS_DIR)
 	 install -m 0755 $(imx_smart_fitness_B)/src/imx-smart-fitness $(imx_smart_fitness_PKGROOT)/$(IMX_SMART_FITNESS_DIR)
 	 $(call fbprint_d,"imx_smart_fitness")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/gopoint/imx_smart_fitness/debian. Requires 'make imx_smart_fitness' to have
+# populated the recipe pkgroot first.
+imx_smart_fitness_deb: imx_smart_fitness
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/gopoint/imx_smart_fitness

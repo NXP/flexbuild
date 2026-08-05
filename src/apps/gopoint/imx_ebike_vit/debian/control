@@ -1,0 +1,10 @@
+Package: imx-ebike-vit
+Version: 6.18.20
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp, imx8mm, imx93
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX imx-ebike-vit runtime files
+ Runtime files for the flexbuild recipe imx_ebike_vit.
+ Corresponds to the yocto package imx-ebike.

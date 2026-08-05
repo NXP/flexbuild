@@ -1,0 +1,10 @@
+Package: imx-smart-kitchen
+Version: 6.18.20
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx93
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP i.MX imx-smart-kitchen runtime files
+ Runtime files for the flexbuild recipe imx_smart_kitchen.
+ Corresponds to the yocto package imx-smart-kitchen.

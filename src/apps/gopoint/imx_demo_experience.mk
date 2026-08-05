@@ -30,6 +30,12 @@ imx_demo_experience:
 	 $(MAKE) install $(LOG_MUTE)
 	 mkdir -p $(imx_demo_experience_PKGROOT)/usr/bin
 	 mv $(imx_demo_experience_PKGROOT)/opt/demoexperience/bin/demoexperience $(imx_demo_experience_PKGROOT)/usr/bin/
-	 rm -rf $(imx_demo_experience_PKGROOT)/opt/demoexperience
+	 rm -rf $(imx_demo_experience_PKGROOT)/opt
 	 ln -sf demoexperience $(imx_demo_experience_PKGROOT)/usr/bin/gopoint
 	 $(call fbprint_d,"imx_demo_experience")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/gopoint/imx_demo_experience/debian. Requires 'make imx_demo_experience' to have
+# populated the recipe pkgroot first.
+imx_demo_experience_deb: imx_demo_experience
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/gopoint/imx_demo_experience

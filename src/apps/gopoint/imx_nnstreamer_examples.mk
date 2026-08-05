@@ -16,7 +16,6 @@ imx_nnstreamer_examples: gstreamer gst_plugins_base libdrm tflite flatbuffers gs
 	@$(call download_repo,imx_nnstreamer_examples,apps/gopoint)
 	 $(call patch_apply,imx_nnstreamer_examples,apps/gopoint)
 	 $(call pkg_make_sysroot,imx_nnstreamer_examples,gstreamer gst_plugins_base libdrm tflite flatbuffers gst_plugins_good)
-
 	 $(call pkg_prepare_build,imx_nnstreamer_examples)
 	 $(call fbprint_b,"imx_nnstreamer_examples")
 	 cd $(imx_nnstreamer_examples_S)
@@ -55,3 +54,9 @@ imx_nnstreamer_examples: gstreamer gst_plugins_base libdrm tflite flatbuffers gs
 	 cp -af $(imx_nnstreamer_examples_B)/mixed-demos/example_face_and_pose_detection_tflite $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/pose_face/
 	 cp -af $(imx_nnstreamer_examples_B)/semantic-segmentation/example_segmentation_deeplab_v3_tflite $(imx_nnstreamer_examples_PKGROOT)/$(IMX_NNSTREANER_DIR)/semantic_segmentation/
 	 $(call fbprint_d,"imx_nnstreamer_examples")
+
+# Package the built runtime into a Debian .deb using the control dir under
+# src/apps/gopoint/imx_nnstreamer_examples/debian. Requires 'make imx_nnstreamer_examples' to have
+# populated the recipe pkgroot first.
+imx_nnstreamer_examples_deb: imx_nnstreamer_examples
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/gopoint/imx_nnstreamer_examples

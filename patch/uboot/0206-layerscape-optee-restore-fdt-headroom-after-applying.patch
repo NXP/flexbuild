@@ -1,0 +1,48 @@
+From 69bee8cbf46f550032cb02394bdcf861b14c3645 Mon Sep 17 00:00:00 2001
+From: Andy Tang <andy.tang@nxp.com>
+Date: Thu, 6 Aug 2026 00:09:25 -0700
+Subject: [PATCH 3/3] layerscape: optee: restore fdt headroom after applying
+ overlay
+
+When CONFIG_OPTEE is enabled on Layerscape boards, ft_add_optee_overlay()
+applies the OP-TEE device-tree overlay to the kernel FDT and then calls
+fdt_pack(). fdt_pack() shrinks the blob to its exact used size, which
+discards the CONFIG_SYS_FDT_PAD free space that boot_relocate_fdt() had
+reserved at the end of the FDT.
+
+Later in the bootm flow fdt_initrd() inserts a memory reservation for the
+ramdisk (fdt_add_mem_rsv) and writes the linux,initrd-start/-end
+properties into /chosen. Without any spare space in the packed blob these
+operations fail with:
+
+    fdt_initrd: FDT_ERR_NOSPACE
+     - must RESET the board to recover.
+
+This only happens on OP-TEE builds because the overlay path is the only
+caller of fdt_pack() in the FDT fixup sequence.
+
+Re-open the blob with extra headroom after packing so the subsequent
+fixups have room to grow. SZ_64K is comfortably larger than the initrd
+reservation plus the /chosen properties and keeps the FDT well within the
+region that boot_relocate_fdt() already allocated.
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+ arch/arm/cpu/armv8/fsl-layerscape/dt_optee.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/arch/arm/cpu/armv8/fsl-layerscape/dt_optee.c b/arch/arm/cpu/armv8/fsl-layerscape/dt_optee.c
+index 3345e6d61f1..44ff9559a62 100644
+--- a/arch/arm/cpu/armv8/fsl-layerscape/dt_optee.c
++++ b/arch/arm/cpu/armv8/fsl-layerscape/dt_optee.c
+@@ -31,6 +31,7 @@ int ft_add_optee_overlay(void *fdt, struct bd_info *bd)
+ 			if (ret == 0) {
+ 				debug("Overlay applied with success");
+ 				fdt_pack(fdt);
++				fdt_open_into(fdt, fdt, fdt_totalsize(fdt) + SZ_64K);
+ 			}
+ 		} else {
+ 			printf("DTB overlay not present, exiting without applying\n");
+-- 
+2.43.0
+

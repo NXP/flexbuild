@@ -1,7 +1,7 @@
-From 3afff068631e9fabba75cdafdc4a4326c3aa642f Mon Sep 17 00:00:00 2001
-From: Yuantian Tang <andy.tang@nxp.com>
-Date: Mon, 17 Nov 2025 22:30:48 -0800
-Subject: [PATCH] Enable bootflow advanced feature
+From 0161a68b64b4eb07f6b811e66d3efb8869fff187 Mon Sep 17 00:00:00 2001
+From: Andy Tang <andy.tang@nxp.com>
+Date: Thu, 6 Aug 2026 00:06:51 -0700
+Subject: [PATCH 2/3] Enable bootflow advanced feature
 
 Signed-off-by: Andy Tang <andy.tang@nxp.com>
 ---
@@ -10,37 +10,37 @@ Signed-off-by: Andy Tang <andy.tang@nxp.com>
  2 files changed, 5 insertions(+), 1 deletion(-)
 
 diff --git a/arch/arm/mach-imx/imx8/Kconfig b/arch/arm/mach-imx/imx8/Kconfig
-index f274b7819b2..686dec84853 100644
+index 4de99b5f412..6ad7a342dd0 100644
 --- a/arch/arm/mach-imx/imx8/Kconfig
 +++ b/arch/arm/mach-imx/imx8/Kconfig
-@@ -34,6 +34,8 @@ config IMX8QM
+@@ -36,6 +36,8 @@ config IMX8QM
  	select SUPPORT_SPL
  	select LMB_ARCH_MEM_MAP
  	select SPL_RECOVER_DATA_SECTION if SPL
-+	imply BOOTSTD_FULL
-+	imply BOOTSTD_BOOTCOMMAND
++    imply BOOTSTD_FULL
++    imply BOOTSTD_BOOTCOMMAND
  	bool
  
  config IMX8QXP
 diff --git a/include/configs/imx8qm_mek.h b/include/configs/imx8qm_mek.h
-index 30d8685d19b..a1facaf1869 100644
+index 014e8c9edad..337fff588a6 100644
 --- a/include/configs/imx8qm_mek.h
 +++ b/include/configs/imx8qm_mek.h
 @@ -83,6 +83,8 @@
  	"cntr_addr=0x98000000\0"			\
  	"cntr_file=os_cntr_signed.bin\0" \
  	"boot_fdt=try\0" \
-+	"fdtfile=imx8qm-mek.dtb\0" \
-+	"fdt_addr_r=0x83000000\0" \
++    "fdtfile=imx8qm-mek.dtb\0" \
++    "fdt_addr_r=0x83000000\0" \
  	FDT_FILE \
- 	"mmcdev="__stringify(CONFIG_SYS_MMC_ENV_DEV)"\0" \
+ 	"mmcdev="__stringify(CONFIG_ENV_MMC_DEVICE_INDEX)"\0" \
  	"mmcpart=1\0" \
 @@ -90,7 +92,7 @@
  	"mmcautodetect=yes\0" \
  	"mmcargs=setenv bootargs console=${console},${baudrate} earlycon root=${mmcroot} " \
  		"cpufreq.default_governor=SCHEDUTIL\0" \
 -	"loadbootscript=fatload mmc ${mmcdev}:${mmcpart} ${loadaddr} ${script};\0" \
-+	"loadbootscript=ext4load mmc ${mmcdev}:${mmcpart} ${loadaddr} ${script};\0" \
++    "loadbootscript=ext4load mmc ${mmcdev}:${mmcpart} ${loadaddr} ${script};\0" \
  	"bootscript=echo Running bootscript from mmc ...; " \
  		"source\0" \
  	"loadimage=fatload mmc ${mmcdev}:${mmcpart} ${loadaddr} ${image}\0" \

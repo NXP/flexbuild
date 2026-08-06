@@ -136,7 +136,7 @@ config KEEP_GIT
 
 config OPTEE
 	bool "Enable OPTEE feature"
-	default n
+	default y
 	help
 	  Use Open Portable Trusted Execution Environment(OPTEE)
 	  designed to run secure code alongside a normal operating system

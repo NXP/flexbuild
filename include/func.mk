@@ -31,7 +31,7 @@ BOOT_DEPS += $(if $(filter y,$(CONFIG_PLATFORM_LS)),$(if $(filter y,$(CONFIG_SEC
 boot: $(KERNEL_IMAGE) distroscr $(BOOT_DEPS)
 	@/bin/bash -e $(FBDIR)/tools/create_bootpartition
 
-merge-apps:
+merge-apps: rfs-runtime
 	@$(BLD) merge-apps
 
 host-dep:

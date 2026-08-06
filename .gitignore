@@ -5,6 +5,7 @@ logs
 uuu
 configs/.sdk.cfg
 configs/.repo_pool
+tools/__pycache__/
 dl
 tmp
 .bash*

@@ -28,3 +28,9 @@ nxp_wlan_bt: $(KERNEL_IMAGE)
 		BINDIR=$(nxp_wlan_bt_PKGROOT)/lib/modules/"$$krelease"/updates $(LOG_MUTE)
 	 rm -f $(nxp_wlan_bt_PKGROOT)/lib/modules/"$$krelease"/updates/README
 	 $(call fbprint_d,"nxp_wlan_bt")
+
+# Package the built kernel modules into a Debian .deb using the control dir under
+# src/linux/nxp_wlan_bt/debian. Requires 'make nxp_wlan_bt' to have
+# populated the recipe pkgroot first.
+nxp_wlan_bt_deb: nxp_wlan_bt
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/nxp_wlan_bt

@@ -1,0 +1,10 @@
+Package: cryptodev-linux-@PLATFORM@
+Version: 6.18.20
+Section: kernel
+Priority: optional
+Architecture: arm64
+Platforms: imx
+Maintainer: NXP <lauren.post@nxp.com>
+Description: cryptodev-linux out-of-tree kernel module
+ Loadable kernel module (cryptodev.ko) providing the /dev/crypto device
+ interface, built out-of-tree against the flexbuild kernel.

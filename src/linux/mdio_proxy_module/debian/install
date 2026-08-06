@@ -1,0 +1,5 @@
+# Runtime payload staged from the recipe pkgroot (Yocto ${D}).
+# mdio_proxy_module.mk copies mdio-proxy.ko under
+# lib/modules/<kernel.release>/kernel/drivers/net/mdio.
+# The kernel.release directory is dynamic, so glob it.
+lib/modules/*/kernel/drivers/net/mdio/mdio-proxy.ko

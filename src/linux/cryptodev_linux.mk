@@ -23,3 +23,9 @@ cryptodev_linux: $(KERNEL_IMAGE)
 	 $(MAKE) install KERNEL_DIR=$(KERNEL_PATH) O=$(KOUTDIR) INSTALL_MOD_PATH=$(cryptodev_linux_PKGROOT) \
 		-C $(cryptodev_linux_S) $(LOG_MUTE)
 	 $(call fbprint_d,"cryptodev_linux")
+
+# Package the built kernel module into a Debian .deb using the control dir under
+# src/linux/cryptodev_linux/debian. Requires 'make cryptodev_linux' to have
+# populated the recipe pkgroot first.
+cryptodev_linux_deb: cryptodev_linux
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/cryptodev_linux $(socfamily)

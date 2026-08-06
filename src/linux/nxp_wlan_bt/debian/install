@@ -1,0 +1,5 @@
+# Runtime payload staged from the recipe pkgroot (Yocto ${D}).
+# nxp_wlan_bt.mk builds the modules into
+# lib/modules/<kernel.release>/updates (BINDIR).
+# The kernel.release directory is dynamic, so glob it.
+lib/modules/*/updates/*.ko

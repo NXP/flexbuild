@@ -34,3 +34,10 @@ include $(FBDIR)/src/linux/linux.mk
 .PHONY: linux-modules
 linux-modules: $(LINUX_MODULES-y)
 	@$(call fbprint_d,"linux-modules")
+
+# Package all enabled kernel modules into Debian .deb packages by invoking each
+# enabled module's own <module>_deb target.
+.PHONY: linux-modules_deb
+linux-modules_deb: $(addsuffix _deb,$(LINUX_MODULES-y))
+	@$(call fbprint_d,"linux-modules_deb")
+

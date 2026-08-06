@@ -23,3 +23,9 @@ mdio_proxy_module: $(KERNEL_IMAGE)
 	 mkdir -p $(mdio_proxy_module_PKGROOT)/lib/modules/"$$krelease"/kernel/drivers/net/mdio
 	 cp -f mdio-proxy.ko $(mdio_proxy_module_PKGROOT)/lib/modules/"$$krelease"/kernel/drivers/net/mdio/
 	 $(call fbprint_d,"mdio_proxy_module")
+
+# Package the built kernel module into a Debian .deb using the control dir under
+# src/linux/mdio_proxy_module/debian. Requires 'make mdio_proxy_module' to have
+# populated the recipe pkgroot first.
+mdio_proxy_module_deb: mdio_proxy_module
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/mdio_proxy_module

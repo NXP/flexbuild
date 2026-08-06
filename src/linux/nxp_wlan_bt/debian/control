@@ -1,0 +1,10 @@
+Package: nxp-wlan-bt
+Version: 6.18.20
+Section: kernel
+Priority: optional
+Architecture: arm64
+Platforms: imx
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP WiFi and Bluetooth out-of-tree kernel modules
+ Loadable kernel modules for the NXP WiFi + Bluetooth SDK (IW612, W8997,
+ W8987, W9098, etc), built out-of-tree against the flexbuild kernel.

@@ -1,0 +1,5 @@
+# Runtime payload staged from the recipe pkgroot (Yocto ${D}).
+# cryptodev_linux.mk runs 'make install INSTALL_MOD_PATH=$(cryptodev_linux_PKGROOT)'
+# which lands the module under lib/modules/<kernel.release>/extra.
+# The kernel.release directory is dynamic, so glob it.
+lib/modules/*/updates/cryptodev.ko

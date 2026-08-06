@@ -60,13 +60,25 @@ linux-headers $(KHEADER_FILE): $(KERNEL_IMAGE)
 # ------------------------------
 # Build Debian kernel packages
 # ------------------------------
-linux-deb: linux
+linux-deb: $(KERNEL_IMAGE)
 	@$(call fbprint_b,linux debian packages)
 	mkdebian_file=$(PKGDIR)/linux/linux/scripts/package/mkdebian
 	if [ -f $$mkdebian_file ]; then \
 		sed -i '/^ libssl-dev:native,/ s/, libssl-dev.*/,/' $$mkdebian_file; \
 	fi
+	# Remove stale .deb from previous builds so only the packages produced by
+	# this run are copied. bindeb-pkg auto-increments the Debian revision on
+	# every build, and the old files are never cleaned by the kernel tree, so
+	# without this the *.deb glob below would pick up every past revision.
+	rm -f $(KERNEL_OUTPUT_PATH)/*.deb
 	$(MAKE) bindeb-pkg -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
-	mkdir -p $(FBOUTDIR)/images
-	cp -f $(KERNEL_OUTPUT_PATH)/*.deb $(FBOUTDIR)/images/
-	$(call fbprint_d,"linux-deb in: $(FBOUTDIR)/images")
+	mkdir -p $(FBOUTDIR)/deb
+	cp -f $(KERNEL_OUTPUT_PATH)/*.deb $(FBOUTDIR)/deb/
+# 	for deb in $(KERNEL_OUTPUT_PATH)/*.deb; do \
+# 		base=$$(basename "$$deb"); \
+# 		pkgname=$${base%%_*}; \
+# 		rest=$${base#*_}; \
+# 		cp -f "$$deb" "$(FBOUTDIR)/deb/$${pkgname}-$(socfamily)_$${rest}"; \
+# 	done
+	$(call fbprint_d,"linux-deb in: $(FBOUTDIR)/deb")
+

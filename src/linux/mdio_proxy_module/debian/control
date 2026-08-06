@@ -1,0 +1,10 @@
+Package: mdio-proxy-module
+Version: 6.18.20
+Section: kernel
+Priority: optional
+Architecture: arm64
+Platforms: layerscape
+Maintainer: NXP <lauren.post@nxp.com>
+Description: MDIO proxy out-of-tree kernel module
+ Loadable kernel module (mdio-proxy.ko) built out-of-tree against the
+ flexbuild kernel.

@@ -1,0 +1,10 @@
+Package: isp-vvcam-module
+Version: 6.18.20
+Section: kernel
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp
+Maintainer: NXP <lauren.post@nxp.com>
+Description: VeriSilicon ISP vvcam v4l2 out-of-tree kernel modules
+ Loadable kernel modules for the VeriSilicon ISP vvcam v4l2 driver, built
+ out-of-tree against the flexbuild kernel.

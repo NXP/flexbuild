@@ -26,3 +26,9 @@ isp_vvcam_module: $(KERNEL_IMAGE)
 	 $(MAKE) KERNEL_SRC=$(KERNEL_PATH) O=$(KOUTDIR) ENABLE_IRQ=yes modules_install \
 		-C $(isp_vvcam_module_S)/vvcam/v4l2 $(LOG_MUTE)
 	 $(call fbprint_d,"isp_vvcam_module")
+
+# Package the built kernel modules into a Debian .deb using the control dir under
+# src/linux/isp_vvcam_module/debian. Requires 'make isp_vvcam_module' to have
+# populated the recipe pkgroot first.
+isp_vvcam_module_deb: isp_vvcam_module
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/isp_vvcam_module

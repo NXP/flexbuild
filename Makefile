@@ -58,9 +58,11 @@ endif
 
 ifeq ($(CONFIG_PLATFORM_IMX),y)
 SOCFAMILY := IMX
+socfamily := imx
 KERNEL_CFG := imx_v8_defconfig
 else
 SOCFAMILY := LS
+socfamily := ls
 KERNEL_CFG := defconfig lsdk.config
 endif
 

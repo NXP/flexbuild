@@ -6,6 +6,7 @@ uuu
 configs/.sdk.cfg
 configs/.repo_pool
 tools/__pycache__/
+.verorules/
 dl
 tmp
 .bash*

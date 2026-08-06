@@ -1,4 +1,4 @@
-Package: mcore-demo
+Package: mcore-demo-@PLATFORM@
 Version: 1.0
 Section: libs
 Priority: optional

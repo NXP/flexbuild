@@ -2,5 +2,6 @@
 etc/bash_completion.d/*
 usr/bin/*
 usr/sbin/*
-usr/lib/*.so*
+usr/lib/*
 usr/share/openvswitch/*
+

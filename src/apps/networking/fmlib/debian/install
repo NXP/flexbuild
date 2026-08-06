@@ -1,2 +1,4 @@
 # Runtime payload staged from the recipe pkgroot.
-usr/lib/*.so*
+# fmlib only produces static libraries (libfm.a, libfm-arm.a); there is no
+# shared object, so package the .a archives.
+usr/lib/*.a

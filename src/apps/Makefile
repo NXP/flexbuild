@@ -47,3 +47,76 @@ $(ALL_APPS): | $(KHEADER_FILE) $(KERNEL_IMAGE) $(RFS_FILE)
 .PHONY: apps
 apps: multimedia graphics networking security ml gopoint utils robotics
 	@$(call fbprint_d,"apps components")
+
+# ============================================================================
+# Debian packaging targets
+# ============================================================================
+#
+# Each recipe with a hand-authored or generated control dir under
+# src/apps/<group>/<recipe>/debian can be packaged into a runtime .deb via
+# tools/build_deb.sh. Two entry points are provided:
+#
+#   make <recipe>_deb   - package a single recipe (e.g. make weston_deb).
+#   make apps_deb       - package every recipe that has a debian/ control dir
+#                         and a populated pkgroot (missing pkgroots are skipped).
+#
+# The recipe pkgroot ($(FBOUTDIR)/pkgroot/<recipe>) must already exist, i.e.
+# build the recipe (make <recipe>) before packaging it.
+
+# All recipe directories that carry a debian/ control dir.
+APPS_DEB_CTRL_DIRS := $(patsubst %/debian/control,%,\
+    $(wildcard $(FBDIR)/src/apps/*/*/debian/control))
+
+# The set of recipes enabled via Kconfig (CONFIG_*). ALL_APPS is the union of
+# the per-group APPS_*-y lists, i.e. only the modules the current .config
+# actually turns on. apps_deb packages just these enabled recipes rather than
+# every recipe that happens to ship a debian/ control dir.
+APPS_DEB_ENABLED := $(sort $(ALL_APPS))
+
+# Generic per-recipe packaging rule: make <recipe>_deb.
+# Only recipes enabled via Kconfig (CONFIG_*) may be packaged; a recipe that is
+# not part of APPS_DEB_ENABLED (e.g. imx_pxp_g2d on a platform where it is not
+# selected) is rejected instead of being built.
+%_deb:
+	@enabled=""; \
+	for r in $(APPS_DEB_ENABLED); do \
+	    if [ "$$r" = "$*" ]; then enabled=1; break; fi; \
+	done; \
+	if [ -z "$$enabled" ]; then \
+	    echo "ERROR: recipe '$*' is not enabled in the current config" >&2; \
+	    echo "       enable CONFIG_* for '$*' before packaging it" >&2; \
+	    exit 1; \
+	fi; \
+	ctrl_dir=""; \
+	for d in $(APPS_DEB_CTRL_DIRS); do \
+	    if [ "$$(basename $$d)" = "$*" ]; then ctrl_dir="$$d"; break; fi; \
+	done; \
+	if [ -z "$$ctrl_dir" ]; then \
+	    echo "ERROR: no debian/ control dir found for recipe '$*'" >&2; \
+	    echo "       expected src/apps/<group>/$*/debian/control" >&2; \
+	    exit 1; \
+	fi; \
+	bash $(FBDIR)/tools/build_deb.sh "$$ctrl_dir"
+
+.PHONY: apps_deb
+apps_deb:
+	@$(call fbprint_b,"apps_deb")
+	@for recipe in $(APPS_DEB_ENABLED); do \
+	    ctrl_dir=""; \
+	    for d in $(APPS_DEB_CTRL_DIRS); do \
+	        if [ "$$(basename $$d)" = "$$recipe" ]; then ctrl_dir="$$d"; break; fi; \
+	    done; \
+	    if [ -z "$$ctrl_dir" ]; then \
+	        echo "==> skip $$recipe (no debian/ control dir)"; \
+	        continue; \
+	    fi; \
+	    if [ ! -d "$(FBOUTDIR)/pkgroot/$$recipe" ]; then \
+	        echo "==> skip $$recipe (no pkgroot; build it first)"; \
+	        continue; \
+	    fi; \
+	    echo "==> packaging $$recipe"; \
+	    bash $(FBDIR)/tools/build_deb.sh "$$ctrl_dir" || \
+	        echo "    WARNING: build_deb failed for $$recipe"; \
+	done
+	@$(call fbprint_d,"apps_deb")
+

@@ -1,4 +1,4 @@
-Package: imx-smw
+Package: imx-smw-@PLATFORM@
 Version: 5.4
 Section: admin
 Priority: optional

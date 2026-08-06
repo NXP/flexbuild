@@ -32,7 +32,13 @@ endif
 imx_vpu_hantro_daemon_URL     := $(subst ",,$(repo_vpu_hantro_daemon_tar_url))
 imx_vpu_hantro_daemon_TARBALL := $(notdir $(imx_vpu_hantro_daemon_URL))
 
-$(eval $(call pkg_dirs,imx_vpu_hantro_daemon,apps/multimedia))
+# Pass the SoC-selected dependency list as the 3rd argument so pkg_dirs records
+# it in imx_vpu_hantro_daemon_DEPS. Otherwise pkg_dirs sets DEPS to empty and
+# clobbers the value assigned above, leaving pkg_make_sysroot with nothing to
+# overlay (the hantro_dec/hantro_VC8000E_enc headers, e.g. dwl.h, never land in
+# the recipe-sysroot and the build fails with "dwl.h: No such file or directory").
+$(eval $(call pkg_dirs,imx_vpu_hantro_daemon,apps/multimedia,$(imx_vpu_hantro_daemon_DEPS)))
+
 
 imx_vpu_hantro_daemon: $(imx_vpu_hantro_daemon_DEPS)
 	@$(call dl_by_wget,vpu_hantro_daemon_tar,$(imx_vpu_hantro_daemon_TARBALL))

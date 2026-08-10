@@ -1,9 +1,9 @@
-Package: gpu-viv
+Package: gpu-viv-imx8
 Version: 6.4.11.p4.6
 Section: libs
 Priority: optional
 Architecture: arm64
-Platforms: imx8mp,imx8mm,imx8qm
+Platforms: imx8mp,imx8mm,imx8qm,ls1028a
 Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP i.MX gpu-viv runtime files
  Runtime files for the flexbuild recipe gpu_viv.

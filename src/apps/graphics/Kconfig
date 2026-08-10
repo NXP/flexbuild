@@ -31,7 +31,7 @@ if PLATFORM_IMX
 config GFX_GPUTOP
 	bool "gputop GPU profiling tool"
 	default y
-	depends on SOC_IMX8 && GFX_LIBGPUPERFCNT
+	depends on (SOC_IMX8 || SOC_IMX95) && GFX_LIBGPUPERFCNT
 	help
 	  GPU profiling tool for Intel graphics
 
@@ -48,26 +48,28 @@ config GFX_IMX_DPU_G2D
 config GFX_IMX_G2D_SAMPLES
 	bool "i.MX G2D sample applications"
 	default y
-    depends on (SOC_IMX8 && GFX_IMX_GPU_G2D && GFX_GPU_VIV) || \
-               ((SOC_IMX91 || SOC_IMX93) && GFX_IMX_PXP_G2D) || \
-               (SOC_IMX8QMMEK && GFX_IMX_DPU_G2D) || \
-               (SOC_IMX95 && GFX_IMX_DPU_G2D && GFX_MALI_IMX)
+    depends on (SOC_IMX8M && GFX_IMX_GPU_G2D && GFX_GPU_VIV) || \
+               (SOC_IMX93 && GFX_IMX_PXP_G2D) || \
+               (SOC_IMX8QM && GFX_IMX_DPU_G2D) || \
+               (SOC_IMX95 && GFX_IMX_DPU_G2D)
 	help
 	  Sample applications for i.MX G2D API
 
 config GFX_IMX_PXP_G2D
 	bool "i.MX PXP G2D support"
 	default y
-	depends on GFX_LIBDRM && (SOC_IMX91 || SOC_IMX93)
+	depends on GFX_LIBDRM && SOC_IMX93
 	help
 	  i.MX Pixel Pipeline 2D graphics acceleration
 
 config GFX_LIBGPUPERFCNT
 	bool "GPU performance counter library"
 	default y
-	depends on SOC_IMX8 && GFX_GPU_VIV
+	depends on (SOC_IMX8 && GFX_GPU_VIV) || (SOC_IMX95 && GFX_MALI_IMX)
 	help
-	  Library for accessing GPU performance counters
+	  Library for accessing GPU performance counters.
+	  On i.MX 8 it builds against the Vivante GPU (GFX_GPU_VIV); on
+	  i.MX 95 it builds the Mali backend (GFX_MALI_IMX).
 
 config GFX_MALI_IMX
 	bool "Mali GPU driver for i.MX"
@@ -107,15 +109,15 @@ config GFX_GPU_VIV
 
 config GFX_IMX_GPU_G2D
 	bool "i.MX GPU 2D acceleration"
-	default y if (PLATFORM_IMX || SOC_LS1028ARDB)
-	depends on (SOC_IMX8 || SOC_LS1028ARDB) && GFX_GPU_VIV && GFX_LIBDRM
+	default y
+	depends on (SOC_IMX8M || SOC_LS1028ARDB) && GFX_GPU_VIV && GFX_LIBDRM
 	help
 	  i.MX GPU-based 2D graphics acceleration library
 
 config GFX_LIBDRM
 	bool "libdrm - Direct Rendering Manager library"
 	default y
-	depends on SOC_LS1028ARDB || PLATFORM_IMX
+	depends on SOC_LS1028ARDB || SOC_IMX
 	help
 	  Userspace library for accessing the Direct Rendering Manager
 
@@ -139,10 +141,12 @@ config GFX_WESTON
         (SOC_LS1028ARDB || PLATFORM_IMX) && \
         (GFX_WAYLAND_PROTOCOLS && GFX_LIBDRM) && \
         (!SOC_IMX95 || (GFX_MALI_IMX && GFX_IMX_DPU_G2D)) && \
-        (!SOC_IMX8QMMEK || GFX_IMX_DPU_G2D) && \
-        (!(SOC_IMX91 || SOC_IMX93) || GFX_IMX_PXP_G2D) && \
-        (!(SOC_IMX8 || SOC_LS1028ARDB) || (GFX_IMX_GPU_G2D && GFX_GPU_VIV))
+        (!SOC_IMX8M || (GFX_GPU_VIV && GFX_IMX_GPU_G2D)) && \
+        (!SOC_IMX8QMMEK || (GFX_GPU_VIV && GFX_IMX_DPU_G2D)) && \
+        (!SOC_LS1028ARDB || (GFX_GPU_VIV && GFX_IMX_GPU_G2D)) && \
+        (!SOC_IMX93 || GFX_IMX_PXP_G2D)
 	help
 	  Reference implementation of a Wayland compositor
+
 
 endif # APP_GRAPHICS

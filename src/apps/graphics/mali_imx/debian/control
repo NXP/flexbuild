@@ -1,4 +1,4 @@
-Package: mali-imx
+Package: mali-imx-imx95
 Version: 4.6.0
 Section: libs
 Priority: optional

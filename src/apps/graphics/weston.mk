@@ -13,19 +13,27 @@
 # sysroot + dependency pkgroots and installs only into its own pkgroot
 # (Yocto ${D}). The base sysroot is never modified. See include/pkgbuild.mk.
 
+# WESTON_DEB_PLATFORM is the platform tag override passed to build_deb.sh: for
+# LS1028A and i.MX 8M the weston package shares the same i.MX 8M graphics stack,
+# so it is set to "imx8m"; other SoCs leave it empty (build_deb.sh then derives
+# the tag from the active MACHINE).
 ifeq ($(CONFIG_SOC_IMX95),y)
   DEP_WESTON = mali_imx imx_dpu_g2d
 else ifeq ($(CONFIG_SOC_IMX8M),y)
   DEP_WESTON = gpu_viv imx_gpu_g2d
+  WESTON_DEB_PLATFORM = imx8m
 else ifeq ($(CONFIG_SOC_IMX8QMMEK),y)
   DEP_WESTON = gpu_viv imx_dpu_g2d
 else ifeq ($(CONFIG_SOC_LS1028ARDB),y)
   DEP_WESTON = gpu_viv imx_gpu_g2d
-else ifeq ($(CONFIG_SOC_IMX91),y)
-  DEP_WESTON = imx_pxp_g2d
+  WESTON_DEB_PLATFORM = imx8m
 else ifeq ($(CONFIG_SOC_IMX93),y)
   DEP_WESTON = imx_pxp_g2d
 else
+  # i.MX 91 (and any other SoC) has no GPU/G2D block: it has no Vivante/Mali
+  # GPU and no PXP 2D engine (the PXP g2d recipe is i.MX 93 only, see
+  # imx_pxp_g2d.mk PLATFORM=IMX93 and GFX_IMX_PXP_G2D in Kconfig). Weston runs
+  # with the software pixman renderer, so there is no g2d/GPU dependency.
   DEP_WESTON =
 endif
 
@@ -61,6 +69,23 @@ weston: $(DEP_WESTON) libdrm wayland_protocols
 	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(weston_SYSROOT)%g' \
 	     -e 's%@DESTDIR@%$(weston_PKGROOT)%g' $(FBDIR)/src/system/meson.cross > $(weston_B)/meson.cross
 	 sed 's%@STAGING_DIR@%$(FBDIR)%g' $(FBDIR)/src/system/meson.native > $(weston_B)/meson.native
+	 # Meson options below are derived from the Yocto meta-imx weston recipe
+	 # (weston_*.imx.bb, weston-imx-15.0.1). Most flags match the effective
+	 # Yocto PACKAGECONFIG (backend-drm, renderer-gl, renderer-g2d, systemd,
+	 # image-jpeg, deprecated-screenshare, shell-desktop/ivi/kiosk,
+	 # deprecated-shell-fullscreen, simple-clients=all, demo-clients, and the
+	 # disabled backends: wayland, x11, headless, rdp, vnc, remoting,
+	 # color-management-lcms, image-webp, deprecated-backend-drm-screencast-vaapi).
+	 #
+	 # Intentional differences from the Yocto recipe (kept for the Debian
+	 # recipe-sysroot, which does not stage the extra Yocto DEPENDS):
+	 #   -Drenderer-vulkan=false  : Yocto default is true; disabled here because
+	 #                              the Vulkan loader/glslang dev deps are not in
+	 #                              the recipe-sysroot.
+	 #   -Dbackend-pipewire=false : Yocto enables it on i.MX (PACKAGECONFIG_PIPEWIRE);
+	 #                              disabled here as libpipewire-0.3 dev is not staged.
+	 #   -Dshell-lua=false        : Yocto default is true; disabled here as the Lua
+	 #                              dev dependency is not staged.
 	 PKG_CONFIG_LIBDIR="$(PKG_CONFIG_LIBDIR)" \
 	 PKG_CONFIG_SYSROOT_DIR="$(PKG_CONFIG_SYSROOT_DIR)" \
 	 PYTHONNOUSERSITE=y meson setup $(weston_B) $(weston_S) \
@@ -69,7 +94,7 @@ weston: $(DEP_WESTON) libdrm wayland_protocols
 		--prefix=/usr --libdir=lib \
 		--default-library=shared \
 		--buildtype=release \
-		-Dxwayland=true \
+		-Dxwayland=false \
 		-Dpipewire=false \
 		-Dsimple-clients=all \
 		-Ddemo-clients=true \
@@ -114,6 +139,7 @@ weston: $(DEP_WESTON) libdrm wayland_protocols
 
 # Package the built runtime into a Debian .deb using the control dir under
 # src/apps/graphics/weston/debian. Requires 'make weston' to have
-# populated the recipe pkgroot first.
+# populated the recipe pkgroot first. WESTON_DEB_PLATFORM (set above) is passed
+# as the platform tag override.
 weston_deb: weston
-	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/weston
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/weston $(WESTON_DEB_PLATFORM)

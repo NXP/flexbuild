@@ -1,9 +1,9 @@
-Package: imx-gpu-g2d
+Package: imx-gpu-g2d-imx8m
 Version: 2.5
 Section: libs
 Priority: optional
 Architecture: arm64
-Platforms: imx8mp,imx8mm
+Platforms: imx8mp,imx8mm,ls1028a
 Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP i.MX imx-gpu-g2d runtime files
  Runtime files for the flexbuild recipe imx_gpu_g2d.

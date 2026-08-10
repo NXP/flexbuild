@@ -1,4 +1,4 @@
-Package: weston
+Package: weston-@PLATFORM@
 Version: 15.0.1
 Section: libs
 Priority: optional

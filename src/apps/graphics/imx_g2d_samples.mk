@@ -17,21 +17,17 @@
 ifeq ($(CONFIG_SOC_IMX95),y)
 	DEP_G2D = imx_dpu_g2d
 	BUILD_IMPLEMENTATION = dpu95
-else ifeq ($(CONFIG_SOC_IMX91),y)
-	DEP_G2D = imx_pxp_g2d
-	BUILD_IMPLEMENTATION = pxp
 else ifeq ($(CONFIG_SOC_IMX93),y)
 	DEP_G2D = imx_pxp_g2d
 	BUILD_IMPLEMENTATION = pxp
 else ifeq ($(CONFIG_SOC_IMX8M),y)
 	DEP_G2D = imx_gpu_g2d gpu_viv
 	BUILD_IMPLEMENTATION = gpu-drm
-else ifeq ($(CONFIG_SOC_IMX8QMMEK),y)
-	DEP_G2D = gpu_viv imx_dpu_g2d
-	BUILD_IMPLEMENTATION = gpu-drm
+else ifeq ($(CONFIG_SOC_IMX8QM),y)
+	DEP_G2D = imx_dpu_g2d
+	BUILD_IMPLEMENTATION = dpu
 else
-	DEP_G2D =
-	BUILD_IMPLEMENTATION =
+	$(error imx_g2d_samples: unsupported platform (no G2D provider for this SoC))
 endif
 
 $(eval $(call pkg_dirs,imx_g2d_samples))
@@ -69,5 +65,9 @@ imx_g2d_samples: $(DEP_G2D)
 # Package the built runtime into a Debian .deb using the control dir under
 # src/apps/graphics/imx_g2d_samples/debian. Requires 'make imx_g2d_samples' to have
 # populated the recipe pkgroot first.
+# Pass 'imx8m' as the platform tag for i.MX8M SoCs so imx8mp and imx8mm build
+# into the same Debian package; leave it empty for other SoCs so build_deb.sh
+# derives the platform tag from the active MACHINE.
 imx_g2d_samples_deb: imx_g2d_samples
-	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/imx_g2d_samples
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/graphics/imx_g2d_samples $(if $(filter y,$(CONFIG_SOC_IMX8M)),imx8m,)
+

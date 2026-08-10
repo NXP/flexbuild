@@ -1,4 +1,4 @@
-Package: libgpuperfcnt
+Package: libgpuperfcnt-@PLATFORM@
 Version: 1.4.0
 Section: libs
 Priority: optional
@@ -8,4 +8,3 @@ Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP i.MX libgpuperfcnt runtime files
  Runtime files for the flexbuild recipe libgpuperfcnt.
  Corresponds to the yocto package libgpuperfcnt1.4.0.
-Depends: gpu-viv

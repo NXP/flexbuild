@@ -7,6 +7,20 @@
 
 # RDEPEND: imx_vpu_hantro_daemon
 
+# The Hantro VPU library builds a different binary variant per SoC. The upstream
+# Yocto recipe (imx-vpu-hantro_1.40.0.bb) selects this with a per-machine
+# PLATFORM value: PLATFORM:mx8mm-nxp-bsp=IMX8MM, PLATFORM:mx8mq-nxp-bsp=IMX8MQ,
+# PLATFORM:mx8mp-nxp-bsp=IMX8MP. Mirror that here instead of hardcoding IMX8MM,
+# otherwise an IMX8MP (or IMX8MQ) build would produce the wrong VPU variant.
+ifeq ($(CONFIG_SOC_IMX8MP),y)
+imx_vpu_hantro_SOCPLAT := IMX8MP
+else ifeq ($(CONFIG_SOC_IMX8MM),y)
+imx_vpu_hantro_SOCPLAT := IMX8MM
+else ifeq ($(CONFIG_SOC_IMX8MQ),y)
+imx_vpu_hantro_SOCPLAT := IMX8MQ
+endif
+
+
 # Derive the installer name automatically from the download URL defined in
 # configs/sdk.yml (repo_vpu_hantro_bin_url), so bumping the version only needs a
 # single change in the YAML. Strip any double quotes that parse_yaml.py wraps
@@ -42,9 +56,10 @@ imx_vpu_hantro: $(KHEADER_FILE)
 	mkdir -p $(imx_vpu_hantro_SYSROOT)/usr/include
 	cp -af $(imx_vpu_hantro_PKGROOT)/usr/include/linux $(imx_vpu_hantro_SYSROOT)/usr/include/
 	DEST_DIR=$(imx_vpu_hantro_PKGROOT) CROSS_COMPILE=aarch64-linux-gnu- \
-	PLATFORM=IMX8MM ARCH="-march=armv8-a+crc+crypto" SDKTARGETSYSROOT=$(imx_vpu_hantro_SYSROOT) \
+	PLATFORM=$(imx_vpu_hantro_SOCPLAT) ARCH="-march=armv8-a+crc+crypto" SDKTARGETSYSROOT=$(imx_vpu_hantro_SYSROOT) \
 	$(MAKE) all -j1 $(LOG_MUTE)
-	$(MAKE) install PLATFORM=IMX8MM DEST_DIR=$(imx_vpu_hantro_PKGROOT) libdir=/usr/lib $(LOG_MUTE)
+	$(MAKE) install PLATFORM=$(imx_vpu_hantro_SOCPLAT) DEST_DIR=$(imx_vpu_hantro_PKGROOT) libdir=/usr/lib $(LOG_MUTE)
+
 	$(call fbprint_d,"imx_vpu_hantro")
 
 # Package the built runtime into a Debian .deb using the control dir under

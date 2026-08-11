@@ -18,11 +18,12 @@
 # platform, so it is added as a conditional dependency only for that SoC.
 ifeq ($(CONFIG_SOC_IMX8MP),y)
 imx_vpu_hantro_daemon_SOCPLAT := IMX8MP
-imx_vpu_hantro_daemon_DEPS    := imx_vpu_hantro imx_vpu_hantro_vc
+imx_vpu_hantro_daemon_LIBDEPS := imx_vpu_hantro imx_vpu_hantro_vc
 else ifeq ($(CONFIG_SOC_IMX8MM),y)
 imx_vpu_hantro_daemon_SOCPLAT := IMX8MM
-imx_vpu_hantro_daemon_DEPS    := imx_vpu_hantro
+imx_vpu_hantro_daemon_LIBDEPS := imx_vpu_hantro
 endif
+
 
 # Derive the tarball name automatically from the download URL defined in
 # configs/sdk.yml (repo_vpu_hantro_daemon_tar_url), so bumping the version only
@@ -32,17 +33,18 @@ endif
 imx_vpu_hantro_daemon_URL     := $(subst ",,$(repo_vpu_hantro_daemon_tar_url))
 imx_vpu_hantro_daemon_TARBALL := $(notdir $(imx_vpu_hantro_daemon_URL))
 
-# Pass the SoC-selected dependency list as the 3rd argument so pkg_dirs records
-# it in imx_vpu_hantro_daemon_DEPS. Otherwise pkg_dirs sets DEPS to empty and
-# clobbers the value assigned above, leaving pkg_make_sysroot with nothing to
-# overlay (the hantro_dec/hantro_VC8000E_enc headers, e.g. dwl.h, never land in
-# the recipe-sysroot and the build fails with "dwl.h: No such file or directory").
-$(eval $(call pkg_dirs,imx_vpu_hantro_daemon,apps/multimedia,$(imx_vpu_hantro_daemon_DEPS)))
+# The SoC-selected dependency list is kept in imx_vpu_hantro_daemon_LIBDEPS (a
+# private name, not the pkg_dirs-managed _DEPS) and passed directly to
+# pkg_make_sysroot. Leaving the pkg_dirs 3rd argument empty keeps this recipe
+# consistent with every other src/apps recipe, which declare dependencies at
+# the pkg_make_sysroot call. The hantro_dec/hantro_VC8000E_enc headers (e.g.
+# dwl.h) land in the recipe-sysroot via that overlay.
+$(eval $(call pkg_dirs,imx_vpu_hantro_daemon,apps/multimedia))
 
 
-imx_vpu_hantro_daemon: $(imx_vpu_hantro_daemon_DEPS)
+imx_vpu_hantro_daemon: $(imx_vpu_hantro_daemon_LIBDEPS)
 	@$(call dl_by_wget,vpu_hantro_daemon_tar,$(imx_vpu_hantro_daemon_TARBALL))
-	$(call pkg_make_sysroot,imx_vpu_hantro_daemon,$(imx_vpu_hantro_daemon_DEPS))
+	$(call pkg_make_sysroot,imx_vpu_hantro_daemon,$(imx_vpu_hantro_daemon_LIBDEPS))
 	$(call pkg_prepare_build,imx_vpu_hantro_daemon)
 	cd $(MMDIR)
 	if [ ! -d "$(imx_vpu_hantro_daemon_S)" ]; then

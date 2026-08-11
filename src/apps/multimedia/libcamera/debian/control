@@ -1,4 +1,4 @@
-Package: libcamera
+Package: libcamera-@PLATFORM@
 Version: 0.7.1
 Section: libs
 Priority: optional

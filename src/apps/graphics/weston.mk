@@ -37,15 +37,16 @@ else
   DEP_WESTON =
 endif
 
-# Dependent recipe: pkg_dirs records the dependency list and automatically
-# selects a private recipe-sysroot (base + dep pkgroots) for it.
-$(eval $(call pkg_dirs,weston,apps/graphics,$(DEP_WESTON) libdrm wayland_protocols))
+# Dependent recipe: dependencies are declared at the pkg_make_sysroot call
+# (consistent with every other src/apps recipe), which assembles the private
+# recipe-sysroot (base + dep pkgroots).
+$(eval $(call pkg_dirs,weston,apps/graphics))
 
 weston: $(DEP_WESTON) libdrm wayland_protocols
 	 @$(call download_repo,weston,apps/graphics)
 	 $(call patch_apply,weston,apps/graphics)
 	 $(call fbprint_b,"weston")
-	 $(call pkg_make_sysroot,weston)
+	 $(call pkg_make_sysroot,weston,$(DEP_WESTON) libdrm wayland_protocols)
 	 # weston-imx is newer than the pinned wayland-protocols and expects a
 	 # "chroma_location" entry in the color-representation surface error enum
 	 # (WP_COLOR_REPRESENTATION_SURFACE_V1_ERROR_CHROMA_LOCATION). The staging

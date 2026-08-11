@@ -97,4 +97,4 @@ gst_plugins_base: $(DEP_GSTBASE) libdrm gstreamer alsa_lib wayland_protocols $(K
 # src/apps/multimedia/gst_plugins_base/debian. Requires 'make gst_plugins_base' to have
 # populated the recipe pkgroot first.
 gst_plugins_base_deb: gst_plugins_base
-	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/gst_plugins_base
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/gst_plugins_base $(if $(filter y,$(CONFIG_SOC_IMX8M)),imx8m,)

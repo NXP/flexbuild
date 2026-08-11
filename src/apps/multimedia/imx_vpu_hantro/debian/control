@@ -1,4 +1,4 @@
-Package: imx-vpu-hantro
+Package: imx-vpu-hantro-@PLATFORM@
 Version: 1.40.0
 Section: libs
 Priority: optional

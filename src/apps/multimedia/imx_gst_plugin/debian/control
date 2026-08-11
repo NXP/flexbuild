@@ -8,4 +8,4 @@ Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP i.MX imx-gst-plugin runtime files
  Runtime files for the flexbuild recipe imx_gst_plugin.
  Corresponds to the yocto package imx-gst1.0-plugin.
-Depends: imx-lib, libdrm, imx-parser, gstreamer, gst-plugins-bad, imx-codec
+Depends: libdrm, imx-parser, gstreamer, gst-plugins-bad, imx-codec

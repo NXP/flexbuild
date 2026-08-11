@@ -6,9 +6,9 @@
 # i.MX DSP Wrapper, Firmware Binary, Codec Libraries for mx8mp, mx8qm, mx8qxp, mx8dx, mx8ulp
 
 
-ifeq ($(CONFIG_SOC_IMX8M),y)
+ifeq ($(CONFIG_SOC_IMX8MP),y)
   HIFI4_PLATFORM = imx8mp
-else ifeq ($(CONFIG_SOC_IMX8QMMEK),y)
+else ifeq ($(CONFIG_SOC_IMX8QM),y)
   HIFI4_PLATFORM = imx8qmqxp
 else
  $(error platform is not supported.)

@@ -1,4 +1,4 @@
-Package: imx-lib
+Package: imx-lib-imx93
 Version: 5.9
 Section: libs
 Priority: optional

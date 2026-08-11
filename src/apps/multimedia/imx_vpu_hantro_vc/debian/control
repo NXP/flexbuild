@@ -1,4 +1,4 @@
-Package: imx-vpu-hantro-vc
+Package: imx-vpu-hantro-vc-imx8mp
 Version: 1.12.0
 Section: libs
 Priority: optional

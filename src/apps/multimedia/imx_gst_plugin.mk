@@ -23,8 +23,13 @@ else ifeq ($(CONFIG_SOC_IMX95),y)
 	DEP_GST_PLUGIN = imx_dpu_g2d
 else ifeq ($(CONFIG_SOC_IMX91),y)
 	_GST_PLUGIN_PLAT = MX9
-	DEP_GST_PLUGIN = imx_pxp_g2d
+	# i.MX91 has no 2D acceleration engine: unlike i.MX93 (imxpxp), its machine
+	# override only enables imxdrm, and imx-pxp-g2d is COMPATIBLE_MACHINE =
+	# (mx93-nxp-bsp|mx943-nxp-bsp) in yocto, i.e. it is not built for mx91.
+	# So do not pull in a G2D backend here.
+	DEP_GST_PLUGIN =
 endif
+
 
 
 

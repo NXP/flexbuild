@@ -6,9 +6,9 @@
 # i.MX DSP Codec Wrapper and Lib for mx8mp, mx8qm, mx8qxp, mx8dx, mx8ulp
 
 
-ifeq ($(CONFIG_SOC_IMX8M),y)
+ifeq ($(CONFIG_SOC_IMX8MP),y)
   EXTRA_CONF = --enable-imx8m
-else ifeq ($(CONFIG_SOC_IMX8QMMEK),y)
+else ifeq ($(CONFIG_SOC_IMX8QM),y)
   EXTRA_CONF = --enable-imx8qmqxp
 else
   EXTRA_CONF =

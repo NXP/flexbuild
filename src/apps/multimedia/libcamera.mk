@@ -5,21 +5,16 @@
 # A complex camera support library for Linux, Android, and ChromeOS
 # imx95 imx8mm imx8ulp imx8mq
 
+# The yocto recipe (libcamera_*.imx.bb) builds the same PACKAGECONFIG
+# "gst pycamera dng" for every COMPATIBLE_MACHINE =
+# (mx95|mx8mm|mx8ulp|mx8mq)-nxp-bsp, so the GStreamer element and the pycamera
+# bindings are enabled on all supported SoCs, not just imx95.
 ifeq ($(CONFIG_SOC_IMX95),y)
-  # Only imx95 pulls in the GStreamer stack; imx8 does not need it.
   DEP_LIBCAM = mali_imx gstreamer gst_plugins_base
-  # Only imx95 ships the GStreamer/pycamera integration.
-  LIBCAM_GSTREAMER = enabled
-  LIBCAM_PYCAMERA = enabled
-else ifeq ($(CONFIG_SOC_IMX8),y)
-  DEP_LIBCAM = gpu_viv
-  # imx8 does not build the GStreamer element or the pycamera bindings.
-  LIBCAM_GSTREAMER = disabled
-  LIBCAM_PYCAMERA = disabled
+else ifeq ($(CONFIG_SOC_IMX8MM),y)
+  DEP_LIBCAM = gpu_viv gstreamer gst_plugins_base
 else
-  DEP_LIBCAM =
-  LIBCAM_GSTREAMER = disabled
-  LIBCAM_PYCAMERA = disabled
+  DEP_LIBCAM = gstreamer gst_plugins_base
 endif
 
 
@@ -51,8 +46,8 @@ libcamera: libdrm $(DEP_LIBCAM)
 		-Dlc-compliance=disabled \
 		-Dtest=false \
 		-Ddocumentation=disabled \
-		-Dgstreamer=$(LIBCAM_GSTREAMER) \
-		-Dpycamera=$(LIBCAM_PYCAMERA) $(LOG_MUTE)
+		-Dgstreamer=enabled \
+		-Dpycamera=enabled $(LOG_MUTE)
 	 DESTDIR=$(libcamera_PKGROOT) ninja -C $(libcamera_B) install -v $(LOG_MUTE)
 	 find $(libcamera_PKGROOT) -type d -name '__pycache__' -prune -exec rm -rf {} +
 	 $(call fbprint_d,"libcamera")

@@ -13,11 +13,28 @@
 
 $(eval $(call pkg_dirs,nnstreamer,apps/ml))
 
-nnstreamer: gstreamer gst_plugins_base libdrm tflite flatbuffers nnstreamer_edge
+# Kinara Ara-2 (PCIe NPU add-in card) NNStreamer filter support. Yocto enables
+# it only for i.MX 8M Plus and i.MX 95 (PACKAGECONFIG:append:mx8mp/mx95 = ara2).
+# When enabled, the ara2 tensor_filter needs the imx_nxp_ara2 SDK headers
+# (usr/include/sdk_ara/dvapi.h) staged into the recipe-sysroot, so pull that
+# package in as a dependency for those SoCs only.
+ifeq ($(CONFIG_SOC_IMX8MP),y)
+nnstreamer_ARA2      := -Dara2-support=enabled
+nnstreamer_ARA2_DEPS := imx_nxp_ara2
+else ifeq ($(CONFIG_SOC_IMX95),y)
+nnstreamer_ARA2      := -Dara2-support=enabled
+nnstreamer_ARA2_DEPS := imx_nxp_ara2
+else
+nnstreamer_ARA2      := -Dara2-support=disabled
+nnstreamer_ARA2_DEPS :=
+endif
+
+nnstreamer: gstreamer gst_plugins_base libdrm tflite flatbuffers nnstreamer_edge $(nnstreamer_ARA2_DEPS)
 	@$(call download_repo,nnstreamer,apps/ml)
 	 $(call patch_apply,nnstreamer,apps/ml)
-	 $(call pkg_make_sysroot,nnstreamer,gstreamer gst_plugins_base libdrm tflite flatbuffers nnstreamer_edge)
+	 $(call pkg_make_sysroot,nnstreamer,gstreamer gst_plugins_base libdrm tflite flatbuffers nnstreamer_edge $(nnstreamer_ARA2_DEPS))
 	 $(call pkg_prepare_build,nnstreamer)
+
 	 cd $(nnstreamer_S)
 	 mkdir -p $(nnstreamer_PKGROOT)/usr/lib/pkgconfig
 	 sed -e 's%@TARGET_CROSS@%$(CROSS_COMPILE)%g' -e 's%@STAGING_DIR@%$(nnstreamer_SYSROOT)%g' \
@@ -47,6 +64,7 @@ nnstreamer: gstreamer gst_plugins_base libdrm tflite flatbuffers nnstreamer_edge
 		-Dprotobuf-support=enabled \
 		-Dpython3-support=enabled \
 		-Dnnstreamer-edge-support=enabled \
+		$(nnstreamer_ARA2) \
 		-Dtflite2-support=enabled \
 		-Dtvm-support=disabled $(LOG_MUTE)
 	 DESTDIR=$(nnstreamer_PKGROOT) ninja -C $(nnstreamer_B) install $(LOG_MUTE)

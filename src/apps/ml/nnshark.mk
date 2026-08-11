@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 # A GStreamer NNstreamer pipelines real-time profiling plugin
+# gst-shark will be used for non-imx8mp platforms to profile NN pipelines.
+# including imx91, imx93, imx95 and imx8.
 
 # Depend: gstreamer1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-bad libgpuperfcnt perf
 #

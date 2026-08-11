@@ -1,9 +1,9 @@
-Package: tflite-vx-delegate
+Package: tflite-vx-delegate-@PLATFORM@
 Version: 2.19.0
 Section: libs
 Priority: optional
 Architecture: arm64
-Platforms: imx8mp,imx8mm,imx8qm
+Platforms: imx8mp,imx8qm
 Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP i.MX tflite-vx-delegate runtime files
  Runtime files for the flexbuild recipe tflite_vx_delegate.

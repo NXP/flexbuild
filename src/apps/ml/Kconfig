@@ -46,6 +46,15 @@ config ML_FLATBUFFERS
 	help
 	  Memory efficient serialization library
 
+config ML_IMX_NXP_ARA2
+	bool "NXP RT-SDK Ara-2 NPU SDK"
+	default y
+	depends on SOC_IMX8MP || SOC_IMX95
+	help
+	  Prebuilt NXP SDK for the Kinara Ara-2 PCIe NPU add-in card. Provides
+	  the sdk_ara headers (dvapi.h) and client/inference libraries used by
+	  NNStreamer's ara2 tensor_filter sub-plugin on i.MX 8M Plus and i.MX 95.
+
 config ML_NEUTRON
 	bool "Neutron NPU driver"
 	default y
@@ -53,24 +62,23 @@ config ML_NEUTRON
 	help
 	  NXP Neutron NPU driver and runtime
 
+
 config ML_NNSHARK
 	bool "nnshark profiling tool"
 	default y
-	depends on SOC_IMX8 && MM_GST_PLUGINS_BAD && GFX_LIBGPUPERFCNT && ML_NNSTREAMER
+	depends on SOC_IMX8MP && MM_GST_PLUGINS_BAD && GFX_LIBGPUPERFCNT && ML_NNSTREAMER
 	help
 	  Neural network profiling tool for NNStreamer
 
 config ML_NNSTREAMER_EDGE
 	bool "NNStreamer Edge"
 	default y
-	depends on SOC_IMX8 || SOC_IMX95 || SOC_IMX93
 	help
 	  NNStreamer for edge AI applications
 
 config ML_NNSTREAMER
 	bool "NNStreamer"
 	default y
-    depends on SOC_IMX8 || SOC_IMX95 || SOC_IMX93
 	depends on MM_GSTREAMER && MM_GST_PLUGINS_BASE && ML_NNSTREAMER_EDGE && ML_TFLITE
 	help
 	  Neural network streaming framework based on GStreamer

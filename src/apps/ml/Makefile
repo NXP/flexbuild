@@ -16,6 +16,7 @@ ML_MODULES := \
     ethosu_firmware \
     ethosu_vela \
     flatbuffers \
+    imx_nxp_ara2 \
     neutron \
     nnshark \
     nnstreamer_edge \
@@ -40,6 +41,7 @@ APPS_ML-$(CONFIG_ML_ETHOSU_DRIVER_STACK) += ethosu_driver_stack
 APPS_ML-$(CONFIG_ML_ETHOSU_FIRMWARE) += ethosu_firmware
 APPS_ML-$(CONFIG_ML_ETHOSU_VELA) += ethosu_vela
 APPS_ML-$(CONFIG_ML_FLATBUFFERS) += flatbuffers
+APPS_ML-$(CONFIG_ML_IMX_NXP_ARA2) += imx_nxp_ara2
 APPS_ML-$(CONFIG_ML_NEUTRON) += neutron
 APPS_ML-$(CONFIG_ML_NNSHARK) += nnshark
 APPS_ML-$(CONFIG_ML_NNSTREAMER_EDGE) += nnstreamer_edge
@@ -67,4 +69,3 @@ $(foreach m,$(APPS_ML-y), \
 # ============================================================================
 .PHONY: ml
 ml: $(APPS_ML-y)
-

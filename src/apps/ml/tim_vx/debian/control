@@ -1,4 +1,4 @@
-Package: tim-vx
+Package: tim-vx-@PLATFORM@
 Version: 1.2.2
 Section: libs
 Priority: optional

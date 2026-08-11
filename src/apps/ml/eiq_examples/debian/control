@@ -7,3 +7,6 @@ Platforms: imx93,imx95
 Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP i.MX eiq-examples runtime files
  Runtime files for the flexbuild recipe eiq_examples.
+ On imx93 this ships the tf-lite / Ethos-U example scripts under
+ /usr/bin/eiq-examples/. On imx95 it ships the Neutron NPU helper tooling
+ (neutron_* and npu_*) under /usr/bin/, matching the upstream Yocto layout.

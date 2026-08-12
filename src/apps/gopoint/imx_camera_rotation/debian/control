@@ -1,4 +1,4 @@
-Package: imx-camera-rotation
+Package: imx-camera-rotation-@PLATFORM@
 Version: 6.18.20
 Section: libs
 Priority: optional

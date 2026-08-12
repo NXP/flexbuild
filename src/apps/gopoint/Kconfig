@@ -19,9 +19,19 @@ config GP_GTEC_DEMO_FRAMEWORK
 	help
 	  Gtec demo framework for creating graphical demos
 
+config GP_IMX_CAMERA_ROTATION
+	bool "i.MX Camera Rotation"
+	default y
+	depends on (SOC_IMX8M || SOC_IMX95) && \
+               (!SOC_IMX8M || (GFX_IMX_GPU_G2D && GFX_GPU_VIV)) && \
+               (!SOC_IMX95 || (GFX_IMX_DPU_G2D && GFX_MALI_IMX))
+	help
+	  Camera frame rotation support
+
 config GP_IMX_DEMO_EXPERIENCE
 	bool "i.MX Demo Experience application"
 	default y
+	depends on SOC_IMX8M || SOC_IMX93 || SOC_IMX95
 	help
 	  i.MX Demo Experience showcase application
 
@@ -65,19 +75,10 @@ config GP_IMX_SMART_FITNESS
 config GP_IMX_SMART_KITCHEN
 	bool "i.MX Smart Kitchen demo"
 	default y
-	depends on SOC_IMX8M || SOC_IMX93
+	depends on SOC_IMX8MP || SOC_IMX93
 	#depends on GP_IMX_VOICEUI
 	help
 	  Smart kitchen assistant demonstration
-
-config GP_IMX_CAMERA_ROTATION
-	bool "i.MX Camera Rotation"
-	default y
-	depends on (SOC_IMX8M || SOC_IMX95) && \
-               (!SOC_IMX8M || (GFX_IMX_GPU_G2D && GFX_GPU_VIV)) && \
-               (!SOC_IMX95 || (GFX_IMX_DPU_G2D && GFX_MALI_IMX))
-	help
-	  Camera frame rotation support
 
 #config GP_IMX_VIDEO2TEXTURE
 #	bool

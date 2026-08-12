@@ -2,14 +2,13 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-
-
-
+# This package supports all i.MX8/i.MX9 platforms, but in practice it is only
+# built and used on the i.MX8M and i.MX95 platform.
 ifeq ($(CONFIG_SOC_IMX95),y)
-	DEP_CAMROTATION = imx_dpu_g2d
+	DEP_CAMROTATION = imx_dpu_g2d mali_imx
 else ifeq ($(CONFIG_SOC_IMX8M),y)
 	DEP_CAMROTATION = imx_gpu_g2d gpu_viv
-else ifeq ($(CONFIG_SOC_IMX8QMMEK),y)
+else ifeq ($(CONFIG_SOC_IMX8QM),y)
 	DEP_CAMROTATION = gpu_viv imx_dpu_g2d
 endif
 
@@ -30,8 +29,11 @@ imx_camera_rotation: libdrm $(DEP_CAMROTATION)
 	ln -sfn blas/libblas.so.3     $(imx_camera_rotation_SYSROOT)/usr/lib/aarch64-linux-gnu/libblas.so.3
 	ln -sfn lapack/liblapack.so.3 $(imx_camera_rotation_SYSROOT)/usr/lib/aarch64-linux-gnu/liblapack.so.3
 	ln -sfn libproxy/libpxbackend-1.0.so $(imx_camera_rotation_SYSROOT)/usr/lib/aarch64-linux-gnu/libpxbackend-1.0.so
-	ln -sfn /usr/aarch64-linux-gnu/lib/ld-linux-aarch64.so.1 /lib/ld-linux-aarch64.so.1
+	# Force the demos Makefile to use the NATIVE (x86_64) wayland-scanner so it
+	# does not fall back to running the target aarch64 wayland-scanner under
+	# qemu-binfmt, which would require a host /lib/ld-linux-aarch64.so.1.
 	$(MAKE) \
+		WAYLAND_SCANNER=/usr/bin/wayland-scanner \
 		CFLAGS="$$(PKG_CONFIG_SYSROOT_DIR=$(imx_camera_rotation_SYSROOT) pkg-config --cflags opencv4 wayland-client) \
 		-Wall -g -L$(imx_camera_rotation_SYSROOT)/usr/lib/aarch64-linux-gnu \
 		-Wl,-rpath-link,$(imx_camera_rotation_SYSROOT)/usr/lib/aarch64-linux-gnu \
@@ -59,7 +61,6 @@ imx_camera_rotation: libdrm $(DEP_CAMROTATION)
 	QEMU_LD_PREFIX=$(imx_camera_rotation_SYSROOT) \
 		LD_LIBRARY_PATH=/usr/lib/aarch64-linux-gnu:/usr/lib/aarch64-linux-gnu/libproxy:/lib/aarch64-linux-gnu \
 		cmake --build $(imx_camera_rotation_B) $(LOG_MUTE)
-	rm -f /lib/ld-linux-aarch64.so.1
 	install -d $(imx_camera_rotation_PKGROOT)/$(GPNT_APPS_FOLDER)/scripts/multimedia/imx-camera-rotation/demos
 	install -m 0755 $(imx_camera_rotation_B)/camera_rotation \
 		$(imx_camera_rotation_PKGROOT)/$(GPNT_APPS_FOLDER)/scripts/multimedia/imx-camera-rotation
@@ -75,4 +76,4 @@ imx_camera_rotation: libdrm $(DEP_CAMROTATION)
 # src/apps/gopoint/imx_camera_rotation/debian. Requires 'make imx_camera_rotation' to have
 # populated the recipe pkgroot first.
 imx_camera_rotation_deb: imx_camera_rotation
-	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/gopoint/imx_camera_rotation
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/gopoint/imx_camera_rotation $(if $(filter y,$(CONFIG_SOC_IMX8M)),imx8m,)

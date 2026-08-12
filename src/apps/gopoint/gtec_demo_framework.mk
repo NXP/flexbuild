@@ -36,8 +36,16 @@ gtec_demo_framework: $(DEP_GTEC)
 	 export PKG_CONFIG_LIBDIR=$(gtec_demo_framework_SYSROOT)/usr/lib/pkgconfig:$(gtec_demo_framework_SYSROOT)/usr/lib/aarch64-linux-gnu/pkgconfig:$(gtec_demo_framework_SYSROOT)/usr/share/pkgconfig
 	 export PKG_CONFIG_SYSROOT_DIR=$(gtec_demo_framework_SYSROOT)
 	 export PKG_CONFIG_PATH=
-	 [ -f $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner ] && mv $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner.bak || true
+	 # Force pkg-config (and therefore cmake's pkg_get_variable(wayland_scanner))
+	 # to resolve to the NATIVE (x86_64) wayland-scanner instead of the target
+	 # aarch64 one, otherwise it would be run under qemu-binfmt and fail to find
+	 # /lib/ld-linux-aarch64.so.1. This mirrors the imx_camera_rotation.mk
+	 # approach of pointing the build at the native scanner. No backup/restore is
+	 # needed: the recipe-sysroot is a PRIVATE hardlink farm rebuilt on every run
+	 # by pkg_make_sysroot (rm -rf + cp -al), and ln -sf only replaces the local
+	 # hardlink, so the shared BASE_SYSROOT is never modified.
 	 ln -sf /usr/bin/wayland-scanner $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner
+
 	 # gpu_viv ships its own libgbm (in usr/lib) that exports the extra Vivante
 	 # symbols (e.g. gbm_surface_set_in_fence_fd) that libEGL.so references.
 	 # The base Debian sysroot also ships a mesa libgbm in the multiarch dir
@@ -62,11 +70,12 @@ gtec_demo_framework: $(DEP_GTEC)
 		cp -arf $(GPNT_GPU_SOURDIR)/$${demoapp}___Wayland/Content/* $(gtec_demo_framework_PKGROOT)/$(GPNT_GPU_DESTDIR)/$${demoapp}___Wayland/Content/
 		cp -arf $(GPNT_GPU_SOURDIR)/$${demoapp}___Wayland/GLES2.$${demoapp}___Wayland $(gtec_demo_framework_PKGROOT)/$(GPNT_GPU_DESTDIR)/$${demoapp}___Wayland/
 	 done
-	 [ -f $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner.bak ] && mv $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner.bak $(gtec_demo_framework_SYSROOT)/usr/bin/wayland-scanner || true
 	 $(call fbprint_d,"gtec_demo_framework")
+
 
 # Package the built runtime into a Debian .deb using the control dir under
 # src/apps/gopoint/gtec_demo_framework/debian. Requires 'make gtec_demo_framework' to have
 # populated the recipe pkgroot first.
 gtec_demo_framework_deb: gtec_demo_framework
-	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/gopoint/gtec_demo_framework
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/gopoint/gtec_demo_framework $(if $(filter y,$(CONFIG_SOC_IMX8M)),imx8m,)
+

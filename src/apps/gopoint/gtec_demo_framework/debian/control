@@ -1,4 +1,4 @@
-Package: gtec-demo-framework
+Package: gtec-demo-framework-@PLATFORM@
 Version: 6.18.20
 Section: libs
 Priority: optional

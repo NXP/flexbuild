@@ -16,6 +16,7 @@
 
 $(eval $(call pkg_dirs,tflite_ethosu_delegate,apps/ml))
 
+#tflite_ethosu_delegate:
 tflite_ethosu_delegate: tflite ethosu_driver_stack ethosu_vela
 	@$(call download_repo,tflite_ethosu_delegate,apps/ml)
 	$(call patch_apply,tflite_ethosu_delegate,apps/ml)
@@ -27,7 +28,12 @@ tflite_ethosu_delegate: tflite ethosu_driver_stack ethosu_vela
 	export CXX="$(CROSS_COMPILE)g++ --sysroot=$(tflite_ethosu_delegate_SYSROOT)"
 	export CXXFLAGS="-O2 -pipe -g -fPIC -feliminate-unused-debug-types -I$(tflite_ethosu_delegate_SYSROOT)/usr/include"
 	export CMAKE_TLS_VERIFY=0
-	ln -sf /usr/aarch64-linux-gnu/lib/ld-linux-aarch64.so.1 /lib/ld-linux-aarch64.so.1
+	# qemu-binfmt needs the aarch64 dynamic loader when cmake/make run target
+	# binaries during configure/build (e.g. xnnpack microkernel generation).
+	# Point QEMU_LD_PREFIX at this recipe-sysroot so the loader is found there
+	# instead of requiring a host /lib/ld-linux-aarch64.so.1 symlink.
+	export QEMU_LD_PREFIX=$(tflite_ethosu_delegate_SYSROOT)
+
 	# The delegate ethosu_regor_converter.{h,cc} include regor.h and the
 	# CMakeLists links the regor library (-lregor). regor is built by the
 	# ethosu_vela recipe (where its sources live, ethosu/regor) which installs
@@ -62,7 +68,6 @@ tflite_ethosu_delegate: tflite ethosu_driver_stack ethosu_vela
 	$(CROSS_COMPILE)strip $(tflite_ethosu_delegate_B)/libethosu_delegate.so
 	mkdir -p $(tflite_ethosu_delegate_PKGROOT)/usr/lib
 	install -m 0644 $(tflite_ethosu_delegate_B)/libethosu_delegate.so $(tflite_ethosu_delegate_PKGROOT)/usr/lib
-	rm -f /lib/ld-linux-aarch64.so.1
 	$(call fbprint_d,"tflite_ethosu_delegate")
 
 # Package the built runtime into a Debian .deb using the control dir under

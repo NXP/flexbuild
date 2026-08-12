@@ -22,7 +22,11 @@ tflite_neutron_delegate: tflite neutron
 	export CXXFLAGS="-O2 -pipe -g -fPIC -feliminate-unused-debug-types -I$(tflite_neutron_delegate_SYSROOT)/usr/include"
 	export CFLAGS="-O2 -pipe -g -fPIC -feliminate-unused-debug-types -I$(tflite_neutron_delegate_SYSROOT)/usr/include"
 	export CMAKE_TLS_VERIFY=0
-	ln -sf /usr/aarch64-linux-gnu/lib/ld-linux-aarch64.so.1 /lib/ld-linux-aarch64.so.1
+	# qemu-binfmt needs the aarch64 dynamic loader when cmake/make run target
+	# binaries during configure/build (e.g. xnnpack microkernel generation).
+	# Point QEMU_LD_PREFIX at this recipe-sysroot so the loader is found there
+	# instead of requiring a host /lib/ld-linux-aarch64.so.1 symlink.
+	export QEMU_LD_PREFIX=$(tflite_neutron_delegate_SYSROOT)
 	cd $(tflite_neutron_delegate_S)
 	cmake  -S $(tflite_neutron_delegate_S) \
 		-B $(tflite_neutron_delegate_B) \
@@ -54,7 +58,6 @@ tflite_neutron_delegate: tflite neutron
 		-DPython_EXECUTABLE=$(tflite_neutron_delegate_SYSROOT)/usr/bin/python3.13 \
 		-DCMAKE_EXE_LINKER_FLAGS="-L$(tflite_neutron_delegate_SYSROOT)/usr/lib" $(LOG_MUTE)
 	 $(MAKE) -C $(tflite_neutron_delegate_B) $(LOG_MUTE)
-	 rm -f /lib/ld-linux-aarch64.so.1
 	 $(CROSS_COMPILE)strip $(tflite_neutron_delegate_B)/libneutron_delegate.so
 	 mkdir -p $(tflite_neutron_delegate_PKGROOT)/usr/lib
 	 install -m 0644 $(tflite_neutron_delegate_B)/libneutron_delegate.so $(tflite_neutron_delegate_PKGROOT)/usr/lib

@@ -1,0 +1,12 @@
+Package: imx-nxp-ara2
+Version: 2.1.1
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mp,imx95
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP RT-SDK Ara-2 NPU runtime files
+ Runtime files for the flexbuild recipe imx_nxp_ara2.
+ Corresponds to the yocto package imx-nxp-ara2. Provides the sdk_ara headers
+ and client/inference libraries for the Kinara Ara-2 PCIe NPU add-in card used
+ on i.MX 8M Plus and i.MX 95.

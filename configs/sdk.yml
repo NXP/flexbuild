@@ -414,9 +414,16 @@ repo:
   ethosu_vela:
     url: https://github.com/nxp-imx/ethos-u-vela.git
 
+  # Kinara Ara-2 (PCIe NPU add-in card) prebuilt SDK for i.MX 8M Plus / i.MX 95.
+  # Provides usr/include/sdk_ara/dvapi.h consumed by nnstreamer's ara2 filter.
+  imx_nxp_ara2_bin:
+    url: https://www.nxp.com/lgfiles/NMG/MAD/YOCTO/imx-nxp-ara2-2.1.1-063d56c.bin
+
+
   nnstreamer:
     url: https://github.com/nnstreamer/nnstreamer.git
     ver: 9cf11e0
+
 
   nnstreamer_edge:
     url: https://github.com/nnstreamer/nnstreamer-edge.git

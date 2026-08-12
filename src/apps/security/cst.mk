@@ -27,8 +27,4 @@ cst:
 	 fi
 	 $(call fbprint_d,"CST")
 
-# Package the built runtime into a Debian .deb using the control dir under
-# src/apps/security/cst/debian. Requires 'make cst' to have
-# populated the recipe pkgroot first.
-cst_deb: cst
-	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/security/cst
+# This package is a tool; no Debian package needs to be built.

@@ -15,24 +15,16 @@ secure_obj: optee_os optee_client openssl
 	@$(call download_repo,secure_obj,apps/security)
 	 $(call patch_apply,secure_obj,apps/security)
 	 $(call fbprint_b,"secure_obj")
-	 if [ "$(CONFIG_OPTEE)" != "y" ]; then
-	     $(call fbprint_d,"secure_obj"); exit 0
-	 fi
 	 $(call pkg_make_sysroot,secure_obj,optee_os optee_client openssl)
 	 $(call pkg_prepare_build,secure_obj)
 	 kerneloutdir=$(KERNEL_OUTPUT_PATH)/$(KERNEL_BRANCH)
 	 mkdir -p $(secure_obj_PKGROOT)/usr/lib
-	 if [ $(SOCFAMILY) = "IMX" ]; then
-		 socfamily=imx
-	 else
-		 socfamily=ls
-	 fi
 	 cd $(secure_obj_S)
 	 export CC="$(CROSS_COMPILE)gcc -Wno-deprecated-declarations --sysroot=$(secure_obj_SYSROOT)"
 	 export LD="$(CROSS_COMPILE)ld --sysroot=$(secure_obj_SYSROOT)"
 	 export AR="$(CROSS_COMPILE)ar"
 	 export DESTDIR=$(secure_obj_PKGROOT)/usr/local
-	 export TA_DEV_KIT_DIR=$(optee_os_S)/out/arm-plat-"$$socfamily"/export-ta_arm64
+	 export TA_DEV_KIT_DIR=$(optee_os_S)/out/arm-plat-$(socfamily)/export-ta_arm64
 	 export OPTEE_CLIENT_EXPORT=$(secure_obj_SYSROOT)/usr
 	 export KERNEL_SRC=$(KERNEL_PATH)
 	 export KERNEL_BUILD=$$kerneloutdir

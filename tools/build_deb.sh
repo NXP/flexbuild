@@ -83,6 +83,8 @@ check_env() {
 # any @PLATFORM@ token embedded in the Package field.
 #   imx8*  -> specific imx8 variant (imx8mp, imx8mm, imx8qm, ...)
 #   imx93* -> imx93,  imx95* -> imx95,  imx91* -> imx91
+#   ls1028a* -> ls1028a, ls1043a* -> ls1043a, ls1046a* -> ls1046a,
+#   lx2160a* -> lx2160a
 #   ls*/lx* -> ls
 # --------------------------------------------------------------------------
 derive_platform() {
@@ -96,6 +98,10 @@ derive_platform() {
         *imx8mn*) echo "imx8mn" ;;
         *imx8qm*) echo "imx8qm" ;;
         *imx8*)   echo "imx8" ;;
+        ls1028a*) echo "ls1028a" ;;
+        ls1043a*) echo "ls1043a" ;;
+        ls1046a*) echo "ls1046a" ;;
+        lx2160a*) echo "lx2160a" ;;
         ls*|lx*)  echo "ls" ;;
         *)        echo "${MACHINE}" ;;
     esac

@@ -1,2 +1,2 @@
 # Runtime payload staged from the recipe pkgroot.
-opt/unit_tests/*
+unit_tests/*

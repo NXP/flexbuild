@@ -15,8 +15,8 @@ $(eval $(call pkg_dirs,imx_test,apps/utils))
 # Dependent recipe: use a private recipe-sysroot assembled from base + deps.
 imx_test_KUAPIINC := $(imx_test_SYSROOT)/usr/include-kuapi
 
-imx_test: $(KHEADER_FILE)
-#imx_test: libdrm alsa_lib $(KHEADER_FILE)
+#imx_test:
+imx_test: libdrm alsa_lib $(KHEADER_FILE)
 	@$(call download_repo,imx_test,apps/utils)
 	 $(call patch_apply,imx_test,apps/utils)
 	 $(call fbprint_b,"imx_test")
@@ -35,10 +35,10 @@ imx_test: $(KHEADER_FILE)
 	 cp -af --remove-destination $(PKG_PKGROOT_DIR)/kheader/usr/include/sound $(imx_test_KUAPIINC)/ 2>/dev/null || true
 	 cp -af --remove-destination $(PKG_PKGROOT_DIR)/kheader/usr/include/linux $(imx_test_KUAPIINC)/ 2>/dev/null || true
 	 cd $(imx_test_S)
-	 mkdir -p $(imx_test_PKGROOT)/opt/unit_tests
+	 mkdir -p $(imx_test_PKGROOT)/unit_tests
 	 export CC="$(CROSS_COMPILE)gcc --sysroot=$(imx_test_SYSROOT) -I$(imx_test_KUAPIINC) -I$(imx_test_SYSROOT)/usr/include -O2 -pipe -g"
 	 V=0 VERBOSE='' SDKTARGETSYSROOT=$(imx_test_SYSROOT) PLATFORM=$(IMX_TEST_PLAT) $(MAKE) $(LOG_MUTE)
-	 $(MAKE) install DESTDIR=$(imx_test_PKGROOT)/opt/unit_tests PLATFORM=$(IMX_TEST_PLAT) $(LOG_MUTE)
+	 $(MAKE) install DESTDIR=$(imx_test_PKGROOT)/unit_tests PLATFORM=$(IMX_TEST_PLAT) $(LOG_MUTE)
 	 $(call fbprint_d,"imx_test")
 
 # Package the built runtime into a Debian .deb using the control dir under

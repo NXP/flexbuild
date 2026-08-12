@@ -109,14 +109,14 @@ config MM_IMX_DSPC_ASRC
 config MM_IMX_DSP_CODEC_EXT
 	bool "i.MX DSP codec extensions"
 	default y
-    depends on SOC_IMX8MP && SOC_IMX8QM && MM_IMX_DSP
+    depends on (SOC_IMX8MP || SOC_IMX8QM) && MM_IMX_DSP
 	help
 	  i.MX DSP codec extensions
 
 config MM_IMX_DSP
 	bool "i.MX DSP support"
 	default y
-	depends on SOC_IMX8MP && SOC_IMX8QM
+	depends on SOC_IMX8MP || SOC_IMX8QM
 	help
 	  i.MX DSP audio processing support
 

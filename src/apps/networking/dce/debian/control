@@ -3,7 +3,7 @@ Version: 1.0
 Section: net
 Priority: optional
 Architecture: arm64
-Platforms: unknown
+Platforms: ls
 Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP DPAA2 Data Compression Engine runtime files
  Runtime files for the flexbuild recipe dce.

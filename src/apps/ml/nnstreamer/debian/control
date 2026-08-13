@@ -1,4 +1,4 @@
-Package: nnstreamer-@PLATFORM@
+Package: nnstreamer
 Version: 2.4.2
 Section: libs
 Priority: optional

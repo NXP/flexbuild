@@ -1,4 +1,4 @@
-Package: tim-vx-@PLATFORM@
+Package: tim-vx-imx8
 Version: 1.2.2
 Section: libs
 Priority: optional

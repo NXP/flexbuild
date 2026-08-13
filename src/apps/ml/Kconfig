@@ -106,7 +106,6 @@ config ML_TFLITE_ETHOSU_DELEGATE
 config ML_TFLITE
 	bool "TensorFlow Lite"
 	default y
-	depends on SOC_IMX8MP || SOC_IMX8QM || SOC_IMX93 || SOC_IMX95
 	depends on ML_FLATBUFFERS
 	help
 	  TensorFlow Lite inference framework

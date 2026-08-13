@@ -1,4 +1,4 @@
-Package: tflite-vx-delegate-@PLATFORM@
+Package: tflite-vx-delegate-imx8
 Version: 2.19.0
 Section: libs
 Priority: optional

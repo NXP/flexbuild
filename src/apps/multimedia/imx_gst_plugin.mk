@@ -88,4 +88,4 @@ imx_gst_plugin: $(DEP_GST_PLUGIN) libdrm imx_parser gstreamer gst_plugins_base g
 # src/apps/multimedia/imx_gst_plugin/debian. Requires 'make imx_gst_plugin' to have
 # populated the recipe pkgroot first.
 imx_gst_plugin_deb: imx_gst_plugin
-	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/imx_gst_plugin
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/imx_gst_plugin $(if $(filter y,$(CONFIG_SOC_IMX8M)),imx8m,)

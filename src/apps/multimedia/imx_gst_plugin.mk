@@ -12,10 +12,13 @@
 ifeq ($(CONFIG_SOC_IMX93),y)
 	_GST_PLUGIN_PLAT = MX9
 	DEP_GST_PLUGIN = imx_pxp_g2d
-else ifeq ($(CONFIG_SOC_IMX8M),y)
+else ifeq ($(CONFIG_SOC_IMX8MP),y)
 	_GST_PLUGIN_PLAT = MX8
 	DEP_GST_PLUGIN = imx_gpu_g2d imx_vpu_hantro_vc imx_vpuwrap gpu_viv
-else ifeq ($(CONFIG_SOC_IMX8QMMEK),y)
+else ifeq ($(CONFIG_SOC_IMX8MM),y)
+	_GST_PLUGIN_PLAT = MX8
+	DEP_GST_PLUGIN = imx_gpu_g2d imx_vpuwrap gpu_viv
+else ifeq ($(CONFIG_SOC_IMX8QM),y)
 	_GST_PLUGIN_PLAT = MX8
 	DEP_GST_PLUGIN = imx_dpu_g2d gpu_viv
 else ifeq ($(CONFIG_SOC_IMX95),y)
@@ -44,7 +47,6 @@ imx_gst_plugin: $(DEP_GST_PLUGIN) libdrm imx_parser gstreamer gst_plugins_base g
 	 $(call patch_apply,imx_gst_plugin,apps/multimedia)
 	 $(call pkg_make_sysroot,imx_gst_plugin,$(DEP_GST_PLUGIN) libdrm imx_parser gstreamer gst_plugins_base gst_plugins_bad imx_codec)
 	 $(call pkg_prepare_build,imx_gst_plugin)
-
 	 # gstimxcommon.c uses NXP dma-buf extensions (DMA_BUF_IOCTL_PHYS, struct
 	 # dma_buf_phys) that exist only in the NXP kernel uapi linux/dma-buf.h.
 	 # Overwrite the base Debian copy in this private recipe-sysroot with the NXP
@@ -88,4 +90,4 @@ imx_gst_plugin: $(DEP_GST_PLUGIN) libdrm imx_parser gstreamer gst_plugins_base g
 # src/apps/multimedia/imx_gst_plugin/debian. Requires 'make imx_gst_plugin' to have
 # populated the recipe pkgroot first.
 imx_gst_plugin_deb: imx_gst_plugin
-	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/imx_gst_plugin $(if $(filter y,$(CONFIG_SOC_IMX8M)),imx8m,)
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/imx_gst_plugin

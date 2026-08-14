@@ -99,8 +99,10 @@ APPS_DEB_ENABLED := $(sort $(ALL_APPS))
 	bash $(FBDIR)/tools/build_deb.sh "$$ctrl_dir"
 
 .PHONY: apps_deb
-apps_deb:
+apps_deb: apps
 	@$(call fbprint_b,"apps_deb")
+	@echo "==> cleaning old debian packages in $(DEBDIR)"
+	@rm -rf $(DEBDIR)/*
 	@for recipe in $(APPS_DEB_ENABLED); do \
 	    ctrl_dir=""; \
 	    for d in $(APPS_DEB_CTRL_DIRS); do \

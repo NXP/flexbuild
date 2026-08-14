@@ -81,6 +81,7 @@ export CROSS_COMPILE := aarch64-linux-gnu-
 export DISTROTYPE := debian
 export DISTROVARIANT := server
 export FBOUTDIR := $(FBDIR)/build_$(DISTRIB_VERSION)
+export DEBDIR := $(FBOUTDIR)/apps/apps_debian_$(MACHINE)
 export PKGDIR := $(FBDIR)/components_$(DISTRIB_VERSION)
 export RFSDIR := $(FBOUTDIR)/rfs/rootfs_${DISTRIB_VERSION}_debian_$(SOCFAMILY)_sysroot
 

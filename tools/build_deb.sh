@@ -172,7 +172,7 @@ read_control_fields() {
 # Sets: DEB_OUTDIR, STRIP_CMD
 # --------------------------------------------------------------------------
 check_tools() {
-    DEB_OUTDIR="${FBOUTDIR}/deb"
+    DEB_OUTDIR="${DEBDIR:-${FBOUTDIR}/apps/apps_debian_${MACHINE}}"
     mkdir -p "${DEB_OUTDIR}"
 
     if ! command -v dpkg-deb >/dev/null 2>&1; then

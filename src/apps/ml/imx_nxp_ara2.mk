@@ -33,6 +33,7 @@ imx_nxp_ara2:
 	$(call pkg_prepare_build,imx_nxp_ara2)
 	cd $(imx_nxp_ara2_S)
 	cp -af usr $(imx_nxp_ara2_PKGROOT)/
+	cp -af etc $(imx_nxp_ara2_PKGROOT)/
 	$(call fbprint_d,"imx_nxp_ara2")
 
 # Package the built runtime into a Debian .deb using the control dir under

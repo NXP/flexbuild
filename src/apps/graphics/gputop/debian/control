@@ -1,4 +1,4 @@
-Package: gputop
+Package: gputop-@PLATFORM@
 Version: 6.18.20
 Section: libs
 Priority: optional

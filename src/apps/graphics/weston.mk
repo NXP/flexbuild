@@ -17,24 +17,41 @@
 # LS1028A and i.MX 8M the weston package shares the same i.MX 8M graphics stack,
 # so it is set to "imx8m"; other SoCs leave it empty (build_deb.sh then derives
 # the tag from the active MACHINE).
+# WESTON_RENDERER_G2D drives the meson -Drenderer-g2d option below. It mirrors
+# the Yocto meta-imx weston recipe (weston_15.0.1.imx.bb): the G2D renderer
+# (PACKAGECONFIG imxg2d -> -Drenderer-g2d=true, DEPENDS virtual/libg2d) is only
+# enabled for machines that actually provide a g2d library (PACKAGECONFIG_G2D is
+# empty by default and set to imxg2d only for imxgpu2d/mx93-nxp-bsp/mx943-nxp-bsp).
+# So it is true for every SoC that stages a g2d dependency in DEP_WESTON, and
+# false for i.MX 91 (and any other SoC without a GPU/G2D block). Default to false.
+
 ifeq ($(CONFIG_SOC_IMX95),y)
   DEP_WESTON = mali_imx imx_dpu_g2d
+  WESTON_RENDERER_G2D = true
 else ifeq ($(CONFIG_SOC_IMX8M),y)
   DEP_WESTON = gpu_viv imx_gpu_g2d
   WESTON_DEB_PLATFORM = imx8m
+  WESTON_RENDERER_G2D = true
 else ifeq ($(CONFIG_SOC_IMX8QMMEK),y)
   DEP_WESTON = gpu_viv imx_dpu_g2d
+  WESTON_RENDERER_G2D = true
 else ifeq ($(CONFIG_SOC_LS1028ARDB),y)
   DEP_WESTON = gpu_viv imx_gpu_g2d
   WESTON_DEB_PLATFORM = imx8m
+  WESTON_RENDERER_G2D = true
 else ifeq ($(CONFIG_SOC_IMX93),y)
   DEP_WESTON = imx_pxp_g2d
+  WESTON_RENDERER_G2D = true
 else
   # i.MX 91 (and any other SoC) has no GPU/G2D block: it has no Vivante/Mali
   # GPU and no PXP 2D engine (the PXP g2d recipe is i.MX 93 only, see
   # imx_pxp_g2d.mk PLATFORM=IMX93 and GFX_IMX_PXP_G2D in Kconfig). Weston runs
-  # with the software pixman renderer, so there is no g2d/GPU dependency.
+  # with the software pixman renderer, so there is no g2d/GPU dependency and the
+  # G2D renderer must stay disabled (matches the Yocto recipe, which does not add
+  # imxg2d to PACKAGECONFIG for i.MX 91). Leaving it on makes meson fail with
+  # "C shared or static library 'g2d' not found".
   DEP_WESTON =
+  WESTON_RENDERER_G2D = false
 endif
 
 # Dependent recipe: dependencies are declared at the pkg_make_sysroot call
@@ -103,7 +120,7 @@ weston: $(DEP_WESTON) libdrm wayland_protocols
 		-Drenderer-vulkan=false \
 		-Dbackend-headless=false \
 		-Dimage-jpeg=true \
-		-Drenderer-g2d=true \
+		-Drenderer-g2d=$(WESTON_RENDERER_G2D) \
 		-Dbackend-drm=true \
 		-Dcolor-management-lcms=false \
 		-Dbackend-pipewire=false \

@@ -183,24 +183,107 @@ pack_app_components() {
 
 
 merge_apps() {
-    if [ ! -f $RFSDIR/etc/buildinfo ]; then
-        echo "No rootfs found, please run 'make rfs' first"
+    # Runtime rootfs produced by 'make rfs' (runtime mode) in tools/distro_debian.
+    local runtime_rfs="$RTRFSDIR"
+    # Final target rootfs: runtime base + all NXP app .deb packages installed.
+    local target_rfs="$DESTRFSDIR"
+
+    # The runtime rootfs is the mandatory starting point.
+    if [ ! -f "$runtime_rfs/etc/buildinfo" ]; then
+        fbprint_e "runtime rootfs not found: $runtime_rfs"
+        fbprint_w "Please run 'make rfs' (runtime mode) first"
         exit 1
     fi
 
-    if [ $DESTDIR != $RFSDIR ]; then
-        for dir in lib bin sbin; do
-            [ -d $DESTDIR/$dir ] && cp -Prf --preserve=mode,timestamps $DESTDIR/$dir/* $RFSDIR/$dir/
-        done
-        ls -d $DESTDIR/* | grep -v -E "lib|bin|sbin" | xargs -I {} cp -Prf --preserve=mode,timestamps {} $RFSDIR/
+    # All apps are expected to be prebuilt .deb packages under DEBDIR.
+    if [ ! -d "$DEBDIR" ] || [ -z "$(ls -A "$DEBDIR"/*.deb 2>/dev/null)" ]; then
+        fbprint_e "No .deb packages found in $DEBDIR"
+        fbprint_w "Please run 'make apps' first"
+        exit 1
     fi
-    [ $DESTARCH = arm64 ] && tgtarch=aarch64 || tgtarch=arm
+
+    # Start the target rootfs from a clean slate to guarantee reproducibility.
+    if [ -d "$target_rfs" ]; then
+        rfs_umount "$target_rfs"
+        rm -rf "$target_rfs" || { fbprint_e "failed to remove $target_rfs"; exit 1; }
+    fi
+
+    # Integrate the runtime rootfs into the target rootfs using hard links.
+    # cp -al copies the directory tree while hard-linking regular files, so the
+    # target shares data blocks with the runtime rootfs (fast, space efficient).
+    fbprint_n "Integrating runtime rootfs into $target_rfs via cp -al"
+    cp -al "$runtime_rfs" "$target_rfs" || { fbprint_e "cp -al failed"; exit 1; }
+
+    # Ensure arm64 binaries in the target rootfs can run under binfmt_misc via
+    # qemu-user-static during package configuration inside the chroot.
+    [ "$DESTARCH" = arm64 ] && tgtarch=aarch64 || tgtarch=arm
     if update-binfmts --display qemu-$tgtarch 2>/dev/null | grep -q disabled; then
         log_mute update-binfmts --enable qemu-$tgtarch
     fi
-    chroot $RFSDIR ldconfig
+    if [ -f /usr/bin/qemu-${tgtarch}-static ]; then
+        cp /usr/bin/qemu-${tgtarch}-static "$target_rfs/usr/bin/qemu-${tgtarch}-static"
+    fi
 
-    fbprint_d "merge apps to $RFSDIR"
+    # Provide DNS resolution inside the chroot (dpkg triggers may need it).
+    cp /etc/resolv.conf "$target_rfs/etc/resolv.conf" 2>/dev/null || true
+
+    # Stage every .deb into a temporary directory inside the rootfs so dpkg can
+    # reach them from the chroot, then install them all in a single pass.
+    local deb_stage="$target_rfs/tmp/nxp_apps_deb"
+    mkdir -p "$deb_stage"
+    cp -f "$DEBDIR"/*.deb "$deb_stage/"
+
+    # Bind-mount virtual filesystems; unmount on exit regardless of outcome.
+    mount --bind /proc "$target_rfs/proc"
+    mount --bind /dev  "$target_rfs/dev"
+    mount --bind /sys  "$target_rfs/sys"
+    _merge_cleanup() {
+        umount "$target_rfs/proc" 2>/dev/null || true
+        umount "$target_rfs/dev"  2>/dev/null || true
+        umount "$target_rfs/sys"  2>/dev/null || true
+    }
+    trap _merge_cleanup EXIT
+
+    fbprint_n "Installing NXP app .deb packages into $target_rfs"
+    # The .deb glob must be expanded by a shell inside the chroot; running dpkg
+    # directly via chroot would pass the literal '*.deb' to dpkg. Use bash -c so
+    # /tmp/nxp_apps_deb/*.deb expands against the target rootfs filesystem.
+    # --force-overwrite: NXP packages intentionally supersede files shipped by
+    # stock Debian packages (e.g. libdrm vs libdrm-common), so overwriting those
+    # files is expected and must not abort the install.
+    # dpkg -i on the whole set handles inter-package file ordering; a following
+    # apt-get -f install resolves any dependencies among the staged packages.
+    local _install_ok=1
+    if ! chroot "$target_rfs" /usr/bin/env LC_ALL=C LANG=C \
+            /bin/bash -c 'dpkg -i --force-overwrite /tmp/nxp_apps_deb/*.deb'; then
+        # dpkg may report unmet dependencies; try to resolve then re-run dpkg to
+        # confirm every staged package is actually configured.
+        chroot "$target_rfs" /usr/bin/env LC_ALL=C LANG=C \
+            apt-get install -y --fix-broken || _install_ok=0
+        if [ "$_install_ok" = "1" ]; then
+            chroot "$target_rfs" /usr/bin/env LC_ALL=C LANG=C \
+                /bin/bash -c 'dpkg -i --force-overwrite /tmp/nxp_apps_deb/*.deb' || _install_ok=0
+        fi
+    fi
+
+
+    if [ "$_install_ok" != "1" ]; then
+        trap - EXIT
+        _merge_cleanup
+        fbprint_e "failed to install app .deb packages into $target_rfs"
+        exit 1
+    fi
+
+    chroot "$target_rfs" ldconfig
+
+
+    trap - EXIT
+    _merge_cleanup
+
+    # Remove the staged .deb files; they are no longer needed in the image.
+    rm -rf "$deb_stage"
+
+    fbprint_d "merged apps to $target_rfs"
 }
 
 

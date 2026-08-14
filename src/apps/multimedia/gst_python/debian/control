@@ -8,4 +8,4 @@ Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP i.MX gst-python runtime files
  Runtime files for the flexbuild recipe gst_python.
  Corresponds to the yocto package gstreamer1.0.
-Depends: gstreamer, libdrm, gst_plugins_bad
+Depends: gstreamer, libdrm, gst-plugins-bad

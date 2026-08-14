@@ -26,6 +26,14 @@ imx_vpuwrap: imx_vpu_hantro $(imx_vpuwrap_VC_DEP)
 	     -e 's/^am__append_8/#am__append_8/' -e 's/^am__objects_3/#am__objects_3/' \
 	     -e 's/^am__DEPENDENCIES_2/#am__DEPENDENCIES_2/' -e 's/^am__append_5/#am__append_5/' \
 	     -e 's/^include /#include /' -i Makefile
+	 # The component source dir persists across builds. Objects compiled by an
+	 # earlier run may predate the current CFLAGS (e.g. -DENABLE_HANTRO_ENC),
+	 # and automake dependency tracking does not detect CFLAGS changes. A stale
+	 # vpu_wrapper_hantro.o built without -DENABLE_HANTRO_ENC still exports the
+	 # VPU_Enc* stub symbols, colliding with vpu_wrapper_hantro_VCencoder.o at
+	 # link time (multiple definition of VPU_EncLoad, ...). Remove any stale
+	 # object/libtool artifacts so every run recompiles from scratch.
+	 rm -f *.o *.lo .libs/*.o .libs/*.lo libfslvpuwrap.la 2>/dev/null || true
 	 $(MAKE) DEST_DIR=$(imx_vpuwrap_PKGROOT) SDKTARGETSYSROOT=$(imx_vpuwrap_SYSROOT) CC=aarch64-linux-gnu-gcc $(LOG_MUTE)
 	 # Autotools/automake honors the standard DESTDIR variable (not DEST_DIR) to
 	 # stage 'make install' output under the recipe pkgroot. Passing DEST_DIR

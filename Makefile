@@ -83,7 +83,9 @@ export DISTROVARIANT := server
 export FBOUTDIR := $(FBDIR)/build_$(DISTRIB_VERSION)
 export DEBDIR := $(FBOUTDIR)/apps/apps_debian_$(MACHINE)
 export PKGDIR := $(FBDIR)/components_$(DISTRIB_VERSION)
-export RFSDIR := $(FBOUTDIR)/rfs/rootfs_${DISTRIB_VERSION}_debian_$(SOCFAMILY)_sysroot
+export RFSDIR := $(FBOUTDIR)/rfs/rootfs_${DISTRIB_VERSION}_debian_$(socfamily)_sysroot
+export RTRFSDIR := $(FBOUTDIR)/rfs/rootfs_${DISTRIB_VERSION}_debian_$(socfamily)_runtime
+export DESTRFSDIR := $(FBOUTDIR)/rfs/rootfs_${DISTRIB_VERSION}_debian_$(MACHINE)
 
 export MAKE := make
 export MAKEFLAGS += -j$(JOBS) --no-print-directory

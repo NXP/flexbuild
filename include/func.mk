@@ -21,9 +21,6 @@ distroscr:
 packrfs:
 	@$(BLD) packrfs
 
-packapp packapps:
-	@$(BLD) packapps
-
 itb mklinux: $(KERNEL_IMAGE)
 	@$(BLD) itb
 

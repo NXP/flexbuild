@@ -98,9 +98,9 @@ APPS_DEB_ENABLED := $(sort $(ALL_APPS))
 	fi; \
 	bash $(FBDIR)/tools/build_deb.sh "$$ctrl_dir"
 
-.PHONY: apps_deb
-apps_deb: apps
-	@$(call fbprint_b,"apps_deb")
+.PHONY: packapp packapps
+packapp packapps: apps
+	@$(call fbprint_b,"packapps")
 	@echo "==> cleaning old debian packages in $(DEBDIR)"
 	@rm -rf $(DEBDIR)/*
 	@for recipe in $(APPS_DEB_ENABLED); do \
@@ -120,5 +120,4 @@ apps_deb: apps
 	    bash $(FBDIR)/tools/build_deb.sh "$$ctrl_dir" || \
 	        echo "    WARNING: build_deb failed for $$recipe"; \
 	done
-	@$(call fbprint_d,"apps_deb")
-
+	@$(call fbprint_d,"packapps")

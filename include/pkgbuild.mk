@@ -58,7 +58,7 @@
 
 
 # Shared base sysroot. Constructed before any recipe runs; must stay unchanged.
-BASE_SYSROOT := $(FBOUTDIR)/rfs/rootfs_$(DISTRIB_VERSION)_debian_$(SOCFAMILY)_sysroot
+BASE_SYSROOT := $(RFSDIR)
 
 # Root of all per-recipe work (build) and install (pkgroot) directories.
 PKG_WORK_DIR    := $(FBOUTDIR)/work

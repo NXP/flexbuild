@@ -169,19 +169,6 @@ pack_distro_rfs() {
 }
 
 
-pack_app_components() {
-	local appdeb_sym=nxp_apps_debian_${DISTRIB_VERSION}_${MACHINE}_`date +%Y%m%d%H%M`.deb
-	local appdeb=nxp_apps_debian_${DISTRIB_VERSION}_${MACHINE}.deb
-	local ver="${DISTRIB_VERSION:4}"
-	echo packing $appdeb
-	cd $FBOUTDIR/images
-	fpm -s dir -t deb -n $appdeb -v $ver -a arm64 --deb-no-default-config-files --package $appdeb_sym \
-		"${FBOUTDIR}"/apps/apps_${DISTROTYPE}_${MACHINE}/=/ 2>/dev/null
-	ln -sf $appdeb_sym $FBOUTDIR/images/$appdeb
-	fbprint_d $FBOUTDIR/images/${appdeb_sym}
-}
-
-
 merge_apps() {
     # Runtime rootfs produced by 'make rfs' (runtime mode) in tools/distro_debian.
     local runtime_rfs="$RTRFSDIR"
@@ -198,7 +185,7 @@ merge_apps() {
     # All apps are expected to be prebuilt .deb packages under DEBDIR.
     if [ ! -d "$DEBDIR" ] || [ -z "$(ls -A "$DEBDIR"/*.deb 2>/dev/null)" ]; then
         fbprint_e "No .deb packages found in $DEBDIR"
-        fbprint_w "Please run 'make apps' first"
+        fbprint_w "Please run 'make packapps' first"
         exit 1
     fi
 
@@ -412,9 +399,6 @@ case "$1" in
         ;;
     packrfs)
         pack_distro_rfs; exit
-        ;;
-    packapp|packapps)
-        pack_app_components; exit
         ;;
     itb|mklinux)
         generate_linux_itb; exit

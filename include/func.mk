@@ -28,7 +28,8 @@ BOOT_DEPS += $(if $(filter y,$(CONFIG_PLATFORM_LS)),$(if $(filter y,$(CONFIG_SEC
 boot: $(KERNEL_IMAGE) distroscr $(BOOT_DEPS)
 	@/bin/bash -e $(FBDIR)/tools/create_bootpartition
 
-merge-apps: rfs-runtime
+RTRFS_FILE := $(RTRFSDIR)/etc/buildinfo
+merge-apps: $(RTRFS_FILE)
 	@$(BLD) merge-apps
 
 host-dep:
@@ -48,7 +49,7 @@ rfs rfs-dev $(RFS_FILE):
 rfs-base:
 	@RFS_MODE=base /bin/bash -e $(FBDIR)/tools/distro_debian
 
-rfs-runtime:
+rfs-runtime $(RTRFS_FILE):
 	@RFS_MODE=runtime /bin/bash -e $(FBDIR)/tools/distro_debian
 
 wic:

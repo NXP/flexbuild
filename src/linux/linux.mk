@@ -73,7 +73,7 @@ linux-deb: $(KERNEL_IMAGE)
 	rm -f $(KERNEL_OUTPUT_PATH)/*.deb
 	$(MAKE) bindeb-pkg -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
 	mkdir -p $(FBOUTDIR)/deb
-	cp -f $(KERNEL_OUTPUT_PATH)/*.deb $(FBOUTDIR)/deb/
+	cp -f $(KERNEL_OUTPUT_PATH)/*.deb $(DEBDIR)/
 # 	for deb in $(KERNEL_OUTPUT_PATH)/*.deb; do \
 # 		base=$$(basename "$$deb"); \
 # 		pkgname=$${base%%_*}; \

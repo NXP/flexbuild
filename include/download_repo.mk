@@ -47,7 +47,15 @@ define rawgit
 		exit 1
 	}
 	if [ "$(4)" = "submod" ]; then
-		rm -rf .git .gitmodules .github
+		# Remove only version-control metadata. Do NOT remove .github: some
+		# upstreams (e.g. Open vSwitch) list files under .github (such as
+		# .github/workflows/build-and-test.yml) in their autotools EXTRA_DIST,
+		# making those files prerequisites of the generated Makefile's all-am
+		# target. Deleting .github breaks the build with "No rule to make
+		# target '.github/...'." The .github dir is only a few KB, so keeping
+		# it is harmless and keeps this clone path consistent with the archive
+		# download path in dl_from_github (which preserves .github).
+		rm -rf .git .gitmodules
 	fi
 
 	cd /tmp

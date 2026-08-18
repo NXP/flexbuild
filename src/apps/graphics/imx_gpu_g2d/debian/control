@@ -7,4 +7,4 @@ Platforms: imx8mp,imx8mm,ls1028a
 Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP i.MX imx-gpu-g2d runtime files
  Runtime files for the flexbuild recipe imx_gpu_g2d.
-Depends: libdrm, gpu-viv
+Depends: libdrm, gpu-viv-imx8

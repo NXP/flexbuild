@@ -7,4 +7,9 @@ usr/bin/gst-typefind-1.0
 usr/lib/*
 usr/libexec/gstreamer-1.0/gst-completion-helper
 usr/libexec/gstreamer-1.0/gst-plugin-scanner
-usr/share/*
+# Ship only GStreamer's own runtime data under usr/share. The locale/
+# LC_MESSAGES/gstreamer-1.0.mo gettext catalogs are cosmetic translations
+# already owned by the stock Debian libgstreamer1.0-0 package; packaging them
+# here caused dpkg file-overwrite warnings during merge-apps, so usr/share/*
+# is replaced by the specific runtime subtree below.
+usr/share/gstreamer-1.0/*

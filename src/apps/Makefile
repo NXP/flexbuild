@@ -57,7 +57,7 @@ apps: multimedia graphics networking security ml gopoint utils robotics
 # tools/build_deb.sh. Two entry points are provided:
 #
 #   make <recipe>_deb   - package a single recipe (e.g. make weston_deb).
-#   make apps_deb       - package every recipe that has a debian/ control dir
+#   make packapps       - package every recipe that has a debian/ control dir
 #                         and a populated pkgroot (missing pkgroots are skipped).
 #
 # The recipe pkgroot ($(FBOUTDIR)/pkgroot/<recipe>) must already exist, i.e.
@@ -69,7 +69,7 @@ APPS_DEB_CTRL_DIRS := $(patsubst %/debian/control,%,\
 
 # The set of recipes enabled via Kconfig (CONFIG_*). ALL_APPS is the union of
 # the per-group APPS_*-y lists, i.e. only the modules the current .config
-# actually turns on. apps_deb packages just these enabled recipes rather than
+# actually turns on. packapps packages just these enabled recipes rather than
 # every recipe that happens to ship a debian/ control dir.
 APPS_DEB_ENABLED := $(sort $(ALL_APPS))
 
@@ -99,7 +99,7 @@ APPS_DEB_ENABLED := $(sort $(ALL_APPS))
 	bash $(FBDIR)/tools/build_deb.sh "$$ctrl_dir"
 
 .PHONY: packapp packapps
-packapp packapps: apps
+packapp packapps apps_deb:
 	@$(call fbprint_b,"packapps")
 	@echo "==> cleaning old debian packages in $(DEBDIR)"
 	@rm -rf $(DEBDIR)/*

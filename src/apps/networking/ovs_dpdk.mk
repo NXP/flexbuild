@@ -8,6 +8,7 @@
 
 $(eval $(call pkg_dirs,ovs_dpdk,apps/networking))
 
+#ovs_dpdk:
 ovs_dpdk: dpdk
 	@$(call download_repo,ovs_dpdk,apps/networking)
 	 $(call patch_apply,ovs_dpdk,apps/networking)
@@ -26,11 +27,19 @@ ovs_dpdk: dpdk
 	 # empty. Shell command substitution defers it until this line executes.
 	 export LIBS="$$(pkg-config --libs libdpdk)"
 	 export ovs_cv_groff=no
+	 # boot.sh runs autoreconf, which must execute in the source tree (S) where
+	 # configure.ac lives. It only generates configure/Makefile.in and does not
+	 # write build artifacts, so S stays clean for an out-of-tree build.
 	 ./boot.sh $(LOG_MUTE)
+	 # Out-of-tree (VPATH) build: run configure and make from the dedicated
+	 # build dir B, invoking the generated configure via its absolute path in S.
+	 # This keeps the source tree pristine and matches the S/B separation set up
+	 # by pkg_dirs in include/pkgbuild.mk.
+	 cd $(ovs_dpdk_B)
 	 # --sysconfdir=/etc: autotools defaults sysconfdir to $prefix/etc, which
 	 # with --prefix=/usr puts bash_completion.d under /usr/etc. Set it to /etc
 	 # so configuration files land in /etc as expected.
-	 ./configure --prefix=/usr \
+	 $(ovs_dpdk_S)/configure --prefix=/usr \
 	   --sysconfdir=/etc \
 	   --host=aarch64-linux-gnu \
 	   --with-dpdk=static \

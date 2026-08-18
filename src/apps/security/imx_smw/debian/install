@@ -1,5 +1,11 @@
 # Runtime payload staged from the recipe pkgroot.
+# Only ship libraries produced by this recipe (libsmw*, libsmw_pkcs11*).
+# libteec.so* is owned by optee-client and libsqlite3.so* by the base distro;
+# they are vendored into this pkgroot via the private sysroot during install,
+# so a broad usr/lib/*.so* glob would double-package them and trigger dpkg
+# file-overwrite warnings during merge-apps.
 etc/*
-usr/lib/*.so*
+usr/lib/libsmw.so*
+usr/lib/libsmw_pkcs11.so*
 usr/lib/optee_armtz/*
 usr/bin/*

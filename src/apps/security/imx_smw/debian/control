@@ -8,3 +8,4 @@ Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP i.MX Security Middleware Library runtime files
  Runtime files for the flexbuild recipe imx_smw.
  i.MX Security Middleware Library (SMW) and its OP-TEE trusted application.
+Depends: optee-client

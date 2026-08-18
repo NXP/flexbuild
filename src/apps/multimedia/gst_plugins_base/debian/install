@@ -6,4 +6,9 @@ usr/bin/gst-play-1.0
 usr/lib/*.so*
 usr/lib/gstreamer-1.0/*.so*
 usr/lib/pkgconfig/*
-usr/share/*
+# Do not package usr/share/*. It only contains locale/*/LC_MESSAGES/
+# gst-plugins-base-1.0.mo (gettext translation catalogs), man pages, and
+# gst-plugins-base/1.0/license-translations.dict. Those are cosmetic
+# i18n/metadata files already owned by the stock Debian
+# libgstreamer-plugins-base1.0-0 package, so shipping them here only causes
+# dpkg file-overwrite warnings during merge-apps.

@@ -7,4 +7,4 @@ Platforms: imx8mp
 Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP i.MX imx-isp runtime files
  Runtime files for the flexbuild recipe imx_isp.
-Depends: imx-gpu-g2d, gpu-viv, libdrm
+Depends: imx-gpu-g2d-imx8m, gpu-viv-imx8, libdrm

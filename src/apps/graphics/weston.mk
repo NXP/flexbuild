@@ -151,6 +151,10 @@ weston: $(DEP_WESTON) libdrm wayland_protocols
 	 install -m 644 $(FBDIR)/src/system/weston/weston-autologin $(weston_PKGROOT)/etc/pam.d/
 	 install -m 644 $(FBDIR)/src/system/weston/weston.socket $(weston_PKGROOT)/lib/systemd/system/
 	 ln -sf /lib/systemd/system/weston.socket $(weston_PKGROOT)/etc/systemd/system/sockets.target.wants/weston.socket
+	 # Equivalent of "systemctl enable weston": statically enable weston.service
+	 # by creating the graphical.target.wants symlink (systemctl cannot run in
+	 # this cross-build, so the WantedBy link is created directly).
+	 ln -sf /lib/systemd/system/weston.service $(weston_PKGROOT)/etc/systemd/system/graphical.target.wants/weston.service
 	 install -m 644 $(FBDIR)/src/system/weston/weston.png $(weston_PKGROOT)/usr/share/icons/hicolor/48x48/apps/weston.png
 	 install -m 644 $(FBDIR)/src/system/weston/weston.desktop $(weston_PKGROOT)/usr/share/applications/weston.desktop
 	 $(call fbprint_d,"weston")

@@ -84,11 +84,8 @@ imx_isp: imx_gpu_g2d gpu_viv libdrm $(KHEADER_FILE)
 	sed -i 's/bin\/sh/bin\/bash/' $$isp_bindir/run.sh
 	# Collect any prebuilt sensor/driver blobs.
 	find $(imx_isp_S) -name "*.drv" -exec cp -f {} $$isp_bindir/ \;
-	# Ensure the service starts after gdm3, then install the unit.
-	if ! grep -q After= $(imx_isp_S)/imx/imx8-isp.service; then
-		 sed -i "5 a\After=gdm3.service" $(imx_isp_S)/imx/imx8-isp.service
-	fi
 	install -m 0644 $(imx_isp_S)/imx/imx8-isp.service $$isp_libdir/systemd/system/
+	ln -sf /lib/systemd/system/imx8-isp.service $(imx_isp_PKGROOT)/etc/systemd/system/multi-user.target.wants/imx8-isp.service
 
 	$(call fbprint_d,"imx_isp")
 

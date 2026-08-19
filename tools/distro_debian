@@ -175,36 +175,23 @@ build_distro_rfs_debian() {
         _chroot_cleanup
 
         [ "$_ok" -eq 1 ] || { echo "Error: apt-get install failed after 3 attempts"; exit 1; }
-
-        if [ "$RFS_MODE" = "runtime" ]; then
-            ln -sf /lib/systemd/system/platcfg.service \
-                "$NEWRFSDIR"/etc/systemd/system/multi-user.target.wants/platcfg.service
-        fi
-
-        echo "Build: $(date --rfc-3339 seconds)" > "$NEWRFSDIR/etc/buildinfo"
     else
         # ------------------------------------------------------------------
         # Single-stage bootstrap: original behavior, unchanged.
         # ------------------------------------------------------------------
         fbprint_n "Bootstrapping rootfs for RFS_MODE=$RFS_MODE: $NEWRFSDIR"
         /bin/bash "$RFSCMD" "$NEWRFSDIR" "${PKGS[@]}"
-
-        # Post-configuration.
-        # debian_post_config.sh runs for base mode.
-        # runtime mode additionally installs the platcfg systemd service symlink.
-        # dev mode skips post-config (sysroot only, no init system).
-        if [ "$RFS_MODE" = "base" ]; then
-            /bin/bash $FBDIR/configs/debian/debian_post_config.sh "$NEWRFSDIR"
-        fi
-        if [ "$RFS_MODE" = "runtime" ]; then
-            ln -sf /lib/systemd/system/platcfg.service \
-                "$NEWRFSDIR"/etc/systemd/system/multi-user.target.wants/platcfg.service
-        fi
-
-        if [ "$RFS_MODE" = "dev" ] || [ "$RFS_MODE" = "runtime" ]; then
-            echo "Build: $(date --rfc-3339 seconds)" > "$NEWRFSDIR/etc/buildinfo"
-        fi
     fi
+
+    # Stage NXP-provided system files into the rootfs (files only; the
+    # platform configuration is applied later - by distroplatcfg via chroot
+    # during 'make packrfs' for runtime, or on the board for base).
+    # dev mode is a sysroot only, so it is skipped.
+    if [ "$RFS_MODE" = "base" ] || [ "$RFS_MODE" = "runtime" ]; then
+        /bin/bash $FBDIR/configs/debian/debian_post_config.sh "$NEWRFSDIR"
+    fi
+
+    echo "Build: $(date --rfc-3339 seconds)" > "$NEWRFSDIR/etc/buildinfo"
 
     fbprint_d $NEWRFSDIR
 }

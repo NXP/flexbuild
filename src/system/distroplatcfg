@@ -1,5 +1,27 @@
 #!/bin/bash
+# distroplatcfg - platform configuration for NXP i.MX/LS Debian rootfs
+#
+# This script is never invoked automatically; it is always called explicitly.
+# It applies the platform configuration to the target rootfs. It can be used
+# in two ways:
+#
+#   1. With a rootfs directory argument:
+#      distroplatcfg <rootfs-dir>
+#      The already-installed /usr/bin/distroplatcfg inside the target rootfs
+#      is re-executed through chroot to run the configuration logic there.
+#      This is used at host build time to configure a freshly built rootfs.
+#
+#   2. Without any argument:
+#      distroplatcfg
+#      The configuration logic runs directly against the local running system
+#      (no chroot). This is used natively on the real target board, for example
+#      after a base rootfs has been upgraded to a full-featured rootfs.
+#
+# Both cases execute the exact same configuration logic (configure_system).
+
+
 set +e
+
 
 log() { echo "[INFO] $*"; }
 
@@ -12,173 +34,426 @@ safe_run() {
     return $status
 }
 
-# Safely disable systemd service
+# TARGET_ROOT selects which filesystem systemctl operates on.
+#   empty  -> the live running system (native board): talk to running systemd
+#   set    -> operate offline on that rootfs via "systemctl --root" (host build
+#             time, where the target has no running systemd, e.g. a chroot).
+# In offline mode systemctl only edits the on-disk unit symlinks; it never tries
+# to start/stop units, so the "--now" flag is intentionally not used anywhere.
+TARGET_ROOT=""
+
+# Run systemctl against the selected target (live system or offline rootfs).
+systemctl_target() {
+    systemctl ${TARGET_ROOT:+--root="$TARGET_ROOT"} "$@"
+}
+
+# Safely disable systemd service (persistent disable only, no start/stop)
 safe_disable_service() {
     local service=$1
-    if systemctl list-unit-files | grep -q "^$service.service"; then
-        safe_run systemctl disable "$service" --now
+    if systemctl_target list-unit-files | grep -q "^$service.service"; then
+        safe_run systemctl_target disable "$service"
     fi
 }
 
 # Safely mask systemd service
 safe_mask_service() {
     local service=$1
-    if systemctl list-unit-files | grep -q "^$service.service"; then
-        safe_run systemctl mask "$service"
+    if systemctl_target list-unit-files | grep -q "^$service.service"; then
+        safe_run systemctl_target mask "$service"
     fi
 }
 
-log "Sourcing board_id.sh"
-source /usr/bin/board_id.sh
-board_id=$(get_board_id)
 
-: "${board_id:=localhost}"
+# ---------------------------------------------------------------------------
+# generic_rootfs_setup
+#
+# Distribution-level configuration that is independent of the specific board.
+# Runs in the target context (inside chroot in host mode, or directly on the
+# board in native mode). All operations are idempotent / guarded.
+# ---------------------------------------------------------------------------
+generic_rootfs_setup() {
+    log "Applying generic rootfs configuration"
 
-log "Detected board: $board_id"
+    # Create missing directories
+    mkdir -p /usr/local/bin \
+             /etc/udev/rules.d \
+             /etc/modprobe.d \
+             /etc/systemd/system/multi-user.target.wants \
+             /etc/systemd/system/graphical.target.wants \
+             /etc/systemd/system/local-fs.target.wants
 
-case "${board_id}" in
-    imx8mm*)
-        safe_run sed -i "s/.*pam_nologin.*/auth    requisite       pam_nologin.so nullok/" /etc/pam.d/gdm-password
-        safe_run sed -e  's/.*AutomaticLoginEnable.*/AutomaticLoginEnable = true/'  -e '0,/user1/s/.*user1.*/AutomaticLogin = debian/'  -i /etc/gdm3/daemon.conf
-        safe_run grep -q 'WantedBy=graphical.target' /lib/systemd/system/gdm.service || \
-            sed -i '$a\[Install]\nWantedBy=graphical.target' /lib/systemd/system/gdm.service
-        safe_run ln -sf /lib/systemd/system/gdm.service /etc/systemd/system/graphical.target.wants/gdm.service
+    # User and group setup
+    id -u debian &>/dev/null || useradd -m -d /home/debian -s /bin/bash debian
+    getent group wayland &>/dev/null || groupadd wayland
+    usermod -aG sudo,input,video,wayland,render debian || true
+    passwd --delete root >/dev/null || true
+    passwd --delete debian >/dev/null || true
 
-        safe_run ln -sf vsidaemon-IMX8MM /usr/bin/vsidaemon
-        safe_run ln -sf weston.ini.imx8mm /etc/xdg/weston/weston.ini
-        if [ -f /lib/aarch64-linux-gnu/libmutter-16.so.0.0.0 ]; then
-            safe_run /usr/bin/patchelf --replace-needed libGL.so.1 libGLESv2.so.2 /lib/aarch64-linux-gnu/libmutter-16.so.0.0.0
-        fi
+    # SSH configuration
+    grep -q '^PermitRootLogin' /etc/ssh/sshd_config || echo "PermitRootLogin yes" >> /etc/ssh/sshd_config
+    grep -q '^PermitEmptyPasswords' /etc/ssh/sshd_config || echo "PermitEmptyPasswords yes" >> /etc/ssh/sshd_config
+
+    # systemd service symlinks
+    ln -sf /lib/systemd/system/boot.mount /etc/systemd/system/local-fs.target.wants/boot.mount
+
+    # Symlinks and firmware
+    ln -sf /sbin/init /init
+
+    # Locale setup
+    sed -i -e "s/.*en_US.UTF-8.*/en_US.UTF-8 UTF-8/" /etc/locale.gen
+    /usr/sbin/locale-gen >/dev/null 2>&1 || true
+    /usr/sbin/update-locale LANG=en_US.UTF-8 || true
+
+    # Environment settings
+    grep -q '^QT_QPA_PLATFORM=' /etc/environment 2>/dev/null || echo 'QT_QPA_PLATFORM=wayland' >> /etc/environment
+
+    grep -q 'WAYLAND_DISPLAY' /root/.bashrc || \
+        printf "\nexport DISPLAY=:0\nexport WAYLAND_DISPLAY=wayland-0\n" >> /root/.bashrc
+
+    # Other system settings
+    grep -q '^/usr/lib$' /etc/ld.so.conf.d/01-sdk.conf 2>/dev/null || \
+        printf "/usr/lib\n" >> /etc/ld.so.conf.d/01-sdk.conf
+    {
+      echo " * Support:   https://www.nxp.com/support"
+      echo " * Licensing: https://lsdk.github.io/eula"
+    } > /etc/update-motd.d/20-help-text
+    grep -q 'time1.google.com' /etc/systemd/timesyncd.conf 2>/dev/null || \
+        printf "FallbackNTP=time1.google.com time2.google.com time3.google.com time4.google.com ntp.aliyun.com ntp.tencent.com\n" >> /etc/systemd/timesyncd.conf
+}
+
+# ---------------------------------------------------------------------------
+# write_weston_ini
+#
+# Generate /etc/xdg/weston/weston.ini from a single in-script template,
+# injecting only the few board-specific settings. This mirrors the Yocto
+# meta-freescale weston-init.bbappend approach (a single weston.ini template
+# plus per-machine PACKAGECONFIG/variables injected with sed) instead of
+# shipping a separate full copy of weston.ini for every board. The old scheme
+# staged seven near-identical weston.ini.<board> files and picked one at
+# runtime with "ln -sf"; those files differed only in a handful of [core]
+# lines, the screen-share backend, and the gopoint launcher.
+#
+# Arguments:
+#   $1 - board family key (imx8mm, imx8mp, imx8qm, imx91, imx93, imx95, ls1028)
+#   $2 - output path (default /etc/xdg/weston/weston.ini)
+# ---------------------------------------------------------------------------
+write_weston_ini() {
+    local family=$1
+    local ini=${2:-/etc/xdg/weston/weston.ini}
+
+    # Per-board knobs (equivalent of the meta-freescale weston-init.bbappend
+    # PACKAGECONFIG/variables):
+    #   g2d     : use-g2d line active ("on") or commented out ("off")
+    #   gbm     : gbm-format=argb8888 active ("on"), commented ("comment") or
+    #             omitted ("none")
+    #   modules : screen-share.so module line present ("on") or absent ("off")
+    #   share   : screen-share backend, "drm" (default) or "rdp" (imx8qm)
+    #   gopoint : gopoint launcher present ("on"), absent ("off") or commented
+    #             out ("comment")
+    local g2d gbm modules share gopoint
+    case "$family" in
+        imx8mm) g2d=on;  gbm=comment; modules=on;  share=drm; gopoint=on ;;
+        imx8mp) g2d=on;  gbm=on;      modules=off; share=drm; gopoint=on ;;
+        imx8qm) g2d=off; gbm=none;    modules=on;  share=rdp; gopoint=on ;;
+        imx91)  g2d=off; gbm=comment; modules=off; share=drm; gopoint=off ;;
+        imx93)  g2d=on;  gbm=on;      modules=on;  share=drm; gopoint=on ;;
+        imx95)  g2d=on;  gbm=none;    modules=on;  share=drm; gopoint=on ;;
+        ls1028) g2d=off; gbm=on;      modules=off; share=drm; gopoint=comment ;;
+        *)      g2d=off; gbm=none;    modules=off; share=drm; gopoint=off ;;
+    esac
+
+    # Resolve the injected lines
+    local g2d_line gbm_line modules_line share_line
+
+    if [ "$g2d" = "on" ]; then
+        g2d_line="use-g2d=true"
+    else
+        g2d_line="#use-g2d=true"
+    fi
+
+    case "$gbm" in
+        on)      gbm_line="gbm-format=argb8888" ;;
+        comment) gbm_line="#gbm-format=argb8888" ;;
+        *)       gbm_line="" ;;
+    esac
+
+    if [ "$modules" = "on" ]; then
+        modules_line="modules=screen-share.so"
+    else
+        modules_line=""
+    fi
+
+    if [ "$share" = "rdp" ]; then
+        share_line="command=/usr/bin/weston --backend=rdp-backend.so --shell=fullscreen-shell.so --no-resizeable --rdp-tls-cert=/etc/freerdp/keys/server.crt --rdp-tls-key=/etc/freerdp/keys/server.key"
+    else
+        share_line="command=/usr/bin/weston --backend=drm-backend.so --shell=fullscreen-shell.so --no-clients-resize"
+    fi
+
+    log "Generating $ini for board family: $family"
+
+    {
+        echo "[core]"
+        echo "$g2d_line"
+        [ -n "$gbm_line" ] && echo "$gbm_line"
+        echo "repaint-window=16"
+        [ -n "$modules_line" ] && echo "$modules_line"
+        echo "idle-time=0"
+        echo "xwayland=true"
+        echo "#enable-overlay-view=1"
+        echo ""
+        echo "[shell]"
+        echo ""
+        echo "[libinput]"
+        echo "touchscreen_calibrator=true"
+        echo ""
+        echo "#[output]"
+        echo "#name=HDMI-A-1"
+        echo "#mode=1920x1080@60"
+        echo "#transform=rotate-90"
+        echo ""
+        echo "#[output]"
+        echo "#name=HDMI-A-2"
+        echo "#mode=off"
+        printf '#\tWIDTHxHEIGHT    Resolution size width and height in pixels\n'
+        printf '#\toff             Disables the output\n'
+        printf '#\tpreferred       Uses the preferred mode\n'
+        printf '#\tcurrent         Uses the current crt controller mode\n'
+        echo "#transform=rotate-90"
+        echo ""
+        echo "[screen-share]"
+        echo "$share_line"
+        echo "#start-on-startup=true"
+        echo ""
+        case "$gopoint" in
+            on)
+                echo "[launcher]"
+                echo "icon=/opt/gopoint-apps/icon/icon_demo_launcher.png"
+                echo "path=/usr/bin/gopoint"
+                echo ""
+                ;;
+            comment)
+                echo "#[launcher]"
+                echo "#icon=/opt/gopoint-apps/icon/icon_demo_launcher.png"
+                echo "#path=/usr/bin/gopoint"
+                echo ""
+                ;;
+        esac
+        echo "[launcher]"
+        echo "icon=/usr/share/weston/terminal.png"
+        echo "path=/usr/bin/weston-terminal"
+    } > "$ini"
+}
+
+# ---------------------------------------------------------------------------
+# board_specific_setup
+#
+# Board-specific runtime configuration. Detects the board id and applies the
+# matching tweaks. If /sys/devices/soc0/machine exists (running on real
+# hardware), the board id is probed via board_id.sh. Otherwise (e.g. a host
+# chroot with no /sys/devices/soc0/machine), the board id is taken from the
+# MACHINE env var exported by the build (e.g. imx8mpevk). If neither source
+# yields a board id, it falls back to "localhost" and this section becomes a
+# no-op.
+# ---------------------------------------------------------------------------
+board_specific_setup() {
+    local board_id
+
+    if [ -e /sys/devices/soc0/machine ]; then
+        # Running on real hardware: /sys/devices/soc0/machine exists, so probe
+        # the board id via board_id.sh.
+        source /usr/bin/board_id.sh
+        board_id=$(get_board_id)
+    else
+        # No /sys/devices/soc0/machine (e.g. host chroot); the build exports the
+        # target board id via the MACHINE env var, so use it directly.
+        board_id="${MACHINE}"
+    fi
+
+    : "${board_id:=localhost}"
+
+    log "Detected board: $board_id"
+
+    case "${board_id}" in
+        imx8mm*)
+            write_weston_ini imx8mm
+            ;;
+        imx8mp*)
+            write_weston_ini imx8mp
+            ;;
+        imx8qm*)
+            write_weston_ini imx8qm
+            ;;
+        imx91*)
+            write_weston_ini imx91
+            ;;
+        imx93*)
+            write_weston_ini imx93
+            ;;
+        imx95*)
+            write_weston_ini imx95
+            ;;
+        ls1028a*)
+            write_weston_ini ls1028
+            ;;
+    esac
+
+    # Configure chromium to use the wayland ozone platform when it is installed
+    if [ -f /usr/share/applications/chromium.desktop ]; then
         sed -i 's|^Exec=.*|Exec=/usr/lib/chromium/chromium --ozone-platform=wayland --password-store=basic %U|' \
             /usr/share/applications/chromium.desktop
-        /usr/bin/update-desktop-database
-        safe_run systemctl disable gdm --now
-        safe_run systemctl enable weston
-        ;;
-    imx8mp*)
-        safe_run sed -i "s/.*pam_nologin.*/auth    requisite       pam_nologin.so nullok/" /etc/pam.d/gdm-password
-        safe_run sed -e  's/.*AutomaticLoginEnable.*/AutomaticLoginEnable = true/'  -e '0,/user1/s/.*user1.*/AutomaticLogin = debian/'  -i /etc/gdm3/daemon.conf
-        safe_run grep -q 'WantedBy=graphical.target' /lib/systemd/system/gdm.service || \
-            sed -i '$a\[Install]\nWantedBy=graphical.target' /lib/systemd/system/gdm.service
-        safe_run ln -sf /lib/systemd/system/gdm.service /etc/systemd/system/graphical.target.wants/gdm.service
+    fi
 
-        # libcamera is not supported on imx8mpevk
-        safe_run mv /usr/lib/gstreamer-1.0/libgstlibcamera.so /usr/lib/gstreamer-1.0/libgstlibcamera.so.bak
 
-        safe_run ln -sf /lib/systemd/system/imx8-isp.service /etc/systemd/system/multi-user.target.wants/imx8-isp.service
-        safe_run ln -sf vsidaemon-IMX8MP /usr/bin/vsidaemon
-        if [ -f /lib/aarch64-linux-gnu/libmutter-16.so.0.0.0 ]; then
-            safe_run /usr/bin/patchelf --replace-needed libGL.so.1 libGLESv2.so.2 /lib/aarch64-linux-gnu/libmutter-16.so.0.0.0
-        fi
-        safe_run ln -sf weston.ini.imx8mp /etc/xdg/weston/weston.ini
-        sed -i 's|^Exec=.*|Exec=/usr/lib/chromium/chromium --ozone-platform=wayland --password-store=basic %U|' \
-            /usr/share/applications/chromium.desktop
-        /usr/bin/update-desktop-database
-        safe_run systemctl disable gdm --now
-        safe_run systemctl enable weston
-        ;;
-    imx8qm*)
-        safe_run sed -i "s/.*pam_nologin.*/auth    requisite       pam_nologin.so nullok/" /etc/pam.d/gdm-password
-        safe_run sed -e  's/.*AutomaticLoginEnable.*/AutomaticLoginEnable = true/'  -e '0,/user1/s/.*user1.*/AutomaticLogin = debian/'  -i /etc/gdm3/daemon.conf
-        safe_run grep -q 'WantedBy=graphical.target' /lib/systemd/system/gdm.service || \
-            sed -i '$a\[Install]\nWantedBy=graphical.target' /lib/systemd/system/gdm.service
-        safe_run ln -sf /lib/systemd/system/gdm.service /etc/systemd/system/graphical.target.wants/gdm.service
+    # disable speed up firmware loading since ap1302 firmware is slow
+    #if [ -f /usr/lib/udev/rules.d/50-firmware.rules ]; then
+    #    safe_run sed -i 's/^SUBSYSTEM/#SUBSYSTEM/' /usr/lib/udev/rules.d/50-firmware.rules
+    #fi
+    # Set the hostname by writing /etc/hostname directly instead of using
+    # hostnamectl. hostnamectl talks to systemd-hostnamed over D-Bus, which is
+    # not available inside a host build chroot (no running systemd), so it would
+    # fail there. Writing the file works in both chroot and native modes and is
+    # picked up by systemd on the next boot.
+    echo "${board_id}" > /etc/hostname
+    grep -q "^127.0.0.1[[:space:]]\+${board_id}\$" /etc/hosts 2>/dev/null || \
+        echo "127.0.0.1       ${board_id}" >> /etc/hosts
 
-        # libcamera is not supported on imx8mpevk
-        safe_run mv /usr/lib/gstreamer-1.0/libgstlibcamera.so /usr/lib/gstreamer-1.0/libgstlibcamera.so.bak
 
-        if [ -f /lib/aarch64-linux-gnu/libmutter-16.so.0.0.0 ]; then
-            safe_run /usr/bin/patchelf --replace-needed libGL.so.1 libGLESv2.so.2 /lib/aarch64-linux-gnu/libmutter-16.so.0.0.0
-        fi
-        safe_run ln -sf weston.ini.imx8qm /etc/xdg/weston/weston.ini
-        sed -i 's|^Exec=.*|Exec=/usr/lib/chromium/chromium --ozone-platform=wayland --password-store=basic %U|' \
-            /usr/share/applications/chromium.desktop
-        /usr/bin/update-desktop-database
-        safe_run systemctl disable gdm --now
-        safe_run systemctl enable weston
-        ;;
-    imx91*)
-        safe_run rm -rf /etc/systemd/system/display-manager.service
-        safe_run ln -sf weston.ini.imx91 /etc/xdg/weston/weston.ini
-        safe_run systemctl enable weston
-        ;;
-    imx93*)
-        safe_run ln -sf libg2d-pxp.so.2.4.0 /usr/lib/libg2d.so.2
-        if [ -f /usr/lib/libg2d-viv.so.2.4.0 ]; then
-            safe_run rm -f /usr/lib/libg2d-viv.so.2.4.0
-        fi
-        safe_run rm -rf /etc/systemd/system/display-manager.service
-        safe_run ln -sf weston.ini.imx93 /etc/xdg/weston/weston.ini
-        safe_run systemctl enable weston
-        ;;
-    imx95*)
-        safe_run sed -i "s/.*pam_nologin.*/auth    requisite       pam_nologin.so nullok/" /etc/pam.d/gdm-password
-        safe_run sed -e  's/.*AutomaticLoginEnable.*/AutomaticLoginEnable = true/'  -e '0,/user1/s/.*user1.*/AutomaticLogin = debian/'  -i /etc/gdm3/daemon.conf
-        safe_run grep -q 'WantedBy=graphical.target' /lib/systemd/system/gdm.service || \
-            sed -i '$a\[Install]\nWantedBy=graphical.target' /lib/systemd/system/gdm.service
-        safe_run ln -sf /lib/systemd/system/gdm.service /etc/systemd/system/graphical.target.wants/gdm.service
+    ### network config
+    # disable rename network interface
+    safe_run ln -sf /dev/null /etc/udev/rules.d/80-net-setup-link.rules
 
-        safe_run ln -sf weston.ini.imx95 /etc/xdg/weston/weston.ini
-        if [ -f /lib/aarch64-linux-gnu/libmutter-16.so.0.0.0 ]; then
-            safe_run /usr/bin/patchelf --replace-needed libGL.so.1 libGLESv2.so.2 /lib/aarch64-linux-gnu/libmutter-16.so.0.0.0
-        fi
-        sed -i 's|^Exec=.*|Exec=/usr/lib/chromium/chromium --ozone-platform=wayland --password-store=basic %U|' \
-            /usr/share/applications/chromium.desktop
-        /usr/bin/update-desktop-database
-        safe_run systemctl disable gdm --now
-        safe_run systemctl enable weston
+    if [ -d /usr/share/glib-2.0/schemas/ ]; then
+        safe_run /usr/bin/glib-compile-schemas /usr/share/glib-2.0/schemas/ >/dev/null 2>&1
+    fi
+
+    safe_run /usr/sbin/ldconfig
+    safe_run /usr/sbin/depmod -a
+    safe_run /usr/sbin/update-initramfs -u
+
+    safe_run dpkg --configure -a
+}
+
+
+# ---------------------------------------------------------------------------
+# configure_system
+#
+# Runs the full configuration in the target context. Used both inside the
+# chroot (host mode) and directly on the board (native mode).
+# ---------------------------------------------------------------------------
+configure_system() {
+    generic_rootfs_setup
+    board_specific_setup
+}
+
+
+# ---------------------------------------------------------------------------
+# configure_services
+#
+# Enable/disable/mask systemd units for the target. This is deliberately kept
+# OUT of configure_system (which runs inside the chroot) because a host build
+# chroot has no running systemd (PID 1 is not systemd, no D-Bus), so
+# "systemctl disable --now" would fail on the "--now" (stop) part.
+#
+# Instead we always operate on the unit symlinks offline via
+# "systemctl --root=<rootfs>", which never talks to a running manager:
+#   - host mode : called from the parent (outside the chroot) with TARGET_ROOT
+#                 pointing at the rootfs.
+#   - native mode: called with TARGET_ROOT="" so systemctl acts on the live
+#                 running system.
+# In both cases we only change the persistent enablement state; no unit is
+# started or stopped here (that happens naturally on the next boot).
+# ---------------------------------------------------------------------------
+configure_services() {
+    log "Configuring systemd services (target root: ${TARGET_ROOT:-/})"
+
+    safe_disable_service strongswan
+
+    # legacy networking service, replaced by systemd-networkd
+    safe_disable_service networking
+    safe_run systemctl_target enable systemd-networkd
+
+    # wpa_supplicant is noisy, keep it masked
+    safe_mask_service wpa_supplicant
+
+    # speed up boot by not waiting for the network to come online
+    safe_disable_service systemd-networkd-wait-online
+    safe_disable_service NetworkManager-wait-online
+}
+
+
+# ---------------------------------------------------------------------------
+# run_in_chroot
+#
+# Re-execute the configuration logic in the target context through chroot.
+# distroplatcfg is already installed inside the target rootfs at
+# /usr/bin/distroplatcfg (staged by debian_post_config.sh), so it is invoked
+# directly. The hidden --in-target flag tells the in-target copy to run
+# configure_system directly instead of recursing into chroot again.
+# ---------------------------------------------------------------------------
+run_in_chroot() {
+    local rootfs=$1
+
+    if [[ ! -d "$rootfs" ]]; then
+        echo "[ERROR] rootfs directory not found: $rootfs" >&2
+        exit 1
+    fi
+
+    if [[ $EUID -ne 0 ]]; then
+        echo "[ERROR] chroot configuration requires root privileges" >&2
+        exit 1
+    fi
+
+    log "Configuring rootfs via chroot: $rootfs"
+
+    safe_run chroot "$rootfs" /usr/bin/env LC_ALL=C LANG=C \
+        /usr/bin/distroplatcfg --in-target
+
+    # systemd unit enablement is done OUTSIDE the chroot, offline, against the
+    # rootfs. The chroot has no running systemd, so this must use
+    # "systemctl --root=<rootfs>" (handled via TARGET_ROOT) rather than a
+    # chrooted "systemctl ... --now" which would fail to reach a manager.
+    TARGET_ROOT="$rootfs"
+    configure_services
+
+    log "Rootfs configuration finished: $rootfs"
+}
+
+
+# ---------------------------------------------------------------------------
+# Entry point
+# ---------------------------------------------------------------------------
+
+#
+#   distroplatcfg <rootfs-dir>   -> configure the given rootfs through chroot
+#   distroplatcfg                -> configure the local running system (no chroot)
+#
+# The hidden --in-target flag marks the chroot re-execution and runs the
+# configuration logic directly in the target context.
+case "$1" in
+    --in-target)
+        # Re-executed inside the chroot at host build time; the board cannot be
+        # probed, so board_specific_setup detects that board_id.sh fails and
+        # falls back to the MACHINE env var. systemd unit enablement is NOT done
+        # here: the caller (run_in_chroot, outside the chroot) handles it offline
+        # via "systemctl --root".
+        configure_system
         ;;
-    ls1028a*)
-        safe_run ln -sf weston.ini.ls1028 /etc/xdg/weston/weston.ini
-        safe_run rm -rf /etc/systemd/system/display-manager.service
-        safe_run systemctl enable weston
+    "")
+        # Running natively on the real board: run the config logic directly and
+        # then configure the systemd units against the live system (TARGET_ROOT
+        # stays empty, so systemctl talks to the running manager).
+        configure_system
+        TARGET_ROOT=""
+        configure_services
+        log "Native system configuration finished"
         ;;
-    ls1043*|ls1046*)
-        safe_run ln -sf /lib/systemd/system/fmc.service /etc/systemd/system/multi-user.target.wants/fmc.service
+
+    *)
+
+        # A rootfs directory was given: configure it through chroot.
+        run_in_chroot "$1"
         ;;
 esac
 
-# disable speed up firmware loading since ap1302 firmware is slow
-#if [ -f /usr/lib/udev/rules.d/50-firmware.rules ]; then
-#    safe_run sed -i 's/^SUBSYSTEM/#SUBSYSTEM/' /usr/lib/udev/rules.d/50-firmware.rules
-#fi
-safe_run /usr/bin/hostnamectl set-hostname "${board_id}"
-safe_run echo "127.0.0.1       ${board_id}" >> /etc/hosts
 
-safe_disable_service strongswan
-
-### network config
-# disable rename network interface
-safe_run ln -sf /dev/null /etc/udev/rules.d/80-net-setup-link.rules
-
-# disable legacy networking service
-safe_disable_service networking
-
-safe_run systemctl enable systemd-networkd --now
-
-# disable wpa_supplicant since it always print logs
-safe_mask_service wpa_supplicant
-
-# disable systemd-networkd-wait-online to speed up the boot
-safe_disable_service systemd-networkd-wait-online
-safe_disable_service NetworkManager-wait-online
-
-if [ -d /usr/share/glib-2.0/schemas/ ]; then
-    safe_run /usr/bin/glib-compile-schemas /usr/share/glib-2.0/schemas/ >/dev/null 2>&1
-fi
-safe_run /usr/sbin/ldconfig
-safe_run /usr/sbin/depmod -a
-safe_run /usr/sbin/update-initramfs -u
-
-# disable itself because it runs only ones.
-systemctl disable platcfg.service &>/dev/null || true
-
-safe_run dpkg --configure -a
-safe_run systemctl daemon-reload
-
-if [[ $PPID -eq 1 ]] && [[ -f /etc/systemd/system/graphical.target.wants/weston.service ]]; then
-    safe_run systemctl start weston
-fi
-
-log "Board initialization finished."
 

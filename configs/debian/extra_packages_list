@@ -349,7 +349,6 @@ ls_runtime_tools=(
     e2fsprogs
     gettext-base
     groff-base
-    ifupdown
     inetutils-telnet
     kmod
     krb5-locales
@@ -802,7 +801,6 @@ imx_runtime_tools=(
     e2fsprogs
     gettext-base
     groff-base
-    ifupdown
     inetutils-telnet
     kmod
     krb5-locales

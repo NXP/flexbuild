@@ -178,7 +178,7 @@ merge_apps() {
     # The runtime rootfs is the mandatory starting point.
     if [ ! -f "$runtime_rfs/etc/buildinfo" ]; then
         fbprint_e "runtime rootfs not found: $runtime_rfs"
-        fbprint_w "Please run 'make rfs' (runtime mode) first"
+        fbprint_w "Please run 'make rfs-runtime' (runtime mode) first"
         exit 1
     fi
 
@@ -261,11 +261,12 @@ merge_apps() {
         exit 1
     fi
 
-    chroot "$target_rfs" ldconfig
-
+    # Apply platform configuration to the freshly populated target rootfs.
+    "$FBDIR/src/system/distroplatcfg" "$target_rfs"
 
     trap - EXIT
     _merge_cleanup
+
 
     # Remove the staged .deb files; they are no longer needed in the image.
     rm -rf "$deb_stage"

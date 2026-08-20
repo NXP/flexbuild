@@ -1,0 +1,4 @@
+# Kernel loadable modules staged from the recipe pkgroot.
+# The pkgroot mirrors the KMODULE_DIR modules_install tree, i.e.
+#   lib/modules/<kernel-release>/...
+lib/modules/*

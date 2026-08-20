@@ -327,7 +327,40 @@ board_specific_setup() {
     fi
 
     safe_run /usr/sbin/ldconfig
-    safe_run /usr/sbin/depmod -a
+
+    # Run depmod against the kernel version(s) actually installed in this
+    # rootfs, not the host's running kernel. A bare "depmod -a" defaults to
+    # "uname -r", which in a host build chroot is the build machine's kernel
+    # (e.g. 6.14.0-37-generic) whose modules do not exist under
+    # /lib/modules, so it fails with "could not open directory". Iterate over
+    # the module trees present under /lib/modules and depmod each one; skip
+    # entirely if none exist.
+    if [ -d /lib/modules ]; then
+        for kver in /lib/modules/*/; do
+            [ -d "${kver}" ] || continue
+            kver=$(basename "${kver}")
+            # Only run depmod when there is an actual module tree to index.
+            if [ -e "/lib/modules/${kver}/modules.dep" ] || \
+               ls "/lib/modules/${kver}"/*.ko* >/dev/null 2>&1 || \
+               [ -d "/lib/modules/${kver}/kernel" ]; then
+                safe_run /usr/sbin/depmod -a "${kver}"
+            fi
+        done
+    fi
+
+    # Regenerate the initramfs. Filter out the cosmetic "Possible missing
+    # firmware" warnings: they are emitted for built-in drivers (mscc, r8152,
+    # xhci_rcar_hcd, xhci_tegra, ...) whose firmware blobs we intentionally do
+    # not ship for this target, and they do not indicate a real failure. Real
+    # errors and the command exit status are preserved. Use a pipe with
+    # PIPESTATUS so safe_run still sees update-initramfs's true exit code.
+    # /usr/sbin/update-initramfs -u 2>&1 \
+    #     | grep -v -E 'Possible missing firmware .* for built-in driver'
+    # local uinitramfs_status=${PIPESTATUS[0]}
+    # if [[ $uinitramfs_status -ne 0 ]]; then
+    #     echo "[WARN] Command failed: /usr/sbin/update-initramfs -u (exit code $uinitramfs_status)"
+    # fi
+
     safe_run /usr/sbin/update-initramfs -u
 
     safe_run dpkg --configure -a
@@ -366,17 +399,17 @@ configure_system() {
 configure_services() {
     log "Configuring systemd services (target root: ${TARGET_ROOT:-/})"
 
-    safe_disable_service strongswan
-
     # legacy networking service, replaced by systemd-networkd
     safe_disable_service networking
     safe_run systemctl_target enable systemd-networkd
 
     # wpa_supplicant is noisy, keep it masked
-    safe_mask_service wpa_supplicant
+    # safe_mask_service wpa_supplicant
 
     # speed up boot by not waiting for the network to come online
     safe_disable_service systemd-networkd-wait-online
+
+	# legacy networking service, replaced by systemd-networkd
     safe_disable_service NetworkManager-wait-online
 }
 

@@ -1,0 +1,11 @@
+Package: kernel-modules-@PLATFORM@
+Version: 1.0
+Section: kernel
+Priority: optional
+Architecture: arm64
+Maintainer: NXP <support@nxp.com>
+Platforms: all
+Description: NXP Linux kernel loadable modules
+ Loadable kernel modules built by flexbuild and installed under
+ /lib/modules/<kernel-release>. Packaged from the recipe pkgroot that
+ mirrors the KMODULE_DIR modules_install tree.

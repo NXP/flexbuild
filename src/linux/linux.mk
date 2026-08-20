@@ -4,6 +4,12 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 
+# The in-tree kernel modules are installed straight into the "kmod" recipe
+# pkgroot (Yocto ${D}) so that kmod_deb can package them without any extra copy.
+# Point KMODULE_DIR at that pkgroot; 'make linux' runs modules_install here.
+$(eval $(call pkg_dirs,kmod,linux))
+KMODULE_DIR := $(kmod_PKGROOT)
+
 
 dl-kernel dl-linux:
 	@$(call download_repo,linux,linux)
@@ -72,13 +78,40 @@ linux-deb: $(KERNEL_IMAGE)
 	# without this the *.deb glob below would pick up every past revision.
 	rm -f $(KERNEL_OUTPUT_PATH)/*.deb
 	$(MAKE) bindeb-pkg -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
-	mkdir -p $(FBOUTDIR)/deb
-	cp -f $(KERNEL_OUTPUT_PATH)/*.deb $(DEBDIR)/
-# 	for deb in $(KERNEL_OUTPUT_PATH)/*.deb; do \
-# 		base=$$(basename "$$deb"); \
-# 		pkgname=$${base%%_*}; \
-# 		rest=$${base#*_}; \
-# 		cp -f "$$deb" "$(FBOUTDIR)/deb/$${pkgname}-$(socfamily)_$${rest}"; \
-# 	done
-	$(call fbprint_d,"linux-deb in: $(FBOUTDIR)/deb")
+	mkdir -p $(FBOUTDIR)/images
+# 	cp -f $(KERNEL_OUTPUT_PATH)/*.deb $(FBOUTDIR)/images/
+	for deb in $(KERNEL_OUTPUT_PATH)/*.deb; do \
+		base=$$(basename "$$deb"); \
+		pkgname=$${base%%_*}; \
+		rest=$${base#*_}; \
+		cp -f "$$deb" "$(FBOUTDIR)/images/$${pkgname}-$(socfamily)_$${rest}"; \
+	done
+	$(call fbprint_d,"linux-deb in: $(FBOUTDIR)/images")
+
+
+# ------------------------------
+# Package the in-tree kernel modules into a Debian .deb using the shared
+# flexbuild packaging engine (tools/build_deb.sh). Because KMODULE_DIR is the
+# kmod recipe pkgroot ($(kmod_PKGROOT)), 'make linux' already ran
+# modules_install straight into the packaging directory, so there is no extra
+# copy here. Control files live under src/linux/kmod/debian.
+#
+# Note: do NOT call pkg_prepare_build here - that would wipe the pkgroot the
+# linux target just populated.
+# ------------------------------
+kmod_deb: $(KERNEL_IMAGE)
+	@$(call fbprint_b,linux kernel-modules debian package)
+	if [ ! -d "$(kmod_PKGROOT)/lib/modules" ]; then \
+		$(call fbprint_e,"$(kmod_PKGROOT)/lib/modules not found; run 'make linux' first"); \
+		exit 1; \
+	fi
+	# Drop the build/source symlinks that point back into the build tree; they
+	# are useless (and dangling) on the target and would bloat the package.
+	for d in $(kmod_PKGROOT)/lib/modules/*; do \
+		rm -f "$$d/build" "$$d/source"; \
+	done
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/kmod $(socfamily)
+
+
+
 

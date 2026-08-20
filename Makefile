@@ -75,7 +75,8 @@ endif
 export JOBS := $(CONFIG_JOBS)
 export DEBIAN_VERSION DEBIAN_CODENAME
 export DEBIAN_MIRRORS := $(strip $(subst ",,$(CONFIG_DEBIAN_MIRRORS)))
-export SOCFAMILY DESTARCH DISTRIB_VERSION DEFAULT_REPO_TAG FBDIR DISTRO_SVR_URL
+export SOCFAMILY socfamily DESTARCH DISTRIB_VERSION DEFAULT_REPO_TAG FBDIR DISTRO_SVR_URL
+
 export ARCH := arm64
 export CROSS_COMPILE := aarch64-linux-gnu-
 export DISTROTYPE := debian
@@ -99,7 +100,6 @@ export LD_LIBRARY_PATH := $(RFSDIR)/usr/lib:$(RFSDIR)/usr/lib/aarch64-linux-gnu
 export PKG_CONFIG_PATH := $(RFSDIR)/usr/lib/pkgconfig:$(RFSDIR)/usr/lib/aarch64-linux-gnu/pkgconfig:$(RFSDIR)/usr/share/pkgconfig
 
 export KERNEL_BRANCH := $(DEFAULT_REPO_TAG)
-export FRAGMENT_CFG =
 export CFGLISTYML := sdk.yml
 export SHFLAGS = -c
 export GIT_SSL_NO_VERIFY=1
@@ -109,7 +109,6 @@ export MACHINE
 RFS_FILE := $(RFSDIR)/etc/buildinfo
 KOUTDIR := $(KERNEL_OUTPUT_PATH)/$(KERNEL_BRANCH)
 KTGT_DIR := $(FBOUTDIR)/linux/linux/arm64/$(SOCFAMILY)
-KMODULE_DIR := $(KTGT_DIR)/modules
 KERNEL_IMAGE := $(KTGT_DIR)/Image
 KHEADER_FILE := $(FBOUTDIR)/pkgroot/kheader/usr/include/linux/version.h
 

@@ -36,8 +36,10 @@ linux-modules: $(LINUX_MODULES-y)
 	@$(call fbprint_d,"linux-modules")
 
 # Package all enabled kernel modules into Debian .deb packages by invoking each
-# enabled module's own <module>_deb target.
+# enabled module's own <module>_deb target. kmod_deb additionally packages the
+# in-tree kernel modules installed under KMODULE_DIR (from 'make linux').
 .PHONY: linux-modules_deb
-linux-modules_deb: $(addsuffix _deb,$(LINUX_MODULES-y))
+linux-modules_deb: kmod_deb $(addsuffix _deb,$(LINUX_MODULES-y))
 	@$(call fbprint_d,"linux-modules_deb")
+
 

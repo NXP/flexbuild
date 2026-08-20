@@ -109,7 +109,7 @@ packapp packapps apps_deb:
 	        if [ "$$(basename $$d)" = "$$recipe" ]; then ctrl_dir="$$d"; break; fi; \
 	    done; \
 	    if [ -z "$$ctrl_dir" ]; then \
-	        echo "==> skip $$recipe (no debian/ control dir)"; \
+# 	        echo "==> skip $$recipe (no debian/ control dir)"; \
 	        continue; \
 	    fi; \
 	    if [ ! -d "$(FBOUTDIR)/pkgroot/$$recipe" ]; then \

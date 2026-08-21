@@ -93,7 +93,7 @@ create_composite_firmware() {
 
             # Values fetched from machines.toml are literal strings; unlike the
             # sourced *.cfg files, any ${VAR} references (e.g. ${DISTRIB_VERSION},
-            # ${DESTARCH}) are not expanded by the shell. Expand them here.
+            # ${ARCH}) are not expanded by the shell. Expand them here.
             if [ -n "${img_file}" ] && [ "${img_file}" != "${img_file#*\$}" ]; then
                 img_file=$(eval "echo \"${img_file}\"")
             fi

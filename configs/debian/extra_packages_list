@@ -402,6 +402,264 @@ ls_runtime_tools=(
 
 
 # ---------------------------------------------------------------------------
+# nxp_ls_<machine>: NXP-provided .deb package names per Layerscape board.
+# Extracted from build_lsdk2612/apps/apps_debian_<board>/ - each entry is the
+# package name (the substring of the .deb filename before the first '_').
+#
+# nxp_ls_common holds the packages shared by all four boards; each per-board
+# array below lists only the packages unique to that board. To get the full
+# package set for a board, combine nxp_ls_common with the board array, e.g.:
+#   PKGS=("${nxp_ls_common[@]}" "${nxp_ls_ls1028a[@]}")
+# ---------------------------------------------------------------------------
+nxp_ls_common=(
+    aquantia-fw-util
+    ceetm
+    crconf
+    dce
+    dpdk
+    keyctl-caam
+    libpkcs11
+    mbedtls
+    openssl
+    optee-client
+    optee-test
+    ovs-dpdk
+    perf
+    pktgen-dpdk
+    qbman-userspace
+    restool
+    secure-obj
+    spc
+    tsntool
+    mdio_proxy_module
+    cryptodev-linux-ls
+    kernel-modules-ls
+)
+
+nxp_ls_ls1028a=(
+    gpu-viv-imx8
+    imx-gpu-g2d-imx8m
+    libdrm
+    optee-os-ls1028a
+    wayland-protocols
+    weston-ls1028a
+)
+
+nxp_ls_ls1043a=(
+    fmc-ls104x
+    fmlib-LS104X
+    optee-os-ls1043a
+)
+
+nxp_ls_ls1046a=(
+    fmc-ls104x
+    fmlib-LS104X
+    optee-os-ls1046a
+)
+
+nxp_ls_lx2160a=(
+    optee-os-lx2160a
+)
+
+
+# ---------------------------------------------------------------------------
+# nxp_imx_<machine>: NXP-provided .deb package names per iMX board.
+# Extracted from build_lsdk2612/apps/apps_debian_<board>/ - each entry is the
+# package name (the substring of the .deb filename before the first '_').
+# Boards that map to the same SoC are merged (e.g. imx8mpevk + imx8mpfrdm ->
+# imx8mp; imx91evk + imx91frdm + imx91sfrdm -> imx91; the four imx95 variants
+# -> imx95).
+#
+# nxp_imx_common holds the packages shared by all six machines; each per-board
+# array below lists only the packages unique to that machine. To get the full
+# package set for a machine, combine nxp_imx_common with the board array, e.g.:
+#   PKGS=("${nxp_imx_common[@]}" "${nxp_imx_imx8mp[@]}")
+# ---------------------------------------------------------------------------
+nxp_imx_common=(
+    alsa-lib
+    alsa-state
+    dpdk
+    ecc-example
+    firmwared
+    firmware-imx
+    flatbuffers
+    gst-plugins-bad
+    gst-plugins-good
+    gst-python
+    gstreamer
+    imx-alsa-plugin
+    imx-codec
+    imx-dspc-asrc
+    imx-firmware
+    imx-nnstreamer-examples
+    imx-parser
+    imx-sw-pdm
+    imx-test
+    libdrm
+    mbedtls
+    nnstreamer
+    nnstreamer-edge
+    nxp-afe
+    openssl
+    openssl-provider-se05x
+    optee-client
+    optee-test
+    perf
+    secure-obj
+    ssat
+    tflite
+    tsntool
+    vulkan-headers
+    wayland-protocols
+    wireless-regdb
+    kernel-modules-imx
+    cryptodev-linux-imx
+    nxp_wlan_bt
+)
+
+nxp_imx_imx8mm=(
+    gputop-imx8mm
+    gpu-viv-imx8
+    gst-plugins-base-imx8mm
+    gtec-demo-framework-imx8mm
+    imx-camera-rotation-imx8mm
+    imx-demo-experience
+    imx-demos-list
+    imx-ebike-vit
+    imx-g2d-samples-imx8mm
+    imx-gpu-g2d-imx8m
+    imx-gst-plugin-imx8mm
+    imx-smw-imx8mm
+    imx-vpu-hantro-daemon-imx8mm
+    imx-vpu-hantro-imx8mm
+    imx-vpuwrap-imx8mm
+    keyctl-caam
+    libcamera-imx8mm
+    libgpuperfcnt-imx8mm
+    mcore-demo-imx8mm
+    optee-os-imx8mm
+    weston-imx8mm
+)
+
+nxp_imx_imx8mp=(
+    gputop-imx8mp
+    gpu-viv-imx8
+    gst-plugins-base-imx8mp
+    gtec-demo-framework-imx8mp
+    imx-camera-rotation-imx8mp
+    imx-demo-experience
+    imx-demos-list
+    imx-dsp-codec-ext-imx8mp
+    imx-dsp-imx8mp
+    imx-ebike-vit
+    imx-g2d-samples-imx8mp
+    imx-gpu-g2d-imx8m
+    imx-gst-plugin-imx8mp
+    imx-isp-imx8mp
+    imx-nxp-ara2
+    imx-smart-fitness
+    imx-smart-kitchen
+    imx-smw-imx8mp
+    imx-vpu-hantro-daemon-imx8mp
+    imx-vpu-hantro-imx8mp
+    imx-vpu-hantro-vc-imx8mp
+    imx-vpuwrap-imx8mp
+    keyctl-caam
+    libgpuperfcnt-imx8mp
+    mcore-demo-imx8mp
+    nnshark-imx8mp
+    optee-os-imx8mp
+    sof-zephyr-imx8
+    tflite-vx-delegate-imx8
+    tim-vx-imx8
+    weston-imx8mp
+    isp-vvcam-module
+)
+
+nxp_imx_imx8qm=(
+    gputop-imx8qm
+    gpu-viv-imx8
+    gst-plugins-base-imx8qm
+    imx-dpu-g2d-imx8qm
+    imx-dsp-codec-ext-imx8qm
+    imx-dsp-imx8qm
+    imx-g2d-samples-imx8qm
+    imx-gst-plugin-imx8qm
+    imx-smw-imx8qm
+    keyctl-caam
+    libgpuperfcnt-imx8qm
+    mcore-demo-imx8qm
+    optee-os-imx8qm
+    sof-zephyr-imx8
+    tflite-vx-delegate-imx8
+    tim-vx-imx8
+    weston-imx8qm
+)
+
+nxp_imx_imx91=(
+    gst-plugins-base-imx91
+    imx-gst-plugin-imx91
+    imx-secure-enclave-imx91
+    imx-smw-imx91
+    mcore-demo-imx91
+    optee-os-imx91
+    weston-imx91
+)
+
+nxp_imx_imx93=(
+    eiq-examples-imx93
+    ethosu-driver-stack-imx93
+    ethosu-firmware-imx93
+    ethosu-vela-imx93
+    gst-plugins-base-imx93
+    imx-demo-experience
+    imx-demos-list
+    imx-ebike-vit
+    imx-ele-imx93
+    imx-g2d-samples-imx93
+    imx-gst-plugin-imx93
+    imx-lib-imx93
+    imx-pxp-g2d-imx93
+    imx-secure-enclave-imx93
+    imx-smart-fitness
+    imx-smart-kitchen
+    imx-smw-imx93
+    mcore-demo-imx93
+    optee-os-imx93
+    tflite-ethosu-delegate-imx93
+    weston-imx93
+)
+
+nxp_imx_imx95=(
+    eiq-examples-imx95
+    gputop-imx95
+    gst-plugins-base-imx95
+    gtec-demo-framework-imx95
+    imx-camera-rotation-imx95
+    imx-demo-experience
+    imx-demos-list
+    imx-dpu-g2d-imx95
+    imx-g2d-samples-imx95
+    imx-gst-plugin-imx95
+    imx-nxp-ara2
+    imx-secure-enclave-imx95
+    imx-smw-imx95
+    libcamera-imx95
+    libgpuperfcnt-imx95
+    mali-imx-imx95
+    mcore-demo-imx95
+    neo-ipa-uguzzi
+    neutron-imx95
+    optee-os-imx95
+    sof-zephyr-imx95
+    tflite-neutron-delegate-imx95
+    weston-imx95
+)
+
+
+
+
+# ---------------------------------------------------------------------------
 # imx_dev: compile-time sysroot for iMX apps.
 # Self-contained - includes only what the iMX app components actually consume.
 # Derived from imx8mp.list: all "debian:" entries (non-commented) deduplicated.

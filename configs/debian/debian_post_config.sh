@@ -60,9 +60,8 @@ install_files_to_rootfs() {
     mkdir -p "$ROOTDIR"/etc/xdg/weston
     cp -f "$FBDIR"/src/system/weston/weston.ini "$ROOTDIR"/etc/xdg/weston/
 
-
     printf "%s %s (optimized with NXP-specific hardware acceleration)\n" \
-        "${DISTRIB_NAME:-Debian}" "${DISTRIB_VERSION:-lsdk2606}" >> "$ROOTDIR"/etc/issue
+        "NXP Debian Linux SDK" "${DISTRIB_VERSION:-lsdk2606}" >> "$ROOTDIR"/etc/issue
 }
 
 # Entry point

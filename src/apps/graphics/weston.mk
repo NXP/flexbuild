@@ -141,7 +141,17 @@ weston: $(DEP_WESTON) libdrm wayland_protocols
 		-Dc_args="-I$(weston_SYSROOT)/usr/include/drm -I$(weston_SYSROOT)/usr/share/ -I$(weston_SYSROOT)/usr/include -I$(weston_SYSROOT)/usr/local/include" \
 		-Dc_link_args="-L$(weston_SYSROOT)/usr/lib -Wl,-rpath-link=$(weston_SYSROOT)/usr/lib -Wl,-rpath-link=$(weston_SYSROOT)/usr/lib/aarch64-linux-gnu" $(LOG_MUTE)
 	 DESTDIR=$(weston_PKGROOT) ninja install -C $(weston_B) $(LOG_MUTE)
+	 # weston installs its helper clients under /usr/libexec (e.g.
+	 # weston-desktop-shell, weston-keyboard). The desktop-shell.so module
+	 # fork/execs weston-desktop-shell at startup; if it is not executable the
+	 # exec fails and the whole compositor aborts. Make sure the exec bit is set
+	 # on every /usr/libexec helper (build_deb.sh normalize_stage also restores
+	 # it, this keeps the pkgroot itself correct for any non-deb consumer).
+	 if [ -d $(weston_PKGROOT)/usr/libexec ]; then \
+	     find $(weston_PKGROOT)/usr/libexec -type f -exec chmod 0755 {} \; ; \
+	 fi
 	 mkdir -p $(weston_PKGROOT)/etc/xdg/weston $(weston_PKGROOT)/etc/systemd/system/graphical.target.wants $(weston_PKGROOT)/etc/default
+
 	 mkdir -p $(weston_PKGROOT)/usr/share/applications $(weston_PKGROOT)/usr/share/icons/hicolor/48x48/apps $(weston_PKGROOT)/lib/systemd/system
 	 mkdir -p $(weston_PKGROOT)/etc/systemd/system/sockets.target.wants
 	 mkdir -p $(weston_PKGROOT)/etc/pam.d/

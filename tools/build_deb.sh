@@ -256,10 +256,15 @@ normalize_stage() {
 
     find "${STAGE}" -type d -exec chmod 755 {} \; 2>/dev/null || true
     find "${STAGE}" -type f -exec chmod 644 {} \; 2>/dev/null || true
-    find "${STAGE}/usr/bin" -type f -exec chmod 755 {} \; 2>/dev/null || true
-    find "${STAGE}/usr/sbin" -type f -exec chmod 755 {} \; 2>/dev/null || true
-    find "${STAGE}/usr/local/bin" -type f -exec chmod 755 {} \; 2>/dev/null || true
-    find "${STAGE}/usr/local/sbin" -type f -exec chmod 755 {} \; 2>/dev/null || true
+    # Executable trees: restore the exec bit after the blanket 0644 above.
+    # /usr/libexec must be included: it holds helper programs that other
+    # binaries fork/exec (e.g. weston's /usr/libexec/weston-desktop-shell,
+    # which the desktop-shell.so module launches). Without the exec bit the
+    # helper cannot be run and the parent (weston) aborts at startup.
+    for bindir in usr/bin usr/sbin usr/local/bin usr/local/sbin usr/libexec; do
+        find "${STAGE}/${bindir}" -type f -exec chmod 755 {} \; 2>/dev/null || true
+    done
+
 }
 
 # --------------------------------------------------------------------------

@@ -192,8 +192,16 @@ write_weston_ini() {
         echo "repaint-window=16"
         [ -n "$modules_line" ] && echo "$modules_line"
         echo "idle-time=0"
-        echo "xwayland=true"
+        # xwayland must stay disabled: the weston recipe builds with
+        # -Dxwayland=false (see src/apps/graphics/weston.mk), so xwayland.so is
+        # never produced, and the Debian rootfs does not stage the Xwayland
+        # server or xterm. This mirrors the Yocto meta-freescale
+        # weston-init.bbappend, which comments out "xwayland=true" in weston.ini
+        # whenever xwayland is not in PACKAGECONFIG. Leaving xwayland=true active
+        # makes weston fail to load the missing xwayland.so and abort at startup.
+        echo "#xwayland=true"
         echo "#enable-overlay-view=1"
+
         echo ""
         echo "[shell]"
         echo ""

@@ -39,4 +39,4 @@ sof_zephyr:
 # src/apps/multimedia/sof_zephyr/debian. Requires 'make sof_zephyr' to have
 # populated the recipe pkgroot first.
 sof_zephyr_deb: sof_zephyr
-	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/sof_zephyr
+	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/apps/multimedia/sof_zephyr $(if $(filter y,$(CONFIG_SOC_IMX95)),imx95,imx8)

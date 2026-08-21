@@ -13,8 +13,6 @@ BLD := $(FBDIR)/tools/flex-builder
 FINST := $(FBDIR)/tools/flex-installer
 PYTHON := python3
 DISTRO_SVR_URL := https://www.nxp.com/lgfiles/sdk
-DESTARCH := arm64
-DISTRIB_NAME := "NXP Debian Linux SDK"
 DEBIAN_CODENAME := trixie
 DEBIAN_VERSION := 13
 
@@ -75,7 +73,7 @@ endif
 export JOBS := $(CONFIG_JOBS)
 export DEBIAN_VERSION DEBIAN_CODENAME
 export DEBIAN_MIRRORS := $(strip $(subst ",,$(CONFIG_DEBIAN_MIRRORS)))
-export SOCFAMILY socfamily DESTARCH DISTRIB_VERSION DEFAULT_REPO_TAG FBDIR DISTRO_SVR_URL
+export SOCFAMILY socfamily DISTRIB_VERSION DEFAULT_REPO_TAG FBDIR DISTRO_SVR_URL
 
 export ARCH := arm64
 export CROSS_COMPILE := aarch64-linux-gnu-
@@ -134,14 +132,15 @@ all:
 	$(MAKE) rfs
 	$(MAKE) linux
 	$(MAKE) linux-headers
-	$(MAKE) linux-modules
-	$(MAKE) apps
+	$(MAKE) linux-modules_deb
 	if [ "$(CONFIG_PLATFORM_IMX)" = "y" ]; then
 		$(MAKE) flash.bin
 	else
 		$(MAKE) bsp
 	fi
 	$(MAKE) boot
+	$(MAKE) apps
+	$(MAKE) packapps
 	$(MAKE) merge-apps
 	$(MAKE) packrfs
 	end_time=$$(date +%s)

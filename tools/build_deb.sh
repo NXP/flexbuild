@@ -10,6 +10,7 @@
 # Example:
 #   bash tools/build_deb.sh src/apps/multimedia/imx_vpu_hantro
 #   bash tools/build_deb.sh src/apps/multimedia/imx_vpu_hantro imx8mp
+#   DEBDIR=$FBOUTDIR/linux/modules bash tools/build_deb.sh src/linux/kmod ls1043a
 #
 # <pkg-source-dir> is the directory that holds the recipe's debian/ control
 # directory. The recipe name is the basename of that directory (e.g.
@@ -24,6 +25,11 @@
 #   DISTRIB_VERSION  - release string (e.g. lsdk2612)
 #   MACHINE          - active target machine (e.g. imx8mpevk)
 #   ARCH             - target arch (e.g. arm64)
+#   DEBDIR           - optional; output directory for the resulting .deb.
+#                      When unset it defaults to
+#                      $FBOUTDIR/apps/apps_debian_$MACHINE. Set it to route
+#                      different package classes (e.g. apps vs. kernel modules)
+#                      into separate output directories.
 #
 # Package naming (per flexbuild packaging spec):
 #   {package}_{upstream}+{release}-{rev}_{arch}.deb
@@ -170,6 +176,11 @@ read_control_fields() {
 # --------------------------------------------------------------------------
 # check_tools - Ensure required host tools exist and prepare the output dir.
 # Sets: DEB_OUTDIR, STRIP_CMD
+#
+# Output directory precedence:
+#   1. $DEBDIR environment variable, if set (callers route apps vs. kernel
+#      modules into separate trees by exporting DEBDIR)
+#   2. default: $FBOUTDIR/apps/apps_debian_$MACHINE
 # --------------------------------------------------------------------------
 check_tools() {
     DEB_OUTDIR="${DEBDIR:-${FBOUTDIR}/apps/apps_debian_${MACHINE}}"

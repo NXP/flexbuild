@@ -13,7 +13,7 @@ generate_linux_itb() {
     # Define paths for initrd and output ITB image
     local initrdimg="$FBOUTDIR/images/rootfs_${DISTRIB_VERSION}_poky_tiny_arm64.cpio.gz"
     local linux_itb="$FBOUTDIR/images/${DISTRIB_VERSION}_poky_tiny_${SOCFAMILY}_arm64.itb"
-    local its_template="$FBDIR/configs/linux/linux_${DESTARCH}_${SOCFAMILY}.its"
+    local its_template="$FBDIR/configs/linux/linux_${ARCH}_${SOCFAMILY}.its"
 
     # Ensure initrd exists; fetch prebuilt if missing
     [ -f "$initrdimg" ] || get_prebuilt_initrd
@@ -25,7 +25,7 @@ generate_linux_itb() {
     # Prepare the ITS file by replacing placeholders with actual environment paths
     cp -f "$its_template" "$tmpits"
     sed -i "s|../../build|${FBOUTDIR}|g" "$tmpits"
-    sed -i "s/rootfs_poky_tiny_${DESTARCH}/rootfs_${DISTRIB_VERSION}_poky_tiny_arm64/" "$tmpits"
+    sed -i "s/rootfs_poky_tiny_${ARCH}/rootfs_${DISTRIB_VERSION}_poky_tiny_arm64/" "$tmpits"
 
     # Generate the FIT image; mkimage will trigger set -e and exit if it fails
     mkimage -f "$tmpits" "$linux_itb" >/dev/null
@@ -206,12 +206,21 @@ merge_apps() {
 
     # Ensure arm64 binaries in the target rootfs can run under binfmt_misc via
     # qemu-user-static during package configuration inside the chroot.
-    [ "$DESTARCH" = arm64 ] && tgtarch=aarch64 || tgtarch=arm
-    if update-binfmts --display qemu-$tgtarch 2>/dev/null | grep -q disabled; then
-        log_mute update-binfmts --enable qemu-$tgtarch
+    if update-binfmts --display qemu-aarch64 2>/dev/null | grep -q disabled; then
+        log_mute update-binfmts --enable qemu-aarch64
     fi
-    if [ -f /usr/bin/qemu-${tgtarch}-static ]; then
-        cp /usr/bin/qemu-${tgtarch}-static "$target_rfs/usr/bin/qemu-${tgtarch}-static"
+    # Cross-arch chroot needs the arm64 QEMU interpreter copied inside the
+    # rootfs (binfmt_misc resolves the interpreter path relative to the chroot
+    # root). When the host CPU is not arm64 this file is mandatory; fail early
+    # with a clear hint instead of letting the later chroot die with
+    # "Exec format error".
+    if [ -f /usr/bin/qemu-aarch64-static ]; then
+        cp /usr/bin/qemu-aarch64-static "$target_rfs/usr/bin/qemu-aarch64-static"
+    elif [ "$HOSTARCH" != "aarch64" ]; then
+        fbprint_e "qemu-aarch64-static not found on host: /usr/bin/qemu-aarch64-static"
+        fbprint_w "It is required to chroot into the arm64 rootfs on a $HOSTARCH host"
+        fbprint_w "Please install it, e.g. 'sudo apt-get install qemu-user-static'"
+        exit 1
     fi
 
     # Provide DNS resolution inside the chroot (dpkg triggers may need it).
@@ -223,6 +232,19 @@ merge_apps() {
     mkdir -p "$deb_stage"
     cp -f "$DEBDIR"/*.deb "$deb_stage/"
 
+    # Also stage the kernel-module .deb packages produced by 'make
+    # linux-modules_deb'. These land in $FBOUTDIR/linux/modules (see
+    # src/linux/Makefile LINUX_MODULES_DEBDIR) so they can be installed into the
+    # target rootfs alongside the NXP app packages.
+    local kmod_deb_dir="$FBOUTDIR/linux/modules"
+    if [ -d "$kmod_deb_dir" ] && [ -n "$(ls -A "$kmod_deb_dir"/*.deb 2>/dev/null)" ]; then
+        cp -f "$kmod_deb_dir"/*.deb "$deb_stage/"
+    else
+        fbprint_w "No kernel-module .deb packages found in $kmod_deb_dir"
+        fbprint_w "Please run 'make linux-modules_deb' first if kernel modules are needed"
+    fi
+
+
     # Bind-mount virtual filesystems; unmount on exit regardless of outcome.
     mount --bind /proc "$target_rfs/proc"
     mount --bind /dev  "$target_rfs/dev"
@@ -231,6 +253,10 @@ merge_apps() {
         umount "$target_rfs/proc" 2>/dev/null || true
         umount "$target_rfs/dev"  2>/dev/null || true
         umount "$target_rfs/sys"  2>/dev/null || true
+        # Remove the host QEMU interpreter we copied in for cross-arch chroot;
+        # it is an x86 build artifact that must not remain in the arm64 image.
+        # Done here so it is cleaned up on both success and error exit paths.
+        rm -f "$target_rfs/usr/bin/qemu-aarch64-static"
     }
     trap _merge_cleanup EXIT
 

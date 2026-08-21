@@ -62,6 +62,15 @@ install_files_to_rootfs() {
 
     printf "%s %s (optimized with NXP-specific hardware acceleration)\n" \
         "NXP Debian Linux SDK" "${DISTRIB_VERSION:-lsdk2606}" >> "$ROOTDIR"/etc/issue
+
+    # MOTD help text and NTP fallback servers
+    mkdir -p "$ROOTDIR"/etc/update-motd.d
+    {
+      echo " * Support:   https://www.nxp.com/support"
+      echo " * Licensing: https://lsdk.github.io/eula"
+    } > "$ROOTDIR"/etc/update-motd.d/20-help-text
+    grep -q 'time1.google.com' "$ROOTDIR"/etc/systemd/timesyncd.conf 2>/dev/null || \
+        printf "FallbackNTP=time1.google.com time2.google.com time3.google.com time4.google.com ntp.aliyun.com ntp.tencent.com\n" >> "$ROOTDIR"/etc/systemd/timesyncd.conf
 }
 
 # Entry point

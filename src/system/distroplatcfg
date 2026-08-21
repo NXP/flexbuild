@@ -113,12 +113,6 @@ generic_rootfs_setup() {
     # Other system settings
     grep -q '^/usr/lib$' /etc/ld.so.conf.d/01-sdk.conf 2>/dev/null || \
         printf "/usr/lib\n" >> /etc/ld.so.conf.d/01-sdk.conf
-    {
-      echo " * Support:   https://www.nxp.com/support"
-      echo " * Licensing: https://lsdk.github.io/eula"
-    } > /etc/update-motd.d/20-help-text
-    grep -q 'time1.google.com' /etc/systemd/timesyncd.conf 2>/dev/null || \
-        printf "FallbackNTP=time1.google.com time2.google.com time3.google.com time4.google.com ntp.aliyun.com ntp.tencent.com\n" >> /etc/systemd/timesyncd.conf
 }
 
 # ---------------------------------------------------------------------------
@@ -347,19 +341,6 @@ board_specific_setup() {
             fi
         done
     fi
-
-    # Regenerate the initramfs. Filter out the cosmetic "Possible missing
-    # firmware" warnings: they are emitted for built-in drivers (mscc, r8152,
-    # xhci_rcar_hcd, xhci_tegra, ...) whose firmware blobs we intentionally do
-    # not ship for this target, and they do not indicate a real failure. Real
-    # errors and the command exit status are preserved. Use a pipe with
-    # PIPESTATUS so safe_run still sees update-initramfs's true exit code.
-    # /usr/sbin/update-initramfs -u 2>&1 \
-    #     | grep -v -E 'Possible missing firmware .* for built-in driver'
-    # local uinitramfs_status=${PIPESTATUS[0]}
-    # if [[ $uinitramfs_status -ne 0 ]]; then
-    #     echo "[WARN] Command failed: /usr/sbin/update-initramfs -u (exit code $uinitramfs_status)"
-    # fi
 
     safe_run /usr/sbin/update-initramfs -u
 

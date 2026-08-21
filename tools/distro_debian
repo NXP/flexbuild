@@ -83,6 +83,14 @@ build_distro_rfs_debian() {
                     log_mute echo "runtime packages: ls_runtime_libs + ls_runtime_tools"
                     ;;
             esac
+
+            # Append any user-specified extra packages to the runtime rootfs.
+            # CONFIG_RTRFS_EXTRA_PKGS is a space-separated list of package names,
+            # e.g. CONFIG_RTRFS_EXTRA_PKGS="python3-debian python3.13-minimal".
+            if [ -n "${CONFIG_RTRFS_EXTRA_PKGS:-}" ]; then
+                PKGS+=(${CONFIG_RTRFS_EXTRA_PKGS})
+                log_mute echo "runtime extra packages: ${CONFIG_RTRFS_EXTRA_PKGS}"
+            fi
             NEWRFSDIR=$RTRFSDIR
             ;;
     esac

@@ -34,7 +34,6 @@ config UTILS_IMX_TEST
 config UTILS_MCORE_DEMO
 	bool "M-core demo applications"
 	default y
-	depends on !SOC_IMX91
 	help
 	  Demo applications for i.MX M-core (Cortex-M) processors
 

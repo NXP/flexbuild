@@ -27,7 +27,7 @@ MCORE_TOOLCHAIN_DIR     := /usr/$(MCORE_TOOLCHAIN_NAME)
 # dl_by_wget is idempotent (skips the download if the tarball already exists) and
 # the extraction is skipped when the toolchain is already installed.
 imx_sm_toolchain:
-	if [ -z "$(MCORE_TOOLCHAIN_URL)" ]; then
+	@if [ -z "$(MCORE_TOOLCHAIN_URL)" ]; then
 		echo "[ERROR] mcore_toolchain url undefined in configs/sdk.yml"
 		exit 1
 	fi

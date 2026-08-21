@@ -145,24 +145,27 @@ rfs_umount() {
 }
 
 pack_distro_rfs() {
+    local packrfsdir
     if [ "$RFS_BASE" = "y" ]; then
-        RFSDIR=${FBOUTDIR}/rfs/rootfs_${DISTRIB_VERSION}_debian_base_arm64
+        packrfsdir=${FBOUTDIR}/rfs/rootfs_${DISTRIB_VERSION}_debian_base_arm64
+    else
+        packrfsdir=$DESTRFSDIR
     fi
-    [ -f $RFSDIR/etc/buildinfo ] || { fbprint_e "$RFSDIR is incomplete"; exit 1; }
-    [ $DISTROTYPE = ubuntu -o $DISTROTYPE = debian ] && rfs_umount "$RFSDIR"
+    [ -f $packrfsdir/etc/buildinfo ] || { fbprint_e "$packrfsdir is incomplete"; exit 1; }
+    rfs_umount "$packrfsdir"
 
-    local rname=${RFSDIR##*/}
+    local rname=${packrfsdir##*/}
     local tarname=${rname}_`date +%Y%m%d%H%M`.tar.zst
 
     fbprint_n "Generating $tarname"
-    cd $RFSDIR && tar -C "$RFSDIR" \
+    cd $packrfsdir && tar -C "$packrfsdir" \
           --anchored \
           --exclude='./proc' --exclude='./proc/*' \
           --exclude='./sys'  --exclude='./sys/*'  \
           --exclude='./dev'  --exclude='./dev/*'  \
           --exclude='./run'  --exclude='./run/*'  \
           -cf - . | \
-          pzstd -q -o "$FBOUTDIR/images/$tarname"
+          pzstd -f -q -o "$FBOUTDIR/images/$tarname"
     cd $FBOUTDIR/images && ln -sf $tarname $FBOUTDIR/images/${rname}.tar.zst && cd $FBDIR
     log_mute ls -lh $FBOUTDIR/images/${rname}*
     fbprint_d $FBOUTDIR/images/$tarname

@@ -45,7 +45,6 @@ install_files_to_rootfs() {
     install -D -m 644 "$FBDIR"/src/system/51-bluez-imx.conf       "$ROOTDIR"/usr/share/wireplumber/wireplumber.conf.d/
     install -D -m 644 "$FBDIR"/src/system/80-disable-logind.conf  "$ROOTDIR"/usr/share/wireplumber/wireplumber.conf.d/
     install -D -m 644 "$FBDIR"/configs/debian/extra_packages_list "$ROOTDIR"/etc/
-    install -D -m 644 "$FBDIR"/configs/debian/extra_packages_list "$ROOTDIR"/etc/
 
     # Default hostname; native mode later overrides it with the detected
     # board id via hostnamectl in board_specific_setup (distroplatcfg).

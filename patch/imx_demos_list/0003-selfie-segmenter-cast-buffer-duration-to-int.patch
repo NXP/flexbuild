@@ -1,0 +1,40 @@
+From a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 Mon Sep 17 00:00:00 2001
+From: Andy Tang <andy.tang@nxp.com>
+Date: Sun, 24 Aug 2026 18:10:00 -0700
+Subject: [PATCH] selfie_segmenter: cast buffer duration to int
+
+The appsrc need-data callback assigns a Python float to
+Gst.Buffer.duration:
+
+    buf.duration = (1 / 30.0) * Gst.SECOND
+
+Gst.SECOND is an integer but (1 / 30.0) is a float, so the product is a
+float. Gst.Buffer.duration is a guint64, and newer PyGObject (e.g. the
+3.56.x built by Yocto) tolerantly coerces the float to an integer, while
+the stricter PyGObject 3.50.x shipped by Debian trixie rejects it with:
+
+    TypeError: bad argument type for built-in operation
+
+Wrap the expression in int() so the value is always an integer,
+independent of the PyGObject version.
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+ .../machine_learning/selfie_segmenter/selfie_segmenter.py     | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/machine_learning/selfie_segmenter/selfie_segmenter.py b/scripts/machine_learning/selfie_segmenter/selfie_segmenter.py
+index 1111111..2222222 100644
+--- a/scripts/machine_learning/selfie_segmenter/selfie_segmenter.py
++++ b/scripts/machine_learning/selfie_segmenter/selfie_segmenter.py
+@@ -753,7 +753,7 @@ def on_need_data(self, src, length):
+             data = self.segmentation.tobytes()
+             buf = Gst.Buffer.new_allocate(None, len(data), None)
+             buf.fill(0, data)
+-            buf.duration = (1 / 30.0) * Gst.SECOND  # Aim to 30FPS
++            buf.duration = int((1 / 30.0) * Gst.SECOND)  # Aim to 30FPS
+             timestamp = self.number_frames * buf.duration
+             buf.pts = buf.dts = int(timestamp)
+             buf.offset = timestamp
+-- 
+2.43.0

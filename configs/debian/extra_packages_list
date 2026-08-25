@@ -845,6 +845,7 @@ imx_runtime_libs=(
     # 3D / GPU demo framework runtime libs (gtec_demo_framework)
     libfmt10
     libdevil1c2
+    libassimp5
 
     # OpenCV runtime (not compiled from source)
     libopencv-core410
@@ -859,16 +860,49 @@ imx_runtime_libs=(
     libqt6core6t64 libqt6gui6 libqt6widgets6 libqt6waylandclient6
     libqt6qml6 libqt6quick6 libqt6qmlmodels6
 
+    # Qt6 Wayland platform plugin + QML runtime modules + SVG image plugin.
+    # Required by gopoint (imx-demo-experience) and other Qt6 QML apps at
+    # runtime. Without these the app aborts with "Could not find the Qt
+    # platform plugin wayland" / missing QtQuick modules / unsupported SVG.
+    qt6-wayland
+    qml6-module-qtcore
+    qml6-module-qtquick
+    qml6-module-qtquick-controls
+    qml6-module-qtquick-window
+    qml6-module-qtquick-layouts
+    qml6-module-qtquick-templates
+    qml6-module-qtquick-dialogs
+    qml6-module-qt5compat-graphicaleffects
+    qt6-svg-plugins
+
+    # ncurses (non-wide) runtime, needed by demoexperience/gopoint
+    libncurses6
+
+
     # Python GObject bindings (runtime, for nnstreamer python support)
     python3-gi
     python3-gi-cairo
     gir1.2-gtk-3.0
     python3-opencv
 
+    # GObject Introspection typelibs for GStreamer python bindings.
+    # GStreamer is compiled from source with introspection disabled, so it does
+    # NOT ship Gst-1.0.typelib. Python demos (e.g. gopoint dms_demo) call
+    # gi.require_version("Gst","1.0") and fail with "Namespace Gst not
+    # available" without these. GStreamer 1.x keeps a stable ABI so the Debian
+    # typelibs load against the source-built libgstreamer at runtime.
+    gir1.2-gstreamer-1.0
+    gir1.2-gst-plugins-base-1.0
+
+
     # Python runtime deps (tflite, nnstreamer)
     libpython3.13
     python3-numpy
     python3-flatbuffers
+
+    # Python imaging library (gopoint selfie_segmenter and other ML demos
+    # import PIL / Pillow at runtime)
+    python3-pil
 
     # perf runtime deps (perf tool builds for both iMX and LS)
     libdbus-1-3

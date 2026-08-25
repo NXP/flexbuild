@@ -107,6 +107,13 @@ generic_rootfs_setup() {
     # Environment settings
     grep -q '^QT_QPA_PLATFORM=' /etc/environment 2>/dev/null || echo 'QT_QPA_PLATFORM=wayland' >> /etc/environment
 
+    # Force Qt Quick software rendering backend. The Vivante GPU EGL/GLES
+    # hardware context fails (EGL error 3004) when weston runs with the G2D
+    # renderer, so Qt6 QML apps (e.g. gopoint) cannot create a hardware GL
+    # scenegraph and abort. The software backend renders reliably.
+    grep -q '^QT_QUICK_BACKEND=' /etc/environment 2>/dev/null || echo 'QT_QUICK_BACKEND=software' >> /etc/environment
+
+
     grep -q 'WAYLAND_DISPLAY' /root/.bashrc || \
         printf "\nexport DISPLAY=:0\nexport WAYLAND_DISPLAY=wayland-0\n" >> /root/.bashrc
 

@@ -82,9 +82,21 @@ imx_isp: imx_gpu_g2d gpu_viv libdrm $(KHEADER_FILE)
 	# Startup scripts: install as executables, run.sh switches sh -> bash.
 	install -m 0755 $(imx_isp_S)/imx/run.sh $(imx_isp_S)/imx/start_isp.sh $$isp_bindir
 	sed -i 's/bin\/sh/bin\/bash/' $$isp_bindir/run.sh
-	# Collect any prebuilt sensor/driver blobs.
-	find $(imx_isp_S) -name "*.drv" -exec cp -f {} $$isp_bindir/ \;
+	# Collect any sensor/driver blobs. These may be prebuilt in the source
+	# tree ($(imx_isp_S)) or produced by the build under the release output
+	# ($(imx_isp_B)/generated), e.g. os08a20.drv, so search both locations.
+	find $(imx_isp_S) $(imx_isp_B)/generated -name "*.drv" -exec cp -f {} $$isp_bindir/ \;
 	install -m 0644 $(imx_isp_S)/imx/imx8-isp.service $$isp_libdir/systemd/system/
+	# On boards without a high-res camera dtb (e.g. default ov5640 dtb),
+	# start_isp.sh exits 6 (NOTCONFIGURED). The upstream unit has
+	# Restart=on-failure with a 5s delay, which storms the boot with up to
+	# StartLimitBurst restarts and can race with / stall weston startup.
+	# Prevent restart on exit code 6 so a missing camera dtb fails once and
+	# stays quiet; a real camera dtb still starts the daemon normally.
+	if ! grep -q '^RestartPreventExitStatus=6' $$isp_libdir/systemd/system/imx8-isp.service; then \
+		sed -i '/^ExecStart=/i RestartPreventExitStatus=6' $$isp_libdir/systemd/system/imx8-isp.service; \
+	fi
+
 	ln -sf /lib/systemd/system/imx8-isp.service $(imx_isp_PKGROOT)/etc/systemd/system/multi-user.target.wants/imx8-isp.service
 
 	$(call fbprint_d,"imx_isp")

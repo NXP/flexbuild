@@ -3,3 +3,4 @@
 opt/imx8-isp/*
 usr/lib/*.so*
 usr/lib/systemd/system/imx8-isp.service
+etc/systemd/system/multi-user.target.wants/imx8-isp.service

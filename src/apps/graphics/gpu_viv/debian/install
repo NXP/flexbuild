@@ -4,3 +4,10 @@ etc/OpenCL/vendors/Vivante.icd
 opt/viv_samples/*
 usr/bin/gmem_info
 usr/lib/*
+# GPU/NPU driver development headers. cl_viv_vx_ext.h and the VX/ CL/ headers
+# are required at runtime: OVXLIB / tim-vx online-compile VX shaders and the
+# Vivante VX extension compiler looks for cl_viv_vx_ext.h under
+# $VIVANTE_SDK_DIR/include (defaults to /usr/include). Without these, NPU
+# inference fails with "Cannot find the header file cl_viv_vx_ext.h" and
+# "Failed to compile vx shader".
+usr/include/*

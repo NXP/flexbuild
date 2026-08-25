@@ -11,7 +11,7 @@
 
 set -e
 
-FIVERSION=lsdk2606
+FIVERSION=lsdk2612
 DEFAULT_PARTITION_NUMBER=3
 DEFAULT_BOOT_PARTITION_NUM=1
 DEFAULT_ROOT_PARTITION_NUM=2
@@ -131,13 +131,14 @@ EOF
 }
 
 ls_machine_list=' ls1028ardb ls1043ardb ls1046ardb lx2160ardb la1224rdb '
-imx_machine_list=' imx8mmevk imx8mpevk imx8mpfrdm imx8qmmek imx91evk imx91frdm imx91sfrdm imx93evk imx93frdm imx95-15x15-frdm imx95-15x15-evk imx95-19x19-frdm-pro imx95-19x19-evk '
+imx_machine_list=' imx8mmevk imx8mpevk imx8mpfrdm imx8qmmek imx91evk imx91frdm imx91sfrdm imx93evk imx93frdm imx93wevk imx93wfrdm imx95-15x15-frdm imx95-15x15-evk imx95-19x19-frdm-pro imx95-19x19-evk '
 
 get_linux_version() {
     local distro_ver=$1
     local linux_version
 
     case "$distro_ver" in
+        lsdk2612) linux_version="6.18.20" ;;
         lsdk2606) linux_version="6.12.49" ;;
         lsdk2512) linux_version="6.12.20" ;;
         lsdk2506) linux_version="6.6.52" ;;

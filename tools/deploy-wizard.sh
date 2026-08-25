@@ -30,7 +30,7 @@ BACK_TITLE="flex-installer cmd Usage Wizard, Press Back/ESC to go back."
 LSDK_VERSION=""
 BOARD=""
 DEVICE=""
-DPLVERSION="lsdk2606"
+DPLVERSION="lsdk2612"
 FLEX_INSTALLER_PATH="./flex-installer"
 WGET_FLEXINSTALLER="https://www.nxp.com/lgfiles/sdk/$DPLVERSION/flex-installer"
 EXTERNAL_URL="https://www.nxp.com/lgfiles/sdk/"
@@ -55,6 +55,7 @@ declare -A COMPAT=(
     ["lsdk2506"]="imx8mpevk imx8mpfrdm imx8mmevk imx93evk imx93frdm imx91evk imx91frdm ls1028ardb ls1043ardb ls1046ardb lx2160ardb"
     ["lsdk2512"]="imx8mmevk imx8mpevk imx8mpfrdm imx8qmmek imx91evk imx91frdm imx91sfrdm imx93evk imx93frdm imx95evk imx95frdm ls1028ardb ls1043ardb ls1046ardb lx2160ardb"
     ["lsdk2606"]="imx8mmevk imx8mpevk imx8mpfrdm imx8qmmek imx91evk imx91frdm imx91sfrdm imx93evk imx93frdm imx95-15x15-frdm imx95-15x15-evk imx95-19x19-frdm-pro imx95-19x19-evk ls1028ardb ls1043ardb ls1046ardb lx2160ardb"
+    ["lsdk2612"]="imx8mmevk imx8mpevk imx8mpfrdm imx8qmmek imx91evk imx91frdm imx91sfrdm imx93evk imx93frdm imx93wevk imx93wfrdm imx95-15x15-frdm imx95-15x15-evk imx95-19x19-frdm-pro imx95-19x19-evk ls1028ardb ls1043ardb ls1046ardb lx2160ardb"
 )
 
 declare -A BOARD_INFO=(
@@ -199,6 +200,7 @@ step_sdk_version() {
         --cancel-button "Back" \
 	--menu "Select NXP Debian Linux SDK release version(Different versions support different board types.):" \
         14 60 4 \
+        "lsdk2612" ": Debian13, Kernel version lf-6.18.20" \
         "lsdk2606" ": Debian13, Kernel version lf-6.12.49" \
         "lsdk2512" ": Debian13, Kernel version lf-6.12.20" \
         "lsdk2506" ": Debian12, Kernel version lf-6.6.52" \

@@ -11,26 +11,41 @@
 
 ifeq ($(CONFIG_SOC_IMX93),y)
 	_GST_PLUGIN_PLAT = MX9
-	DEP_GST_PLUGIN = imx_pxp_g2d
+	# i.MX93 has a PXP 2D engine. The plugin's meson build only compiles the
+	# imxvideoconvert_pxp device (device-2d/imx_2d_device_pxp.c, -DUSE_PXP) when
+	# it can find pxp_lib.h/libpxp in the sysroot. Those come from the imx_lib
+	# recipe (built PLATFORM=IMX8ULP), which yocto also pulls in via
+	# DEPENDS:append:mx93 = " imx-lib". Without it, meson reports
+	# 'Has header "pxp_lib.h" : NO', builds 0 PXP features, and pipelines using
+	# imxvideoconvert_pxp stall at PAUSED ("device g2d not exist"). g2d.h/libg2d
+	# already come from the base sysroot, so G2D stays enabled too.
+	DEP_GST_PLUGIN = imx_lib
+	_GST_G2D_FLAG =
+
 else ifeq ($(CONFIG_SOC_IMX8MP),y)
 	_GST_PLUGIN_PLAT = MX8
 	DEP_GST_PLUGIN = imx_gpu_g2d imx_vpu_hantro_vc imx_vpuwrap gpu_viv
+	_GST_G2D_FLAG =
 else ifeq ($(CONFIG_SOC_IMX8MM),y)
 	_GST_PLUGIN_PLAT = MX8
 	DEP_GST_PLUGIN = imx_gpu_g2d imx_vpuwrap gpu_viv
+	_GST_G2D_FLAG =
 else ifeq ($(CONFIG_SOC_IMX8QM),y)
 	_GST_PLUGIN_PLAT = MX8
 	DEP_GST_PLUGIN = imx_dpu_g2d gpu_viv
+	_GST_G2D_FLAG =
 else ifeq ($(CONFIG_SOC_IMX95),y)
 	_GST_PLUGIN_PLAT = MX9
 	DEP_GST_PLUGIN = imx_dpu_g2d
+	_GST_G2D_FLAG =
 else ifeq ($(CONFIG_SOC_IMX91),y)
 	_GST_PLUGIN_PLAT = MX9
 	# i.MX91 has no 2D acceleration engine: unlike i.MX93 (imxpxp), its machine
 	# override only enables imxdrm, and imx-pxp-g2d is COMPATIBLE_MACHINE =
 	# (mx93-nxp-bsp|mx943-nxp-bsp) in yocto, i.e. it is not built for mx91.
-	# So do not pull in a G2D backend here.
+	# So do not pull in a G2D backend here, and compile out G2D support.
 	DEP_GST_PLUGIN =
+	_GST_G2D_FLAG = -DNO_G2D=1
 endif
 
 
@@ -74,7 +89,7 @@ imx_gst_plugin: $(DEP_GST_PLUGIN) libdrm imx_parser gstreamer gst_plugins_base g
 	 $(call fbprint_b,"imx_gst_plugin")
 	 meson setup $(imx_gst_plugin_B) \
 	      -Dc_args="-I$(imx_gst_plugin_KUAPIINC) -O2 -pipe -g -feliminate-unused-debug-types -Wno-unused-variable -Wno-format -Wno-unused-value \
-			-Wno-unused-function -Wno-error=nonnull -Wno-error=implicit-function-declaration -DNO_G2D=1 \
+			-Wno-unused-function -Wno-error=nonnull -Wno-error=implicit-function-declaration $(_GST_G2D_FLAG) \
 			-I$(imx_gst_plugin_PKGROOT)/usr/include -I$(imx_gst_plugin_PKGROOT)/usr/include/gstreamer-1.0" \
 	      -Dc_link_args="-L$(imx_gst_plugin_PKGROOT)/usr/lib/gstreamer-1.0 -L$(imx_gst_plugin_PKGROOT)/usr/lib \
 			-L$(imx_gst_plugin_SYSROOT)/usr/lib -Wl,-rpath-link=$(imx_gst_plugin_SYSROOT)/usr/lib -lgsttag-1.0 -lasound " \

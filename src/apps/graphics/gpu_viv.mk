@@ -34,6 +34,15 @@ gpu_viv:
 	ln -sf libvulkan_VSI.so $(gpu_viv_PKGROOT)/usr/lib/libvulkan.so.1
 	ln -sf libvulkan.so.1 $(gpu_viv_PKGROOT)/usr/lib/libvulkan.so
 	rm -f $(gpu_viv_PKGROOT)/usr/lib/libGL.so*
+	# The Vulkan headers under usr/include/vulkan are owned by the
+	# vulkan-headers package. Drop the copies staged by gpu-viv to avoid a
+	# dpkg file-overwrite conflict between gpu-viv-imx8 and vulkan-headers.
+	# gpu-viv still keeps the Vivante-specific headers (cl_viv_vx_ext.h, VX/,
+	# CL/) needed for online VX shader compilation.
+	rm -rf $(gpu_viv_PKGROOT)/usr/include/vulkan
+	rm -f $(gpu_viv_PKGROOT)/usr/include/vulkan.h
+	rm -f $(gpu_viv_PKGROOT)/usr/include/vulkan.hpp
+
 	if [ -d gpu-tools ]; then cp -af gpu-tools/gmem-info/usr $(gpu_viv_PKGROOT)/; fi
 	if [ -d gpu-demos ]; then cp -af gpu-demos/opt $(gpu_viv_PKGROOT)/; fi
 	$(call fbprint_d,"gpu_viv")

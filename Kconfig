@@ -39,9 +39,13 @@ config SOC_IMX91
 	bool
 	default y if SOC_IMX91SFRDM || SOC_IMX91FRDM || SOC_IMX91EVK
 
+config SOC_IMX93W
+	bool
+	default y if SOC_IMX93WFRDM || SOC_IMX93WEVK
+
 config SOC_IMX93
 	bool
-	default y if SOC_IMX93FRDM || SOC_IMX93EVK
+	default y if SOC_IMX93FRDM || SOC_IMX93EVK || SOC_IMX93WFRDM || SOC_IMX93WEVK
 
 config SOC_IMX95_15X15
 	bool
@@ -94,6 +98,8 @@ config MACHINE_NAME
     default "imx91sfrdm" if SOC_IMX91SFRDM
     default "imx93evk" if SOC_IMX93EVK
     default "imx93frdm" if SOC_IMX93FRDM
+    default "imx93wevk" if SOC_IMX93WEVK
+    default "imx93wfrdm" if SOC_IMX93WFRDM
     default "imx95-15x15-evk" if SOC_IMX95_15X15_EVK
     default "imx95-15x15-frdm" if SOC_IMX95_15X15_FRDM
     default "imx95-19x19-evk" if SOC_IMX95_19X19_EVK

@@ -45,6 +45,16 @@ config SOC_IMX93FRDM
 	help
 	  imx93frdm board
 
+config SOC_IMX93WEVK
+	bool "i.MX 93W EVK board (11x11 silicon)"
+	help
+	  imx93wevk board
+
+config SOC_IMX93WFRDM
+	bool "FRDM-IMX93W board (11x11 silicon)"
+	help
+	  imx93wfrdm board
+
 config SOC_IMX95_15X15_EVK
 	bool "i.MX 95 15x15 EVK Board (B0 silicon revision)"
 	help

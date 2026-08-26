@@ -88,6 +88,24 @@
     COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
 
 
+[imx93wevk]
+    machine = "imx93wevk"
+    kconfig_soc = "SOC_IMX93WEVK"
+    ATF_PLATFORM = "imx93"
+    UBOOT_CONFIG = "imx93w_evk_defconfig"
+    COMPOSITE_IMG1_FILE_sd = "images/imx93wevk-sd-flash.bin"
+    COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
+
+
+[imx93wfrdm]
+    machine = "imx93wfrdm"
+    kconfig_soc = "SOC_IMX93WFRDM"
+    ATF_PLATFORM = "imx93"
+    UBOOT_CONFIG = "imx93w_frdm_defconfig"
+    COMPOSITE_IMG1_FILE_sd = "images/imx93wfrdm-sd-flash.bin"
+    COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
+
+
 [imx95-15x15-evk]
     machine = "imx95-15x15-evk"
     kconfig_soc = "SOC_IMX95_15X15_EVK"

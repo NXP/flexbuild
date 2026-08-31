@@ -1,0 +1,120 @@
+From e45975fe0b8fc8a15402b6f2583c64b01b18aab5 Mon Sep 17 00:00:00 2001
+From: Andy Tang <andy.tang@nxp.com>
+Date: Mon, 31 Aug 2026 00:10:00 -0700
+Subject: [PATCH] utils: make download_file robust against 429 and stale files
+
+Two problems made demos that fetch assets from third-party hosts (e.g. the
+pose_estimation demo, whose sample video is hosted on upload.wikimedia.org)
+fail with "Downloaded corrupted file!" (-3):
+
+1. wget's default user-agent is rejected by upload.wikimedia.org with HTTP
+   429 Too Many Requests. wget -O still creates the destination file, so a
+   zero-byte file is left behind.
+
+2. download_file() only downloaded a file when it did not already exist. Once
+   the zero-byte/partial file from a failed download was on disk, every later
+   run skipped the download and failed the sha1 check with -3 forever, even
+   though the source was actually reachable.
+
+Fix both:
+ - Send a descriptive user-agent and allow retries/timeouts so Wikimedia and
+   similar hosts serve the file instead of returning 429.
+ - Verify the sha1 of any cached file first; if it does not match, delete it
+   and re-download.
+ - On download failure, remove the partial/empty file so it is not treated as
+   a valid cache on the next run.
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+ scripts/utils.py | 60 ++++++++++++++++++++++++++++++++++++------------
+ 1 file changed, 45 insertions(+), 15 deletions(-)
+
+diff --git a/scripts/utils.py b/scripts/utils.py
+index 52c1816..13b56c7 100755
+--- a/scripts/utils.py
++++ b/scripts/utils.py
+@@ -11,7 +11,7 @@ Runs camera setup check.
+ import glob
+ import subprocess
+ import json
+-from os import mkdir
++from os import mkdir, remove
+ from os.path import exists
+ 
+ DOWNLOAD_FOLDER = "/opt/gopoint-apps/downloads"
+@@ -46,28 +46,58 @@ def download_file(file_name):
+     else:
+         return -1
+ 
+-    # Check where file exists
+-    if exists(DOWNLOAD_FOLDER + "/" + file_name):
+-        path = DOWNLOAD_FOLDER + "/" + file_name
+-    else:
++    # Destination path for the requested file
++    path = DOWNLOAD_FOLDER + "/" + file_name
++
++    def _sha1_ok(target):
++        """Return True when target exists and matches the expected sha1."""
++        if not exists(target):
++            return False
++        if sha == "":
++            return True
++        with subprocess.Popen(
++            ["sha1sum", target], stdout=subprocess.PIPE
++        ) as check_process:
++            digest = check_process.stdout.read().split()[0].decode("utf-8")
++        return digest == sha
++
++    # A previously interrupted download can leave a zero-byte or partial file
++    # behind. download_file() used to skip re-downloading whenever the file
++    # existed, so such a corrupt file was sticky and always failed the sha1
++    # check with -3. Drop any cached file that fails verification and fetch it
++    # again.
++    if exists(path) and not _sha1_ok(path):
++        remove(path)
++
++    if not exists(path):
++        # Some asset hosts (e.g. upload.wikimedia.org) reject wget's default
++        # user-agent with HTTP 429. Send a descriptive UA and allow retries so
++        # transient failures recover instead of leaving a corrupt file.
++        wget_opts = (
++            "--tries=3 --timeout=30 "
++            '--user-agent="gopoint-demo/1.0 '
++            '(https://github.com/nxp-imx-support; support@nxp.com)"'
++        )
+         out = subprocess.getstatusoutput(
+-            "wget -O  /opt/gopoint-apps/downloads/" + file_name + " " + url
++            "wget " + wget_opts + " -O " + path + " " + url
+         )[0]
+-        if out != 0:
++        if out != 0 and alt_url != "":
+             out = subprocess.getstatusoutput(
+-                "wget -O  /opt/gopoint-apps/downloads/" + file_name + " " + alt_url
++                "wget " + wget_opts + " -O " + path + " " + alt_url
+             )[0]
+         if out != 0:
++            # Do not leave a partial/empty file behind for the next run.
++            if exists(path):
++                remove(path)
+             return -2
+-        path = DOWNLOAD_FOLDER + "/" + file_name
+ 
+     # SHA1 Check (if available)
+-    sha_check = ["sha1sum", path]
+-    with subprocess.Popen(sha_check, stdout=subprocess.PIPE) as check_process:
+-        if sha != "":
+-            if sha != check_process.stdout.read().split()[0].decode("utf-8"):
+-                return -3
+-        return path
++    if not _sha1_ok(path):
++        # Remove the corrupt file so a subsequent run re-downloads it.
++        if exists(path):
++            remove(path)
++        return -3
++    return path
+ 
+ 
+ def run_check():
+-- 
+2.43.0
+

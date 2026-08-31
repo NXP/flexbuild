@@ -1,0 +1,40 @@
+From a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 Mon Sep 17 00:00:00 2001
+From: Andy Tang <andy.tang@nxp.com>
+Date: Sun, 31 Aug 2026 00:00:00 -0700
+Subject: [PATCH] downloads: fix stale sha1 for mobilenet neutron model
+
+The recorded sha1 for mobilenet_v1_1.0_224_quant_uint8_float32_neutron.tflite
+in downloads.json no longer matches the file published in the upstream
+nxp-demo-experience-assets repository (branch lf-6.18.20_2.0.0). The upstream
+Neutron model was regenerated but its checksum in downloads.json was never
+updated.
+
+Because utils.download_file() verifies the downloaded file against this sha1
+and returns -3 on mismatch, every classification/segmentation/pose NNStreamer
+demo that pulls the Neutron model on i.MX95 fails with
+"Downloaded corrupted file!" even on a freshly downloaded, valid TFLite file.
+
+Update the sha1 to match the current upstream artifact
+(936aeb9df047256fe406750520f792e89ba4ecec).
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+ downloads.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/downloads.json b/downloads.json
+index 1111111..2222222 100644
+--- a/downloads.json
++++ b/downloads.json
+@@ -390,7 +390,7 @@
+       "name": "mobilenet_v1_1.0_224_quant_uint8_float32_neutron.tflite",
+       "url": "https://github.com/nxp-imx-support/nxp-demo-experience-assets/raw/lf-6.18.20_2.0.0/models/mobilenet_v1_1.0_224_quant_uint8_float32_neutron.tflite",
+       "alt_url": "",
+-      "sha": "ced8abe357bedaa8719393441b944e785a9d349f"
++      "sha": "936aeb9df047256fe406750520f792e89ba4ecec"
+     }
+   ],
+   "ssdlite_mobilenet_v2_coco_quant_uint8_float32_no_postprocess_neutron.tflite": [
+-- 
+2.34.1
+

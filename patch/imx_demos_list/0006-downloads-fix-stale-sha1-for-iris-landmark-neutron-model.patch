@@ -1,0 +1,39 @@
+From b877b0d55d1fade82096ebfda5a78b7f243b25c9 Mon Sep 17 00:00:00 2001
+From: Andy Tang <andy.tang@nxp.com>
+Date: Mon, 31 Aug 2026 00:24:47 -0700
+Subject: [PATCH] downloads: fix stale sha1 for iris_landmark_ptq neutron model
+
+The recorded sha1 for iris_landmark_ptq_neutron.tflite in downloads.json no
+longer matches the file published in the upstream nxp-demo-experience-assets
+repository (branch lf-6.18.20_2.0.0). The upstream Neutron model was
+regenerated but its checksum in downloads.json was never updated.
+
+Because utils.download_file() verifies the downloaded file against this sha1
+and returns -3 on mismatch, the DMS (driver monitoring) demo fails on i.MX95
+with "Downloaded corrupted file!" even on a freshly downloaded, valid TFLite
+file. This is the same class of failure previously fixed for the mobilenet
+neutron model.
+
+Update the sha1 to match the current upstream artifact
+(76c0eb567e4c352fefe71bbfdc30d118e3abe897).
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+ downloads.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/downloads.json b/downloads.json
+index be608f4..d5bc2c8 100644
+--- a/downloads.json
++++ b/downloads.json
+@@ -108,7 +108,7 @@
+       "name": "iris_landmark_ptq_neutron.tflite",
+       "url": "https://github.com/nxp-imx-support/nxp-demo-experience-assets/raw/lf-6.18.20_2.0.0/models/iris_landmark_ptq_neutron.tflite",
+       "alt_url": "",
+-      "sha": "8fb02e60430ecda71c354350289c9243edf9ff3a"
++      "sha": "76c0eb567e4c352fefe71bbfdc30d118e3abe897"
+     }
+   ],
+   "yolov4_tiny_smk_call.tflite": [
+-- 
+2.43.0

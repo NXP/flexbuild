@@ -1,0 +1,5 @@
+# Runtime payload staged from the recipe pkgroot (Yocto ${D}).
+# uiodma_module.mk builds the uiodma_cache_management variant and copies
+# uiodma.ko under /usr/lib/modules/<kernel_version>/extra so that depmod
+# picks it up as an out-of-tree ("extra") module.
+usr/lib/modules/*/extra/uiodma.ko

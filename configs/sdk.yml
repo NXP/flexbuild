@@ -120,8 +120,9 @@ repo:
   nxp_wlan_bt:
     url: https://github.com/nxp-imx/mwifiex.git
 
-  uiodma_driver:
+  uiodma_module:
     url: https://github.com/nxp-imx-support/uiodma-driver.git
+    ver: lf-6.18.20_2.0.0
 
   eiq_aaf_connector:
     url: https://github.com/nxp-imx-support/eiq-aaf-connector.git

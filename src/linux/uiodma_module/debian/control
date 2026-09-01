@@ -1,0 +1,11 @@
+Package: uiodma-module
+Version: 6.18.20
+Section: kernel
+Priority: optional
+Architecture: arm64
+Platforms: imx
+Maintainer: NXP <lauren.post@nxp.com>
+Description: UIO DMA buffer out-of-tree kernel module
+ Loadable kernel module (uiodma.ko, cache-management variant) providing a
+ UIO (Userspace I/O) DMA buffer driver, built out-of-tree against the
+ flexbuild kernel and installed under /usr/share/rt-sdk-ara240/driver.

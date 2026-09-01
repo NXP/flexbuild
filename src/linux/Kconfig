@@ -42,4 +42,13 @@ config MDIO_PROXY_MODULE
 	  MDIO (Management Data Input/Output) proxy module for LayerScape
 	  platforms. Provides interface for managing Ethernet PHYs.
 
+config UIODMA_MODULE
+	bool "UIO DMA Module"
+	default y
+	depends on PLATFORM_IMX
+	help
+	  UIO (Userspace I/O) DMA buffer driver module for i.MX platforms.
+	  Provides userspace access to DMA-capable buffers, including a
+	  cache-management variant.
+
 endif # LINUX_KMOD

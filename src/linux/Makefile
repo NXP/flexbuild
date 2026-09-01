@@ -13,7 +13,8 @@ LINUX_MODULES := \
     cryptodev_linux \
     isp_vvcam_module \
     nxp_wlan_bt \
-    mdio_proxy_module
+    mdio_proxy_module \
+    uiodma_module
 
 # ============================================================================
 # Conditionally include enabled modules based on Kconfig
@@ -25,6 +26,7 @@ LINUX_MODULES-$(CONFIG_CRYPTODEV_LINUX)   += cryptodev_linux
 LINUX_MODULES-$(CONFIG_ISP_VVCAM_MODULE)  += isp_vvcam_module
 LINUX_MODULES-$(CONFIG_NXP_WLAN_BT)       += nxp_wlan_bt
 LINUX_MODULES-$(CONFIG_MDIO_PROXY_MODULE) += mdio_proxy_module
+LINUX_MODULES-$(CONFIG_UIODMA_MODULE)     += uiodma_module
 
 $(foreach m,$(LINUX_MODULES-y), \
     $(eval include $(FBDIR)/src/linux/$(m).mk))

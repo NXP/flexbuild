@@ -75,7 +75,7 @@ config GP_IMX_SMART_FITNESS
 config GP_IMX_SMART_KITCHEN
 	bool "i.MX Smart Kitchen demo"
 	default y
-	depends on SOC_IMX8MP || SOC_IMX93
+	depends on SOC_IMX8M || SOC_IMX93
 	#depends on GP_IMX_VOICEUI
 	help
 	  Smart kitchen assistant demonstration

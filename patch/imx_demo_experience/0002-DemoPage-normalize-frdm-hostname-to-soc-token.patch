@@ -1,0 +1,40 @@
+Subject: [PATCH] DemoPage: normalize FRDM hostname to SoC token
+
+GoPoint derives the board identifier from the network hostname
+(QHostInfo::localHostName()) and then substring-matches it against the
+"compatible" field of every entry in demos.json. The existing
+normalization only handled two hostname forms:
+  - dash separated names (imx8mp-lpddr4-evk -> imx8mp)
+  - names ending in "evk"  (imx93evk        -> imx93)
+
+The i.MX93W FRDM board sets its hostname to "imx93wfrdm". This has no
+dash and does not end in "evk", so the raw string "imx93wfrdm" was used
+for matching. No compatible entry contains that substring, so the demo
+list came up completely empty and the GoPoint window showed no demos.
+
+Extend the normalization so FRDM style hostnames are reduced to their
+canonical SoC token:
+  - strip a trailing "frdm" suffix (imx93wfrdm -> imx93w, imx91frdm -> imx91)
+  - drop the "w" variant marker so imx93w matches the imx93 tokens that
+    demos.json already ships (imx93w -> imx93)
+
+This keeps the existing evk / dash behaviour untouched while allowing the
+i.MX93W FRDM board to display its demos.
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+--- a/engine/DemoPage.cpp
++++ b/engine/DemoPage.cpp
+@@ -125,6 +125,12 @@
+         board = board.split("-")[0];
+     else if (board.endsWith("evk"))
+         board = board.remove("evk");
++    else if (board.endsWith("frdm"))
++        board = board.remove("frdm");
++    // FRDM SoC variants (e.g. imx93w) reuse the base SoC demo entries
++    // (imx93) in demos.json, so drop the trailing variant marker.
++    if (board.endsWith("w"))
++        board.chop(1);
+     jsonFile.setFileName(DEMOPATH + "/demos.json");
+     jsonFile.open(QIODevice::ReadOnly | QIODevice::Text);
+     QJsonDocument jsonDocument = QJsonDocument::fromJson(jsonFile.readAll(),&jsonError1);

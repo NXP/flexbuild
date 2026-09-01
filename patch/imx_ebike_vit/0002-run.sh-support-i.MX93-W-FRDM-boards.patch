@@ -1,0 +1,28 @@
+From 56dd1cb5c763c41e53c0cea9bec1bd6306877792 Mon Sep 17 00:00:00 2001
+From: Andy Tang <andy.tang@nxp.com>
+Date: Mon, 31 Aug 2026 23:14:15 -0700
+Subject: [PATCH] run.sh: support i.MX93(W) EVK and FRDM boards
+
+The i.MX93W EVK and FRDM boards report hostnames such as imx93wevk, imx93frdm or imx93wfrdm. The board gating in run.sh only matched the i.MX93 EVK hostnames, so on these boards the script bailed out with 'ebike vit demo is not supported in this board!!!'. All of them use the same MICFIL capture path as the i.MX93 EVK, so reuse the micfilaudio card and asound.conf_imx93.
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+ misc/scripts/run.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/misc/scripts/run.sh b/misc/scripts/run.sh
+index 6eb27db..8967c80 100644
+--- a/misc/scripts/run.sh
++++ b/misc/scripts/run.sh
+@@ -18,7 +18,7 @@ mv /unit_tests/nxp-afe/Config.ini /unit_tests/nxp-afe/Config.ini.original
+ if [[ $evk == "imx8mp-lpddr4-evk" || $evk == "imx8mpevk" ]]; then
+ 	audiocard="micfilaudio"
+ 	cp -v $mypath/conf/asound.conf_imx8mp /etc/asound.conf
+-elif [[ $evk == "imx93-11x11-lpddr4x-evk" || $evk == "imx93evk" ]]; then
++elif [[ $evk == "imx93-11x11-lpddr4x-evk" || $evk == "imx93evk" || $evk == "imx93wevk" || $evk == "imx93frdm" || $evk == "imx93wfrdm" ]]; then
+ 	audiocard="micfilaudio"
+ 	cp -v $mypath/conf/asound.conf_imx93 /etc/asound.conf
+ elif [[ $evk == "imx8mm-lpddr4-evk" || $evk == "imx8mmevk" ]]; then
+-- 
+2.43.0
+

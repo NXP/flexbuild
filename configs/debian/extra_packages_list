@@ -96,9 +96,13 @@ ls_dev=(
 #   binutils-dev      - provides libiberty used only at link time
 #   dh-autoreconf     - build helper script, no runtime artifact
 #
-# Provided by compiled-from-source components (DESTDIR/RFSDIR, not from Debian):
-#   libwayland-dev    - wayland is compiled from source; runtime .so in DESTDIR
+# Note on wayland runtime for LS: unlike iMX, the ls1028a target rootfs does
+# NOT deploy a source-built wayland (nxp_ls_ls1028a ships only
+# wayland-protocols + weston-ls1028a). weston and its clients link
+# libwayland-{client,server,cursor,egl}, so those runtime libs must be pulled
+# from Debian explicitly via ls_runtime_weston below.
 #
+
 # Packages from ls_dev mapped to their runtime counterpart:
 #   libssl-dev          -> libssl3       (dpdk ipsec-secgw / l2fwd-crypto)
 #   libxml2-dev         -> libxml2       (fmc, spc)
@@ -157,10 +161,22 @@ ls_runtime_weston=(
     libepoxy0
     libjpeg62-turbo
     libpango-1.0-0
+    # weston-desktop-shell / weston-keyboard link libpangocairo (separate .so
+    # from libpango-1.0-0); without it the shell helpers exit with status 127
+    # and weston quits with "weston-desktop-shell apparently cannot run at all".
+    libpangocairo-1.0-0
+    # Core wayland runtime libs. weston and its clients link
+    # libwayland-client/server/cursor/egl; if absent weston fails to start with
+    # "libwayland-client.so.0: cannot open shared object file".
+    libwayland-client0
+    libwayland-server0
+    libwayland-cursor0
+    libwayland-egl1
     libpciaccess0
     clinfo
 
 )
+
 
 # --- All remaining runtime shared libraries ---
 ls_runtime_libs=(
@@ -529,6 +545,7 @@ nxp_imx_imx8mm=(
     imx-g2d-samples-imx8mm
     imx-gpu-g2d-imx8m
     imx-gst-plugin-imx8mm
+    imx-smart-kitchen
     imx-smw-imx8mm
     imx-vpu-hantro-daemon-imx8mm
     imx-vpu-hantro-imx8mm

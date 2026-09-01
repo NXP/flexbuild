@@ -27,6 +27,8 @@ get_board_id() {
 	    *"i.MX91 11X11 EVK"*)     board_id="imx91evk" ;;
 	    "FRDM-IMX91")             board_id="imx91frdm" ;;
 	    *"FRDM-IMX91S")           board_id="imx91sfrdm" ;;
+	    *"i.MX93W EVK"*)          board_id="imx93evk" ;;
+	    *"i.MX93W FRDM"*)         board_id="imx93frdm" ;;
 	    *"i.MX93 11X11 EVK"*)     board_id="imx93evk" ;;
 	    *"FRDM-IMX93"*)           board_id="imx93frdm" ;;
 	    *"i.MX95 19X19"*)         board_id="imx95-19x19-evk" ;;

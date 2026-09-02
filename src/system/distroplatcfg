@@ -323,8 +323,17 @@ board_specific_setup() {
     # fail there. Writing the file works in both chroot and native modes and is
     # picked up by systemd on the next boot.
     echo "${board_id}" > /etc/hostname
-    grep -q "^127.0.0.1[[:space:]]\+${board_id}\$" /etc/hosts 2>/dev/null || \
-        echo "127.0.0.1       ${board_id}" >> /etc/hosts
+    # Map the hostname to 127.0.0.1 in /etc/hosts, but keep exactly one such
+    # board entry. The script may run repeatedly against the same rootfs with a
+    # different board_id (e.g. a base rootfs upgraded/re-flashed for another
+    # board), and a naive "grep -q || echo >>" only guards against an exact
+    # duplicate, so each distinct board_id would append yet another line and
+    # they would accumulate. First delete every 127.0.0.1 line that is not the
+    # canonical "127.0.0.1 localhost" entry, then append the current board_id.
+    if [ -f /etc/hosts ]; then
+        sed -i -E '/^127\.0\.0\.1[[:space:]]+localhost([[:space:]]|$)/!{/^127\.0\.0\.1[[:space:]]/d}' /etc/hosts
+    fi
+    echo "127.0.0.1       ${board_id}" >> /etc/hosts
 
 
     ### network config

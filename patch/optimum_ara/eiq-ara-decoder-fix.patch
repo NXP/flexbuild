@@ -1,0 +1,37 @@
+Subject: [PATCH] optimum-ara: clamp greedy-decode token ids to vocab range
+
+Fixes HTTP 500 (OverflowError: out of range integral type conversion attempted)
+from tokenizer.decode() when do_sample is False (temperature 0.0). The greedy
+branch ran np.argmax over the full output_array (up to 4*vocab_size), yielding
+out-of-range token ids. Slice to [:vocab_size] and clamp defensively.
+
+--- a/optimum/ara/modeling_decoder.py
++++ b/optimum/ara/modeling_decoder.py
+@@ -835,9 +835,11 @@
+                 )
+                 valid_tokens = processed_logits.detach().cpu().numpy().flatten()
+             else:
+-                valid_tokens = np.argmax(output_array, axis=-1, keepdims=True).astype(
+-                    "int32"
+-                )
++                valid_tokens = np.argmax(
++                    output_array[:vocab_size], axis=-1, keepdims=True
++                ).astype("int32")
++                # Defensive clamp: never emit an out-of-vocab token id.
++                valid_tokens = np.clip(valid_tokens, 0, vocab_size - 1)
+         generated_list += valid_tokens[:1].flatten().tolist()
+ 
+         next_token_index += 1
+@@ -919,7 +921,11 @@
+                     )
+                     valid_tokens = processed_logits.detach().cpu().numpy().flatten()
+                 else:
+-                    valid_tokens = np.argmax(output_array, axis=-1, keepdims=True)
++                    valid_tokens = np.argmax(
++                        output_array[:vocab_size], axis=-1, keepdims=True
++                    )
++                    # Defensive clamp: never emit an out-of-vocab token id.
++                    valid_tokens = np.clip(valid_tokens, 0, vocab_size - 1)
+             next_token_index += len(valid_tokens)
+ 
+             if streamer is not None:

@@ -140,6 +140,21 @@ config KEEP_GIT
 	  Using download method can speed up the build time by avoiding
 	  full git history retrieval.
 
+config DEV_ARA2
+	bool "Enable ARA-2 (ARA-240 DNPU) device support"
+	default y if SOC_IMX8MPFRDM || SOC_IMX95_15X15_FRDM || SOC_IMX95_19X19_FRDM_PRO
+	help
+	  Enable this option when an ARA-240 DNPU device is physically
+	  installed on the board. When enabled, the ARA-2 related components
+	  (SDK, GStreamer plugins, vision/LLM/VLM examples, etc.) will be
+	  built; otherwise they are skipped.
+
+	  This is a device-level switch, not tied to a specific SoC. It is
+	  enabled by default on the FRDM boards that ship with the ARA-240
+	  DNPU (i.MX8MP FRDM, i.MX95 15x15 FRDM and i.MX95 19x19 FRDM PRO),
+	  but can be turned on for any other platform (e.g. i.MX8MP EVK)
+	  once the ARA-240 device is present.
+
 config OPTEE
 	bool "Enable OPTEE feature"
 	default y

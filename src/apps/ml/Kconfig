@@ -19,6 +19,23 @@ config ML_EIQ_EXAMPLES
 	help
 	  NXP eIQ machine learning examples and demos
 
+config ML_EIQ_AAF_CONNECTOR
+	bool "eIQ AI Agentic Framework connector"
+	default y
+	depends on DEV_ARA2
+	help
+	  OpenAI-compatible REST server for the AI Agentic Framework, running
+	  inference on LLMs on i.MX devices with the Kinara Ara-2 (Ara240) NPU.
+
+config ML_OPTIMUM_ARA
+	bool "Optimum Ara (Hugging Face Optimum extension for Ara240 DNPU)"
+	default y
+	depends on DEV_ARA2
+	help
+	  Hugging Face Transformers/Optimum extension that adds support for the
+	  Ara240 DNPU, enabling hardware-accelerated AI inference at the edge.
+	  Pure-python (architecture-independent) wheel from NXP/Optimum-Ara.
+
 config ML_ETHOSU_DRIVER_STACK
 	bool "Ethos-U NPU driver stack"
 	default y
@@ -48,8 +65,7 @@ config ML_FLATBUFFERS
 
 config ML_IMX_NXP_ARA2
 	bool "NXP RT-SDK Ara-2 NPU SDK"
-	default y
-	depends on SOC_IMX8MPFRDM || SOC_IMX95_15X15_FRDM || SOC_IMX95_19X19_FRDM_PRO
+	default y if DEV_ARA2
 	help
 	  Prebuilt NXP SDK for the Kinara Ara-2 PCIe NPU add-in card. Provides
 	  the sdk_ara headers (dvapi.h) and client/inference libraries used by

@@ -1,0 +1,11 @@
+Package: eiq-aaf-connector
+Version: 2.1
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mpfrdm,imx95frdm,imx95frdm-pro
+Maintainer: NXP <lauren.post@nxp.com>
+Description: eIQ AI Agentic Framework connector
+ OpenAI-compatible REST server for the AI Agentic Framework, running inference
+ on LLMs on i.MX devices with the Kinara Ara-2 (Ara240) NPU. Corresponds to
+ the yocto package eiq-aaf-connector.

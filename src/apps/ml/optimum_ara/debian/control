@@ -1,0 +1,15 @@
+Package: optimum-ara
+Version: 1.0.1
+Section: libs
+Priority: optional
+Architecture: all
+Platforms: imx8mpfrdm,imx95frdm,imx95frdm-pro
+Maintainer: NXP <lauren.post@nxp.com>
+Description: Optimum Ara - Hugging Face Optimum extension for the Ara240 DNPU
+ Optimum Ara is an extension of the Hugging Face Transformers and Optimum
+ ecosystem that adds support for the Ara240 DNPU, enabling hardware-accelerated
+ AI inference at the edge. It provides Python APIs mirroring familiar
+ Transformers patterns (AutoModelForCausalLM, AutoModelForImageTextToText, etc.)
+ while offloading model execution to Ara hardware through compiled .dvm model
+ binaries. Pure-python (architecture-independent) wheel corresponding to the
+ upstream project NXP/Optimum-Ara.

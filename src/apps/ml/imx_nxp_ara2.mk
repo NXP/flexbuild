@@ -34,6 +34,16 @@ imx_nxp_ara2:
 	cd $(imx_nxp_ara2_S)
 	cp -af usr $(imx_nxp_ara2_PKGROOT)/
 	cp -af etc $(imx_nxp_ara2_PKGROOT)/
+	# Statically enable the RT-SDK Ara-2 service (equivalent of
+	# "systemctl enable rt-sdk-ara2.service"): create the multi-user.target.wants
+	# symlink directly, since systemctl cannot run in this cross-build. Without
+	# this the service does not auto-start on boot and dependents (e.g. the
+	# eiq-aaf-connector service, After=rt-sdk-ara2.service) never come up.
+	if [ -f $(imx_nxp_ara2_PKGROOT)/etc/systemd/system/rt-sdk-ara2.service ]; then \
+		mkdir -p $(imx_nxp_ara2_PKGROOT)/etc/systemd/system/multi-user.target.wants ; \
+		ln -sf /etc/systemd/system/rt-sdk-ara2.service \
+			$(imx_nxp_ara2_PKGROOT)/etc/systemd/system/multi-user.target.wants/rt-sdk-ara2.service ; \
+	fi
 	$(call fbprint_d,"imx_nxp_ara2")
 
 # Package the built runtime into a Debian .deb using the control dir under

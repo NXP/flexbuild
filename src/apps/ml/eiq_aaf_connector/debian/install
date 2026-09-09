@@ -1,0 +1,8 @@
+# Runtime payload staged from the recipe pkgroot (Yocto ${D}).
+# Mirrors the Yocto eiq-aaf-connector package: the launcher, the built wheel,
+# and the on-device installer + server config. No site-packages install and no
+# systemd service are shipped; install.sh creates the runtime venv and the
+# eiq-aaf-connector.service on the target at first run.
+usr/bin/aaf-connector
+usr/share/python-wheels/*
+usr/share/eiq/aaf-connector/*

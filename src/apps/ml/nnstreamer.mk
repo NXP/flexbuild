@@ -18,13 +18,7 @@ $(eval $(call pkg_dirs,nnstreamer,apps/ml))
 # When enabled, the ara2 tensor_filter needs the imx_nxp_ara2 SDK headers
 # (usr/include/sdk_ara/dvapi.h) staged into the recipe-sysroot, so pull that
 # package in as a dependency for those SoCs only.
-ifeq ($(CONFIG_SOC_IMX8MPFRDM),y)
-nnstreamer_ARA2      := -Dara2-support=enabled
-nnstreamer_ARA2_DEPS := imx_nxp_ara2
-else ifeq ($(CONFIG_SOC_IMX95_15X15_FRDM),y)
-nnstreamer_ARA2      := -Dara2-support=enabled
-nnstreamer_ARA2_DEPS := imx_nxp_ara2
-else ifeq ($(CONFIG_SOC_IMX95_19X19_FRDM_PRO),y)
+ifeq ($(CONFIG_DEV_ARA2),y)
 nnstreamer_ARA2      := -Dara2-support=enabled
 nnstreamer_ARA2_DEPS := imx_nxp_ara2
 else

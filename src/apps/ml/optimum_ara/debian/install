@@ -1,0 +1,6 @@
+# Runtime payload staged from the recipe pkgroot (Yocto ${D}).
+# Mirrors the Yocto model: only the built wheel is shipped, under
+# /usr/share/python-wheels. It is NOT unpacked into the image site-packages;
+# the eiq-aaf-connector install.sh pip-installs it into the runtime venv on the
+# target at first run.
+usr/share/python-wheels/*

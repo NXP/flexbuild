@@ -95,6 +95,14 @@ weston: $(DEP_WESTON) libdrm wayland_protocols
 	 # disabled backends: wayland, x11, headless, rdp, vnc, remoting,
 	 # color-management-lcms, image-webp, deprecated-backend-drm-screencast-vaapi).
 	 #
+	 # XWayland is ENABLED here (-Dxwayland=true), mirroring the Yocto
+	 # PACKAGECONFIG[xwayland] = "-Dxwayland=true,...,libxcb libxcursor xwayland".
+	 # This produces libweston-15/xwayland.so so weston can host X11 clients
+	 # (e.g. the xterm splash used by launch_llm_edge_studio.sh). It requires the
+	 # libxcb and libxcursor dev packages in the base sysroot at build time and
+	 # the Xwayland server package on the target rootfs at runtime; weston.ini
+	 # must also set xwayland=true under [core] to load the module.
+	 #
 	 # Intentional differences from the Yocto recipe (kept for the Debian
 	 # recipe-sysroot, which does not stage the extra Yocto DEPENDS):
 	 #   -Drenderer-vulkan=false  : Yocto default is true; disabled here because
@@ -112,7 +120,7 @@ weston: $(DEP_WESTON) libdrm wayland_protocols
 		--prefix=/usr --libdir=lib \
 		--default-library=shared \
 		--buildtype=release \
-		-Dxwayland=false \
+		-Dxwayland=true \
 		-Dpipewire=false \
 		-Dsimple-clients=all \
 		-Ddemo-clients=true \

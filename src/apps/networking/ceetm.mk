@@ -27,8 +27,8 @@ ceetm:
 	 $(MAKE) clean $(LOG_MUTE)
 	 $(MAKE) $(LOG_MUTE)
 	 $(MAKE) install $(LOG_MUTE)
-# 	 install -d $(ceetm_PKGROOT)/usr/lib/aarch64-linux-gnu/tc
-# 	 mv $(ceetm_PKGROOT)/usr/lib/tc/* $(ceetm_PKGROOT)/usr/lib/aarch64-linux-gnu/tc/
+	 install -d $(ceetm_PKGROOT)/usr/lib/aarch64-linux-gnu/tc
+	 mv $(ceetm_PKGROOT)/usr/lib/tc/* $(ceetm_PKGROOT)/usr/lib/aarch64-linux-gnu/tc/
 	 $(call fbprint_d,"CEETM")
 
 # Package the built runtime into a Debian .deb using the control dir under

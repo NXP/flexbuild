@@ -1,0 +1,2 @@
+# Runtime payload staged from the recipe pkgroot (Yocto ${D}).
+usr/lib/aarch64-linux-gnu/gstreamer-1.0/*

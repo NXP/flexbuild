@@ -135,6 +135,14 @@ config MM_IMX_GST_PLUGIN
 	help
 	  i.MX hardware accelerated GStreamer plugins
 
+config MM_GST_PLUGINS_ARA240
+	bool "GStreamer plugins for the Ara240 DNPU"
+	default y
+	depends on MM_GSTREAMER && MM_GST_PLUGINS_BASE && ML_IMX_NXP_ARA2
+	depends on DEV_ARA2
+	help
+	  GStreamer plugin (libgstdvInf.so) providing Ara240 DNPU hardware
+	  accelerated inference in multimedia pipelines
 
 config MM_IMX_ISP
 	bool "i.MX ISP support"

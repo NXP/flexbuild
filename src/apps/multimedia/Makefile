@@ -27,6 +27,7 @@ MM_MODULES := \
     imx_dsp_codec_ext \
     imx_dsp \
     imx_gst_plugin \
+    gst_plugins_ara240 \
     imx_isp \
     imx_lib \
     imx_parser \
@@ -61,6 +62,7 @@ APPS_MM-$(CONFIG_MM_IMX_DSPC_ASRC) += imx_dspc_asrc
 APPS_MM-$(CONFIG_MM_IMX_DSP_CODEC_EXT) += imx_dsp_codec_ext
 APPS_MM-$(CONFIG_MM_IMX_DSP) += imx_dsp
 APPS_MM-$(CONFIG_MM_IMX_GST_PLUGIN) += imx_gst_plugin
+APPS_MM-$(CONFIG_MM_GST_PLUGINS_ARA240) += gst_plugins_ara240
 APPS_MM-$(CONFIG_MM_IMX_ISP) += imx_isp
 APPS_MM-$(CONFIG_MM_IMX_LIB) += imx_lib
 APPS_MM-$(CONFIG_MM_IMX_PARSER) += imx_parser

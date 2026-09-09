@@ -1,0 +1,11 @@
+Package: gstreamer-plugins-ara240
+Version: 1.0.0
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mpfrdm,imx95frdm,imx95frdm-pro
+Maintainer: NXP <lauren.post@nxp.com>
+Description: GStreamer plugins for the Ara240 DNPU
+ GStreamer plugin (libgstdvInf.so) that runs Ara240 DNPU hardware-accelerated
+ inference inside GStreamer multimedia pipelines. Corresponds to the yocto
+ package gstreamer-plugins-ara240.

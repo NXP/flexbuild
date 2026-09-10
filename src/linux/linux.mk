@@ -16,9 +16,11 @@ dl-kernel dl-linux:
 	$(call patch_apply,linux,linux)
 	$(call fbprint_b,"linux with $(KERNEL_BRANCH)")
 	mkdir -p $(KOUTDIR)/tmp
-	if [ -f "$(FBDIR)/configs/linux/$(CONFIG_LINUX_EXTRA_CONFIG)" ]; then \
-		cp -f "$(FBDIR)/configs/linux/$(CONFIG_LINUX_EXTRA_CONFIG)" $(KERNEL_PATH)/arch/arm64/configs/
-	fi
+	for cfg in $(CONFIG_LINUX_EXTRA_CONFIG); do \
+		if [ -f "$(FBDIR)/configs/linux/$$cfg" ]; then \
+			cp -f "$(FBDIR)/configs/linux/$$cfg" $(KERNEL_PATH)/arch/arm64/configs/; \
+		fi; \
+	done
 	$(call fbprint_n,"Total Config List = $(KERNEL_CFG) $(CONFIG_LINUX_EXTRA_CONFIG)")
 	if [ ! -f $(KOUTDIR)/.config ]; then \
 	    $(MAKE) $(KERNEL_CFG) $(CONFIG_LINUX_EXTRA_CONFIG) -C $(KERNEL_PATH) O=$(KOUTDIR) 1>/dev/null 2>&1

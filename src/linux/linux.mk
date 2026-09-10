@@ -22,9 +22,7 @@ dl-kernel dl-linux:
 		fi; \
 	done
 	$(call fbprint_n,"Total Config List = $(KERNEL_CFG) $(CONFIG_LINUX_EXTRA_CONFIG)")
-	if [ ! -f $(KOUTDIR)/.config ]; then \
-	    $(MAKE) $(KERNEL_CFG) $(CONFIG_LINUX_EXTRA_CONFIG) -C $(KERNEL_PATH) O=$(KOUTDIR) 1>/dev/null 2>&1
-	fi
+	$(MAKE) $(KERNEL_CFG) $(CONFIG_LINUX_EXTRA_CONFIG) -C $(KERNEL_PATH) O=$(KOUTDIR) 1>/dev/null 2>&1
 	$(call FB_OUT,kernel source: $(PKGDIR)/linux/linux)
 
 

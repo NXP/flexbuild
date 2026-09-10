@@ -1,0 +1,48 @@
+From: Andy Tang <andy.tang@nxp.com>
+Subject: [PATCH] cmake: skip runtime gst-inspect plugin check when cross-compiling
+
+The CMakeLists.txt runs gst-inspect-1.0 at configure time to verify the
+videotestsrc and appsink GStreamer plugins are installed. When cross-
+compiling in a Debian sysroot the host gst-inspect-1.0 cannot enumerate
+target plugins, so the appsink check aborts configuration with a
+FATAL_ERROR. Plugin availability is a runtime concern on the target, not
+a build-time dependency, so drop the runtime probe and keep only the
+compile/link-time GStreamer package checks.
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -74,29 +74,9 @@
+     message(WARNING "GStreamer GL support not found - some features may be limited")
+ endif()
+ 
+-# Check for required GStreamer plugins at configure time
+-find_program(GST_INSPECT gst-inspect-1.0)
+-if(GST_INSPECT)
+-    execute_process(
+-        COMMAND ${GST_INSPECT} videotestsrc
+-        RESULT_VARIABLE GST_VIDEOTESTSRC_RESULT
+-        OUTPUT_QUIET ERROR_QUIET
+-    )
+-    if(NOT GST_VIDEOTESTSRC_RESULT EQUAL 0)
+-        message(WARNING "videotestsrc plugin not found - basic functionality may not work")
+-    endif()
+-    
+-    execute_process(
+-        COMMAND ${GST_INSPECT} appsink
+-        RESULT_VARIABLE GST_APPSINK_RESULT
+-        OUTPUT_QUIET ERROR_QUIET
+-    )
+-    if(NOT GST_APPSINK_RESULT EQUAL 0)
+-        message(FATAL_ERROR "appsink plugin not found - this is required for the application")
+-    endif()
+-else()
+-    message(WARNING "gst-inspect-1.0 not found - cannot verify GStreamer plugin availability")
+-endif()
++# GStreamer plugin availability (videotestsrc, appsink) is a runtime concern
++# on the target and cannot be probed while cross-compiling, so it is not
++# verified here.
+ 
+ # Define source files
+ set(SOURCES

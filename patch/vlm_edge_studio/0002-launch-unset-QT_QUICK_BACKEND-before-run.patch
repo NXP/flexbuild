@@ -1,0 +1,22 @@
+From: Andy Tang <andy.tang@nxp.com>
+Subject: [PATCH] launch: unset QT_QUICK_BACKEND before running
+
+The launcher may inherit a QT_QUICK_BACKEND value from the environment
+(for example "software"), which forces the Qt Quick software renderer and
+disables the hardware-accelerated OpenGL/GLES scene graph used by VLM Edge
+Studio. Unset QT_QUICK_BACKEND before starting the application so it always
+selects the default hardware backend.
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+--- a/scripts/launch_vlm_edge_studio.sh
++++ b/scripts/launch_vlm_edge_studio.sh
+@@ -3,6 +3,8 @@
+ # Copyright 2026 NXP
+ # SPDX-License-Identifier: BSD-3-Clause 
+ 
++unset QT_QUICK_BACKEND
++
+ export DISPLAY=:0
+ 
+ xterm \

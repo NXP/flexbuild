@@ -1,0 +1,11 @@
+Package: ara2-vision-examples
+Version: 1.1.0
+Section: libs
+Priority: optional
+Architecture: arm64
+Platforms: imx8mpfrdm,imx95frdm,imx95frdm-pro
+Maintainer: NXP <lauren.post@nxp.com>
+Description: NXP Ara-2 vision examples
+ Real-time video processing with AI/ML inference (object detection,
+ classification, pose estimation, semantic segmentation) accelerated by the
+ Ara240 DNPU. Corresponds to the yocto package imx-ara2-vision-examples.

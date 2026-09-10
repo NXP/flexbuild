@@ -11,6 +11,9 @@
 # Define all possible GoPoint demo modules
 # ============================================================================
 GP_MODULES := \
+    ara2_vision_examples \
+    llm_edge_studio \
+    vlm_edge_studio \
     gtec_demo_framework \
     imx_demo_experience \
     imx_demos_list \
@@ -33,6 +36,9 @@ APPS_GP-y :=
 GPNT_APPS_FOLDER := /opt/gopoint-apps
 
 # Add modules based on CONFIG_GP_* settings
+APPS_GP-$(CONFIG_GP_ARA2_VISION_EXAMPLES) += ara2_vision_examples
+APPS_GP-$(CONFIG_GP_LLM_EDGE_STUDIO) += llm_edge_studio
+APPS_GP-$(CONFIG_GP_VLM_EDGE_STUDIO) += vlm_edge_studio
 APPS_GP-$(CONFIG_GP_GTEC_DEMO_FRAMEWORK) += gtec_demo_framework
 APPS_GP-$(CONFIG_GP_IMX_DEMO_EXPERIENCE) += imx_demo_experience
 APPS_GP-$(CONFIG_GP_IMX_DEMOS_LIST) += imx_demos_list

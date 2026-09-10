@@ -1,0 +1,4 @@
+# Runtime payload staged from the recipe pkgroot (Yocto ${D}).
+usr/bin/run_vlm_edge_studio
+usr/share/vlm-edge-studio/*
+usr/share/doc/vlm-edge-studio/*

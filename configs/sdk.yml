@@ -126,6 +126,23 @@ repo:
 
   eiq_aaf_connector:
     url: https://github.com/nxp-imx-support/eiq-aaf-connector.git
+    ver: lf-6.18.20_2.0.0
+
+  optimum_ara:
+    url: https://github.com/NXP/Optimum-Ara.git
+    ver: v1.0.1
+
+  ara2_vision_examples:
+    url: https://github.com/nxp-imx-support/ara2-vision-examples.git
+    ver: main
+
+  llm_edge_studio:
+    url: https://github.com/nxp-imx-support/llm-edge-studio.git
+    ver: main
+
+  vlm_edge_studio:
+    url: https://github.com/nxp-imx-support/vlm-edge-studio.git
+    ver: main
 
 
 # networking component repositories
@@ -325,6 +342,12 @@ repo:
 
   imx_gst_plugin:
     url: https://github.com/nxp-imx/imx-gst1.0-plugin.git
+
+  # GStreamer plugins for the Ara240 DNPU (hardware-accelerated YOLO inference
+  # in multimedia pipelines). Cross-compiled against imx_nxp_ara2 + gstreamer.
+  gst_plugins_ara240:
+    url: https://github.com/nxp-imx-support/gstreamer-plugins-ara240.git
+    ver: main
 
   imx_alsa_plugin:
    url: https://github.com/nxp-imx/imx-alsa-plugins.git

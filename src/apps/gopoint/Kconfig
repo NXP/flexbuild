@@ -11,6 +11,30 @@ config APP_GOPOINT
 
 if APP_GOPOINT && PLATFORM_IMX
 
+config GP_ARA2_VISION_EXAMPLES
+	bool "Ara-2 vision examples"
+	default y
+	depends on DEV_ARA2
+	help
+	  NXP Ara-2 vision examples for i.MX processors with the Ara240 DNPU.
+	  Real-time video processing with AI/ML inference.
+
+config GP_LLM_EDGE_STUDIO
+	bool "LLM Edge Studio"
+	default y
+	depends on DEV_ARA2
+	help
+	  Qt/QML launcher for Large Language Models accelerated by the Ara240
+	  DNPU at the edge.
+
+config GP_VLM_EDGE_STUDIO
+	bool "VLM Edge Studio"
+	default y
+	depends on DEV_ARA2
+	help
+	  Qt/QML launcher for Visual Language Models accelerated by the Ara240
+	  DNPU at the edge.
+
 config GP_GTEC_DEMO_FRAMEWORK
 	bool "Gtec demo framework"
 	default y

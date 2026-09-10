@@ -1,0 +1,101 @@
+#!/bin/bash
+# enable_swap - create/reconfigure a swap file on a running NXP i.MX/LS board
+#
+# This is a native, on-board tool ONLY. It is never run at image build time.
+# It preallocates a plain /swapfile, formats it with mkswap, records it in
+# /etc/fstab and activates it immediately with swapon. Because the fstab entry
+# is written, systemd's fstab generator turns it into a <swapfile>.swap unit
+# and re-activates the swap automatically on every subsequent boot.
+#
+# Usage (run as root on the board):
+#   enable_swap <SIZE_IN_GB>
+#   Example: enable_swap 5
+#
+# The operation is idempotent: an existing /swapfile is disabled and recreated,
+# and the fstab entry is only appended once.
+
+set -e
+
+SWAPFILE="/swapfile"
+SIZE_GB=""
+
+usage() {
+    echo "Usage: $0 <SIZE_IN_GB>"
+    echo "Example: $0 5"
+    exit 1
+}
+
+[ $# -eq 1 ] || usage
+[[ "$1" =~ ^[0-9]+$ ]] || usage
+SIZE_GB="$1"
+SIZE="${SIZE_GB}G"
+
+# This tool must run on the real board (a running system with an active init),
+# not inside a build chroot. Refuse to run when PID 1 is not a real init, so
+# it can never be invoked accidentally during image construction.
+if [ ! -d /proc/1 ] || [ "$(cat /proc/1/comm 2>/dev/null)" = "sh" ] || \
+   [ "$(cat /proc/1/comm 2>/dev/null)" = "bash" ]; then
+    echo "[ERROR] enable_swap must be run on the target board, not in a build chroot." >&2
+    exit 1
+fi
+
+echo "[INFO] Configuring swap file $SWAPFILE of size ${SIZE_GB}G ..."
+
+# If a swap file is already active, turn it off before recreating it.
+#
+# Disabling swap forces the kernel to page every swapped-out page back into
+# RAM. On a low-memory board where swap is heavily used, this can exceed
+# available RAM and get the swapoff process OOM-killed, leaving the swap file
+# still busy (which then makes rm/fallocate/mkswap fail). Guard against that:
+# only attempt swapoff when the currently used swap can fit into the memory
+# that would be free afterwards; otherwise abort with a clear message instead
+# of triggering an OOM.
+if swapon --show 2>/dev/null | grep -q "$SWAPFILE"; then
+    # Used swap and currently available RAM, in KiB (from /proc/meminfo).
+    swap_total_kb=$(awk '/^SwapTotal:/ {print $2}' /proc/meminfo)
+    swap_free_kb=$(awk '/^SwapFree:/ {print $2}' /proc/meminfo)
+    mem_avail_kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
+    swap_used_kb=$(( swap_total_kb - swap_free_kb ))
+
+    if [ "$swap_used_kb" -gt "$mem_avail_kb" ]; then
+        echo "[ERROR] Cannot reconfigure swap: $((swap_used_kb/1024)) MiB is in use" >&2
+        echo "        but only $((mem_avail_kb/1024)) MiB RAM is available to hold it." >&2
+        echo "        Disabling swap now would exhaust memory and be OOM-killed." >&2
+        echo "        Free up memory (e.g. stop the model/GUI) and retry, or reboot" >&2
+        echo "        first so the fresh fstab swapfile is used with an idle swap." >&2
+        exit 1
+    fi
+
+    echo "[INFO] Existing swap at $SWAPFILE is active, disabling it first."
+    if ! swapoff "$SWAPFILE"; then
+        echo "[ERROR] swapoff $SWAPFILE failed; swap is still active, aborting" >&2
+        echo "        to avoid corrupting the in-use swap file." >&2
+        exit 1
+    fi
+fi
+rm -f "$SWAPFILE"
+
+# Preallocate the swap file. Fall back to dd if fallocate is unavailable or
+# the filesystem does not support it.
+if ! fallocate -l "$SIZE" "$SWAPFILE" 2>/dev/null; then
+    echo "[INFO] fallocate failed, falling back to dd."
+    dd if=/dev/zero of="$SWAPFILE" bs=1M count=$((SIZE_GB * 1024)) status=none
+fi
+
+# Only root can read/write the swap file.
+chmod 600 "$SWAPFILE"
+
+# Format the file as swap space.
+mkswap "$SWAPFILE" >/dev/null
+
+# Record the swap file in fstab so systemd activates it on every boot. Keep
+# exactly one entry.
+if [ -f /etc/fstab ] && grep -q "$SWAPFILE" /etc/fstab; then
+    :
+else
+    echo "$SWAPFILE none swap sw 0 0" >> /etc/fstab
+fi
+
+# Activate immediately.
+swapon "$SWAPFILE"
+echo "[INFO] Swap file of ${SIZE_GB}G configured and enabled."

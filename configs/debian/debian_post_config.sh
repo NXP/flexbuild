@@ -71,6 +71,82 @@ install_files_to_rootfs() {
     } > "$ROOTDIR"/etc/update-motd.d/20-help-text
     grep -q 'time1.google.com' "$ROOTDIR"/etc/systemd/timesyncd.conf 2>/dev/null || \
         printf "FallbackNTP=time1.google.com time2.google.com time3.google.com time4.google.com ntp.aliyun.com ntp.tencent.com\n" >> "$ROOTDIR"/etc/systemd/timesyncd.conf
+
+    # ---------------------------------------------------------------------
+    # Generic (board-independent) rootfs configuration.
+    #
+    # This logic was previously implemented as generic_rootfs_setup() in
+    # src/system/distroplatcfg and executed later in the target context
+    # (inside chroot at host build time, or natively on the board). It is
+    # now applied here, host-side, right after the system files are staged.
+    #
+    # File-based tweaks operate directly on paths under $ROOTDIR. Operations
+    # that require a live target context (user/group creation, password
+    # changes, locale generation) are run through "chroot $ROOTDIR" so they
+    # act on the target rootfs, not the host. All operations are idempotent
+    # / guarded.
+    # ---------------------------------------------------------------------
+    log "Applying generic rootfs configuration"
+
+    # Create missing directories
+    mkdir -p "$ROOTDIR"/usr/local/bin \
+             "$ROOTDIR"/etc/udev/rules.d \
+             "$ROOTDIR"/etc/modprobe.d \
+             "$ROOTDIR"/etc/systemd/system/multi-user.target.wants \
+             "$ROOTDIR"/etc/systemd/system/graphical.target.wants \
+             "$ROOTDIR"/etc/systemd/system/local-fs.target.wants
+
+    # User and group setup (needs the target context: run via chroot)
+    chroot "$ROOTDIR" /usr/bin/env LC_ALL=C LANG=C /bin/bash -c '
+        id -u debian &>/dev/null || useradd -m -d /home/debian -s /bin/bash debian
+        getent group wayland &>/dev/null || groupadd wayland
+        usermod -aG sudo,input,video,wayland,render debian || true
+        passwd --delete root >/dev/null || true
+        passwd --delete debian >/dev/null || true
+    ' || true
+
+    # SSH configuration
+    grep -q '^PermitRootLogin' "$ROOTDIR"/etc/ssh/sshd_config 2>/dev/null || \
+        echo "PermitRootLogin yes" >> "$ROOTDIR"/etc/ssh/sshd_config
+    grep -q '^PermitEmptyPasswords' "$ROOTDIR"/etc/ssh/sshd_config 2>/dev/null || \
+        echo "PermitEmptyPasswords yes" >> "$ROOTDIR"/etc/ssh/sshd_config
+
+    # systemd service symlinks
+    ln -sf /lib/systemd/system/boot.mount \
+        "$ROOTDIR"/etc/systemd/system/local-fs.target.wants/boot.mount
+
+    # Symlinks and firmware
+    ln -sf /sbin/init "$ROOTDIR"/init
+
+    # Locale setup (needs the target context: run via chroot)
+    sed -i -e "s/.*en_US.UTF-8.*/en_US.UTF-8 UTF-8/" "$ROOTDIR"/etc/locale.gen 2>/dev/null || true
+    chroot "$ROOTDIR" /usr/bin/env LC_ALL=C LANG=C /bin/bash -c '
+        /usr/sbin/locale-gen >/dev/null 2>&1 || true
+        /usr/sbin/update-locale LANG=en_US.UTF-8 || true
+    ' || true
+
+    # Environment settings
+    grep -q '^QT_QPA_PLATFORM=' "$ROOTDIR"/etc/environment 2>/dev/null || \
+        echo 'QT_QPA_PLATFORM=wayland' >> "$ROOTDIR"/etc/environment
+
+    # Force Qt Quick software rendering backend. The Vivante GPU EGL/GLES
+    # hardware context fails (EGL error 3004) when weston runs with the G2D
+    # renderer, so Qt6 QML apps (e.g. gopoint) cannot create a hardware GL
+    # scenegraph and abort. The software backend renders reliably.
+    grep -q '^QT_QUICK_BACKEND=' "$ROOTDIR"/etc/environment 2>/dev/null || \
+        echo 'QT_QUICK_BACKEND=software' >> "$ROOTDIR"/etc/environment
+
+    # Wayland display environment. Keep these in /etc/environment (system-wide)
+    # rather than /root/.bashrc so they apply to all sessions, not just root's
+    # interactive bash.
+    grep -q '^DISPLAY=' "$ROOTDIR"/etc/environment 2>/dev/null || \
+        echo 'DISPLAY=:0' >> "$ROOTDIR"/etc/environment
+    grep -q '^WAYLAND_DISPLAY=' "$ROOTDIR"/etc/environment 2>/dev/null || \
+        echo 'WAYLAND_DISPLAY=wayland-0' >> "$ROOTDIR"/etc/environment
+
+    # Other system settings
+    grep -q '^/usr/lib$' "$ROOTDIR"/etc/ld.so.conf.d/01-sdk.conf 2>/dev/null || \
+        printf "/usr/lib\n" >> "$ROOTDIR"/etc/ld.so.conf.d/01-sdk.conf
 }
 
 # Entry point

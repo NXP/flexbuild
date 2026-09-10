@@ -17,7 +17,7 @@
 #      (no chroot). This is used natively on the real target board, for example
 #      after a base rootfs has been upgraded to a full-featured rootfs.
 #
-# Both cases execute the exact same configuration logic (configure_system).
+# Both cases run the same configuration logic (board_specific_setup).
 
 
 set +e
@@ -63,64 +63,6 @@ safe_mask_service() {
     fi
 }
 
-
-# ---------------------------------------------------------------------------
-# generic_rootfs_setup
-#
-# Distribution-level configuration that is independent of the specific board.
-# Runs in the target context (inside chroot in host mode, or directly on the
-# board in native mode). All operations are idempotent / guarded.
-# ---------------------------------------------------------------------------
-generic_rootfs_setup() {
-    log "Applying generic rootfs configuration"
-
-    # Create missing directories
-    mkdir -p /usr/local/bin \
-             /etc/udev/rules.d \
-             /etc/modprobe.d \
-             /etc/systemd/system/multi-user.target.wants \
-             /etc/systemd/system/graphical.target.wants \
-             /etc/systemd/system/local-fs.target.wants
-
-    # User and group setup
-    id -u debian &>/dev/null || useradd -m -d /home/debian -s /bin/bash debian
-    getent group wayland &>/dev/null || groupadd wayland
-    usermod -aG sudo,input,video,wayland,render debian || true
-    passwd --delete root >/dev/null || true
-    passwd --delete debian >/dev/null || true
-
-    # SSH configuration
-    grep -q '^PermitRootLogin' /etc/ssh/sshd_config || echo "PermitRootLogin yes" >> /etc/ssh/sshd_config
-    grep -q '^PermitEmptyPasswords' /etc/ssh/sshd_config || echo "PermitEmptyPasswords yes" >> /etc/ssh/sshd_config
-
-    # systemd service symlinks
-    ln -sf /lib/systemd/system/boot.mount /etc/systemd/system/local-fs.target.wants/boot.mount
-
-    # Symlinks and firmware
-    ln -sf /sbin/init /init
-
-    # Locale setup
-    sed -i -e "s/.*en_US.UTF-8.*/en_US.UTF-8 UTF-8/" /etc/locale.gen
-    /usr/sbin/locale-gen >/dev/null 2>&1 || true
-    /usr/sbin/update-locale LANG=en_US.UTF-8 || true
-
-    # Environment settings
-    grep -q '^QT_QPA_PLATFORM=' /etc/environment 2>/dev/null || echo 'QT_QPA_PLATFORM=wayland' >> /etc/environment
-
-    # Force Qt Quick software rendering backend. The Vivante GPU EGL/GLES
-    # hardware context fails (EGL error 3004) when weston runs with the G2D
-    # renderer, so Qt6 QML apps (e.g. gopoint) cannot create a hardware GL
-    # scenegraph and abort. The software backend renders reliably.
-    grep -q '^QT_QUICK_BACKEND=' /etc/environment 2>/dev/null || echo 'QT_QUICK_BACKEND=software' >> /etc/environment
-
-
-    grep -q 'WAYLAND_DISPLAY' /root/.bashrc || \
-        printf "\nexport DISPLAY=:0\nexport WAYLAND_DISPLAY=wayland-0\n" >> /root/.bashrc
-
-    # Other system settings
-    grep -q '^/usr/lib$' /etc/ld.so.conf.d/01-sdk.conf 2>/dev/null || \
-        printf "/usr/lib\n" >> /etc/ld.so.conf.d/01-sdk.conf
-}
 
 # ---------------------------------------------------------------------------
 # write_weston_ini
@@ -366,22 +308,10 @@ board_specific_setup() {
 
 
 # ---------------------------------------------------------------------------
-# configure_system
-#
-# Runs the full configuration in the target context. Used both inside the
-# chroot (host mode) and directly on the board (native mode).
-# ---------------------------------------------------------------------------
-configure_system() {
-    generic_rootfs_setup
-    board_specific_setup
-}
-
-
-# ---------------------------------------------------------------------------
 # configure_services
 #
 # Enable/disable/mask systemd units for the target. This is deliberately kept
-# OUT of configure_system (which runs inside the chroot) because a host build
+# OUT of board_specific_setup (which runs inside the chroot) because a host build
 # chroot has no running systemd (PID 1 is not systemd, no D-Bus), so
 # "systemctl disable --now" would fail on the "--now" (stop) part.
 #
@@ -419,7 +349,7 @@ configure_services() {
 # distroplatcfg is already installed inside the target rootfs at
 # /usr/bin/distroplatcfg (staged by debian_post_config.sh), so it is invoked
 # directly. The hidden --in-target flag tells the in-target copy to run
-# configure_system directly instead of recursing into chroot again.
+# board_specific_setup directly instead of recursing into chroot again.
 # ---------------------------------------------------------------------------
 run_in_chroot() {
     local rootfs=$1
@@ -467,13 +397,13 @@ case "$1" in
         # falls back to the MACHINE env var. systemd unit enablement is NOT done
         # here: the caller (run_in_chroot, outside the chroot) handles it offline
         # via "systemctl --root".
-        configure_system
+        board_specific_setup
         ;;
     "")
         # Running natively on the real board: run the config logic directly and
         # then configure the systemd units against the live system (TARGET_ROOT
         # stays empty, so systemctl talks to the running manager).
-        configure_system
+        board_specific_setup
         TARGET_ROOT=""
         configure_services
         log "Native system configuration finished"

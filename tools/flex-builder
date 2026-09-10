@@ -146,7 +146,7 @@ rfs_umount() {
 
 pack_distro_rfs() {
     local packrfsdir
-    if [ "$RFS_BASE" = "y" ]; then
+    if [ "$RFS_MODE" = "base" ]; then
         packrfsdir=${FBOUTDIR}/rfs/rootfs_${DISTRIB_VERSION}_debian_base_arm64
     else
         packrfsdir=$DESTRFSDIR
@@ -260,7 +260,7 @@ merge_apps() {
     }
     trap _merge_cleanup EXIT
 
-    fbprint_n "Installing NXP app .deb packages into $target_rfs"
+    fbprint_n "Installing NXP app and kernel-module .deb packages into $target_rfs"
     # The .deb glob must be expanded by a shell inside the chroot; running dpkg
     # directly via chroot would pass the literal '*.deb' to dpkg. Use bash -c so
     # /tmp/nxp_apps_deb/*.deb expands against the target rootfs filesystem.

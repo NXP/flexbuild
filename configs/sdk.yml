@@ -409,6 +409,13 @@ repo:
   wireless_regdb_tar:
     url: https://www.kernel.org/pub/software/network/wireless-regdb/wireless-regdb-2026.02.04.tar.xz
 
+  # Astral uv - standalone prebuilt aarch64 Python package/venv manager. The
+  # wheel bundles self-contained uv/uvx binaries (no pip, no PEP 668 warning).
+  # Version 0.11.6 aligns with the Yocto recipe (meta-imx-ml uv_0.11.6.bb).
+  uv_bin:
+    url: https://files.pythonhosted.org/packages/32/07/5a12944c31c3dda253632da7a363edddb869ed47839d4d92a2dc5f546c93/uv-0.11.6-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.musllinux_1_1_aarch64.whl
+    md5: f065ad32438f454ee82abdc6feecd773
+
 # eIQ AI/ML components
 # --------------------------------------------------------------------------------------
   tim_vx:

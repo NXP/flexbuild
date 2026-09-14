@@ -1,0 +1,10 @@
+Package: uv
+Version: 0.11.6
+Section: utils
+Priority: optional
+Architecture: arm64
+Maintainer: NXP <lauren.post@nxp.com>
+Description: uv - fast Python package and venv manager (standalone binary)
+ Astral uv, installed as self-contained aarch64 uv/uvx binaries extracted from
+ the official PyPI wheel. No pip and no PEP 668 externally-managed-environment
+ warning. Independent of the Ara-2 (DEV_ARA2) component.

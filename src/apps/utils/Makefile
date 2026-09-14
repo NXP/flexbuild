@@ -17,7 +17,8 @@ UTILS_MODULES := \
     imx_test \
     mcore_demo \
     wireless_regdb \
-    perf
+    perf \
+    uv
 
 # ============================================================================
 # Conditionally include enabled modules based on Kconfig
@@ -32,6 +33,7 @@ APPS_UTILS-$(CONFIG_UTILS_IMX_TEST) += imx_test
 APPS_UTILS-$(CONFIG_UTILS_MCORE_DEMO) += mcore_demo
 APPS_UTILS-$(CONFIG_UTILS_WIRELESS_REGDB) += wireless_regdb
 APPS_UTILS-$(CONFIG_UTILS_PERF) += perf
+APPS_UTILS-$(CONFIG_UTILS_UV) += uv
 
 # Create alias for backward compatibility
 APPS_UTILS := $(APPS_UTILS-y)

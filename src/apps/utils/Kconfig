@@ -58,4 +58,11 @@ config UTILS_PERF
     help
       This enables the 'perf' user-space tool for performance analysis.
 
+config UTILS_UV
+	bool "uv - Python package/venv manager (standalone binary)"
+	default y
+	help
+	  Astral uv, installed as a standalone aarch64 binary (no pip, no PEP 668
+	  externally-managed-environment warning). Independent of DEV_ARA2.
+
 endif # APP_UTILS

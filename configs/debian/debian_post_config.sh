@@ -136,13 +136,21 @@ install_files_to_rootfs() {
     grep -q '^QT_QUICK_BACKEND=' "$ROOTDIR"/etc/environment 2>/dev/null || \
         echo 'QT_QUICK_BACKEND=software' >> "$ROOTDIR"/etc/environment
 
-    # Wayland display environment. Keep these in /etc/environment (system-wide)
-    # rather than /root/.bashrc so they apply to all sessions, not just root's
-    # interactive bash.
-    grep -q '^DISPLAY=' "$ROOTDIR"/etc/environment 2>/dev/null || \
-        echo 'DISPLAY=:0' >> "$ROOTDIR"/etc/environment
-    grep -q '^WAYLAND_DISPLAY=' "$ROOTDIR"/etc/environment 2>/dev/null || \
-        echo 'WAYLAND_DISPLAY=wayland-0' >> "$ROOTDIR"/etc/environment
+    # Wayland display environment.
+    #
+    # Do NOT put DISPLAY or WAYLAND_DISPLAY in /etc/environment: those values
+    # are imported (via pam_env) into the weston system service's own process
+    # environment. Weston's backend auto-detection then sees WAYLAND_DISPLAY
+    # (selects the nested wayland backend) or DISPLAY (selects the x11 backend)
+    # and tries to load wayland-backend.so / x11-backend.so, which are not
+    # shipped in this image (only drm-backend.so is). The result is
+    # "failed to create compositor backend" and weston never starts.
+    #
+    # Instead export WAYLAND_DISPLAY for interactive login sessions only, via a
+    # profile.d snippet, and only when the compositor's global socket actually
+    # exists. This matches the Yocto meta-freescale weston-init behaviour.
+    install -D -m 644 "$FBDIR"/src/system/weston/weston-socket.sh \
+        "$ROOTDIR"/etc/profile.d/weston-socket.sh
 
     # Other system settings
     grep -q '^/usr/lib$' "$ROOTDIR"/etc/ld.so.conf.d/01-sdk.conf 2>/dev/null || \

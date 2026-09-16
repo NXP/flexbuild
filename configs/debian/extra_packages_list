@@ -1036,6 +1036,13 @@ imx_runtime_tools=(
     # Wayland utilities (weston compiled from source; tools below are not)
     wayland-utils
 
+    # Xwayland server: lets X11 clients (e.g. xterm) run under the
+    # source-built weston compositor via its xwayland module. xterm needs
+    # this plus the libX* client libs listed in imx_runtime_libs.
+    xwayland
+    xfonts-base
+
+
     # System / admin tools
     bridge-utils
     wpasupplicant

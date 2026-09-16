@@ -40,7 +40,6 @@ install_files_to_rootfs() {
     install -D -m 644 "$FBDIR"/src/system/blacklist.conf        "$ROOTDIR"/etc/modprobe.d/blacklist.conf
     install -D -m 644 "$FBDIR"/src/system/ts.conf               "$ROOTDIR"/etc/ts.conf.bak
     install -D -m 755 "$FBDIR"/src/system/board_id.sh           "$ROOTDIR"/usr/bin/board_id.sh
-    install -D -m 755 "$FBDIR"/src/system/enable_swap           "$ROOTDIR"/usr/bin/enable_swap
     install -D -m 644 "$FBDIR"/src/system/80-wired.network      "$ROOTDIR"/usr/lib/systemd/network/80-wired.network
     install -D -m 755 "$FBDIR"/src/system/debian-post-install-pkg "$ROOTDIR"/usr/bin/
     install -D -m 644 "$FBDIR"/src/system/51-bluez-imx.conf       "$ROOTDIR"/usr/share/wireplumber/wireplumber.conf.d/

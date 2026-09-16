@@ -1,0 +1,25 @@
+#!/bin/sh
+# prerm for imx-nxp-ara2
+#
+# On package removal, stop the device-driven Ara-2 units so no stale
+# ara2-device.target / rt-sdk-ara2.service keeps running after the payload and
+# udev rule are gone. Best-effort only: the service is normally driven by
+# ara2_udev_handler.sh and may already be inactive.
+
+set -e
+
+case "$1" in
+    remove|deconfigure)
+        if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+            systemctl stop rt-sdk-ara2.service || true
+            systemctl stop ara2-device.target || true
+        fi
+        ;;
+
+    upgrade|failed-upgrade)
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

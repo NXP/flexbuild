@@ -32,18 +32,21 @@ imx_nxp_ara2:
 	$(call fbprint_b,"imx_nxp_ara2")
 	$(call pkg_prepare_build,imx_nxp_ara2)
 	cd $(imx_nxp_ara2_S)
+	# Patch the payload install.sh UIODMA step. In flexbuild the uiodma kernel
+	# module is built and packaged separately by the uiodma-module .deb and
+	# installed under /lib/modules/<kernel>/extra; the payload's own
+	# driver/uiodma.ko is not shipped. The stock install.sh reads
+	# /usr/share/rt-sdk-ara240/driver/uiodma.ko for its vermagic check, gets an
+	# empty value, and can exit 1 (Mismatch) before writing .postinstall-done,
+	# which leaves the RT-SDK Ara-2 service unstarted. The patch keeps the
+	# uiodma.ko location unchanged and instead confirms the driver via modinfo.
+	$(call patch_apply,imx_nxp_ara2,apps/ml)
+	# Preserve symlinks with cp -a: the payload ships a versioned tree
+	# usr/share/rt-sdk-ara240_<ver> plus a usr/share/rt-sdk-ara240 -> versioned
+	# dir symlink, which the udev handler path in 99-ara2.rules
+	# (/usr/share/rt-sdk-ara240/scripts/ara2_udev_handler.sh) depends on.
 	cp -af usr $(imx_nxp_ara2_PKGROOT)/
 	cp -af etc $(imx_nxp_ara2_PKGROOT)/
-	# Statically enable the RT-SDK Ara-2 service (equivalent of
-	# "systemctl enable rt-sdk-ara2.service"): create the multi-user.target.wants
-	# symlink directly, since systemctl cannot run in this cross-build. Without
-	# this the service does not auto-start on boot and dependents (e.g. the
-	# eiq-aaf-connector service, After=rt-sdk-ara2.service) never come up.
-	if [ -f $(imx_nxp_ara2_PKGROOT)/etc/systemd/system/rt-sdk-ara2.service ]; then \
-		mkdir -p $(imx_nxp_ara2_PKGROOT)/etc/systemd/system/multi-user.target.wants ; \
-		ln -sf /etc/systemd/system/rt-sdk-ara2.service \
-			$(imx_nxp_ara2_PKGROOT)/etc/systemd/system/multi-user.target.wants/rt-sdk-ara2.service ; \
-	fi
 	$(call fbprint_d,"imx_nxp_ara2")
 
 # Package the built runtime into a Debian .deb using the control dir under

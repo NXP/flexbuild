@@ -1,0 +1,45 @@
+#!/bin/sh
+# postinst for imx-nxp-ara2
+#
+# The RT-SDK Ara-2 activation is device-driven, not boot-driven. The payload
+# ships /etc/udev/rules.d/99-ara2.rules which runs ara2_udev_handler.sh on the
+# "add"/"remove" of an Ara-2 device (PCIe vendor 0x1e58 or USB idVendor 318d),
+# and that handler starts/stops ara2-device.target, which Wants the
+# rt-sdk-ara2.service. The service itself is intentionally left disabled
+# (preset: disabled); it must not be statically enabled in
+# multi-user.target.wants, otherwise it would start on every boot regardless of
+# whether an Ara-2 device is actually present (e.g. wrong on imx8mpevk, whose
+# kernel DTB disables the PCIe RC).
+#
+# This mirrors the Yocto imx-nxp-ara2 package behavior. On a freshly flashed
+# image the boot-time systemd-udev-trigger replays the coldplug "add" events, so
+# no explicit trigger is needed there. However, when this .deb is installed onto
+# an already-running system, the new rule will not fire for a device that is
+# already enumerated until udev is reloaded and coldplug is replayed. Do that
+# here so the connector comes up without requiring a reboot.
+
+set -e
+
+case "$1" in
+    configure)
+        # Reload systemd unit definitions for the newly installed units.
+        if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+            systemctl daemon-reload || true
+        fi
+
+        # Reload udev rules and replay coldplug for the Ara-2 subsystems so an
+        # already-present device triggers ara2_udev_handler.sh immediately.
+        if command -v udevadm >/dev/null 2>&1; then
+            udevadm control --reload-rules || true
+            udevadm trigger --subsystem-match=pci --action=add || true
+            udevadm trigger --subsystem-match=usb --action=add || true
+        fi
+        ;;
+
+    abort-upgrade|abort-remove|abort-deconfigure)
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

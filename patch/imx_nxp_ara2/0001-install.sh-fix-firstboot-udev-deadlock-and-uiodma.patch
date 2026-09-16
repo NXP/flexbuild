@@ -1,0 +1,118 @@
+Subject: [PATCH] fix Ara-2 first-boot: resize_disk_max udev deadlock and uiodma
+
+Two independent first-boot failures in the RT-SDK Ara-2 firstboot path, both of
+which prevent .postinstall-done from being written so ara2_udev_handler.sh
+keeps re-running the failing firstboot path and rt-sdk-ara2 never starts.
+
+1) usr/bin/resize_disk_max udev self-deadlock. install.sh is launched from the
+   Ara-2 udev rule (RUN+= in 99-ara2.rules), i.e. it runs INSIDE a udev worker,
+   and its first step calls resize_disk_max. That script uses "partprobe", which
+   is linked against libudev and waits for the udev event queue to drain after
+   re-reading the partition table. The queue can never drain while this worker
+   is running, so partprobe blocks and the worker is killed on timeout (about
+   3 min) before the stamp is written. On udev 259 the settle has a soft timeout
+   and returns, masking the bug; on udev 257 the worker is killed and auto-start
+   fails. Fix: re-read the partition table via ioctl only using "partx -u"
+   (falling back to "blockdev --rereadpt"), which never waits on udev.
+
+2) install.sh uiodma.ko detection. In flexbuild the uiodma kernel module is
+   built and packaged separately by the uiodma-module .deb under
+   /lib/modules/<kernel>/extra; the payload does not ship driver/uiodma.ko. The
+   stock install.sh unconditionally reads /usr/share/rt-sdk-ara240/driver/
+   uiodma.ko for a vermagic check, gets an empty string when absent, compares it
+   against the running kernel, hits "Mismatch" and exits 1 under set -e. Fix:
+   refresh module deps with depmod and confirm availability via "modinfo uiodma";
+   keep the legacy payload-driver install only as a fallback.
+
+3) install.sh enable_swap udev seccomp EPERM. enable_swap writes the /swapfile
+   fstab entry and then calls swapon(2). When install.sh runs inside the
+   systemd-udevd worker (launched by the Ara-2 99-ara2.rules RUN+= rule),
+   swapon(2)/swapoff(2) are blocked by the udevd seccomp SystemCallFilter and
+   fail with EPERM even with CAP_SYS_ADMIN, which aborts firstboot under set -e.
+   Fix: do not let enable_swap abort firstboot; then delegate activation to PID 1
+   (outside the udev seccomp sandbox) by restarting swap.target, which picks up
+   the <swapfile>.swap unit generated from the fstab entry just written.
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+--- a/usr/bin/resize_disk_max	2026-09-15 10:09:52.222660643 +0900
++++ b/usr/bin/resize_disk_max	2026-09-15 10:09:52.238660553 +0900
+@@ -33,8 +33,16 @@
+ w
+ EOF
+ 
+-echo "Informing kernel of partition changes..."
+-partprobe $DEVICE
++# Re-read the partition table via ioctl only. The stock "partprobe" is linked
++# against libudev and waits for the udev event queue to drain (a udev sync).
++# When this script runs from install.sh, which is launched by the Ara-2 udev
++# rule (RUN+= in 99-ara2.rules) inside a udev worker, that queue can never
++# drain, partprobe blocks, and the worker is killed on timeout (auto-start
++# never completes on some udev versions, e.g. udev 257). "partx -u" (with a
++# "blockdev --rereadpt" fallback) re-reads the table via ioctl and never waits
++# on udev.
++echo "Informing kernel of partition changes (partx -u, no udev settle)..."
++partx -u "$DEVICE" 2>/dev/null || blockdev --rereadpt "$DEVICE" 2>/dev/null || true
+ 
+ sync
+ 
+--- a/usr/share/rt-sdk-ara240_2.1.1/install.sh	2026-09-15 10:09:52.224660632 +0900
++++ b/usr/share/rt-sdk-ara240_2.1.1/install.sh	2026-09-15 10:09:52.251660479 +0900
+@@ -178,7 +178,17 @@
+ section "Configuring swap memory"
+ info "Enabling ${SWAP_SIZE}GB of swap memory"
+ if command -v enable_swap >/dev/null 2>&1; then
+-	enable_swap $SWAP_SIZE
++	# enable_swap writes the /swapfile fstab entry and tries swapon(2). When
++	# install.sh runs inside the systemd-udevd worker (launched by the Ara-2
++	# 99-ara2.rules RUN+= rule), swapon(2)/swapoff(2) are blocked by the udevd
++	# seccomp SystemCallFilter and fail with EPERM even with CAP_SYS_ADMIN.
++	# Do not let that abort firstboot under set -e; then delegate activation to
++	# PID 1 (outside the udev seccomp sandbox) by restarting swap.target, which
++	# picks up the <swapfile>.swap unit generated from the fstab entry just
++	# written. An interactive root run of enable_swap still activates directly.
++	enable_swap $SWAP_SIZE || true
++	systemctl daemon-reload || true
++	systemctl restart swap.target || true
+ 	echo
+ 	success "Swap memory enabled (${SWAP_SIZE}GB)"
+ else
+@@ -215,14 +215,20 @@
+ section "UIODMA Driver Installation"
+ 
+ kernel=$(uname -r)
+-vermagic=$(modinfo -F vermagic /usr/share/rt-sdk-ara240/driver/uiodma.ko | awk '{print $1}')
+-driver_file=/lib/modules/$kernel/extra
++# flexbuild: uiodma shipped by uiodma-module package
++# In flexbuild the uiodma kernel module is built and packaged separately by the
++# uiodma-module .deb and installed under /lib/modules/<kernel>/extra. Keep that
++# location unchanged: refresh module dependencies and confirm the driver is
++# available via modinfo instead of moving a payload-shipped driver/uiodma.ko
++# (which does not exist in this integration).
++depmod -a "$kernel" || true
+ 
+ if modinfo uiodma &>/dev/null; then
+-  warning "Driver is already present. Skipping installation."
+-else
+-  info "Installting Driver..."
+-  
++  success "uiodma driver present (provided by uiodma-module package)"
++elif [ -f /usr/share/rt-sdk-ara240/driver/uiodma.ko ]; then
++  # Fallback: a driver was shipped inside the payload; install it as before.
++  info "Installing Driver from payload..."
++  vermagic=$(modinfo -F vermagic /usr/share/rt-sdk-ara240/driver/uiodma.ko | awk '{print $1}')
+   if [ "$vermagic" = "$kernel" ]; then
+     mkdir -p /lib/modules/$kernel/extra
+     mv -v /usr/share/rt-sdk-ara240/driver/uiodma.ko /lib/modules/$kernel/extra
+@@ -235,7 +241,10 @@
+     info "   Recompile the module for $kernel version."
+     exit 1
+   fi
+-
++else
++  error "uiodma driver not found: neither loadable via modinfo nor present in payload"
++  info "   Ensure the uiodma-module package is installed for kernel $kernel."
++  exit 1
+ fi
+ 
+ # 7) Create .postinstall-done so the service do not trigger it.

@@ -198,11 +198,26 @@ merge_apps() {
         rm -rf "$target_rfs" || { fbprint_e "failed to remove $target_rfs"; exit 1; }
     fi
 
-    # Integrate the runtime rootfs into the target rootfs using hard links.
-    # cp -al copies the directory tree while hard-linking regular files, so the
-    # target shares data blocks with the runtime rootfs (fast, space efficient).
-    fbprint_n "Integrating runtime rootfs into $target_rfs via cp -al"
-    cp -al "$runtime_rfs" "$target_rfs" || { fbprint_e "cp -al failed"; exit 1; }
+    # Integrate the runtime rootfs into the target rootfs as an INDEPENDENT copy.
+    #
+    # Do NOT use "cp -al" (hard links) here. With hard links every regular file
+    # in the target rootfs shares its inode with the runtime rootfs, so any
+    # in-place, truncating write on the target (e.g. distroplatcfg's
+    # "echo ... > /etc/hostname", the weston.ini "> $ini" rewrite, or
+    # "echo ... >> /etc/hosts") would silently mutate the runtime rootfs as
+    # well. The runtime rootfs is the reusable base for every board build, so
+    # that pollution then leaks into all subsequent boards (stale hostname,
+    # accumulated /etc/hosts entries, wrong weston.ini xwayland setting, etc.).
+    #
+    # "cp -a --reflink=auto" gives each target file its own inode: it uses fast
+    # copy-on-write clones on filesystems that support them (btrfs/xfs) and
+    # falls back to a full byte copy elsewhere (ext4), keeping the target fully
+    # decoupled from the runtime base.
+    fbprint_n "Integrating runtime rootfs into $target_rfs (independent copy)"
+    cp -a --reflink=auto "$runtime_rfs/." "$target_rfs/" 2>/dev/null || \
+        cp -a "$runtime_rfs/." "$target_rfs/" || \
+        { fbprint_e "copying runtime rootfs failed"; exit 1; }
+
 
     # Ensure arm64 binaries in the target rootfs can run under binfmt_misc via
     # qemu-user-static during package configuration inside the chroot.

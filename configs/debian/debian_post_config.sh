@@ -42,6 +42,8 @@ install_files_to_rootfs() {
     install -D -m 755 "$FBDIR"/src/system/board_id.sh           "$ROOTDIR"/usr/bin/board_id.sh
     install -D -m 644 "$FBDIR"/src/system/80-wired.network      "$ROOTDIR"/usr/lib/systemd/network/80-wired.network
     install -D -m 755 "$FBDIR"/src/system/debian-post-install-pkg "$ROOTDIR"/usr/bin/
+    install -D -m 755 "$FBDIR"/src/system/chromium-webgl          "$ROOTDIR"/usr/bin/
+    install -D -m 755 "$FBDIR"/src/system/auto_dhcp.sh            "$ROOTDIR"/usr/bin/
     install -D -m 644 "$FBDIR"/src/system/51-bluez-imx.conf       "$ROOTDIR"/usr/share/wireplumber/wireplumber.conf.d/
     install -D -m 644 "$FBDIR"/src/system/80-disable-logind.conf  "$ROOTDIR"/usr/share/wireplumber/wireplumber.conf.d/
     install -D -m 644 "$FBDIR"/configs/debian/extra_packages_list "$ROOTDIR"/etc/
@@ -128,6 +130,16 @@ install_files_to_rootfs() {
         echo "PermitRootLogin yes" >> "$ROOTDIR"/etc/ssh/sshd_config
     grep -q '^PermitEmptyPasswords' "$ROOTDIR"/etc/ssh/sshd_config 2>/dev/null || \
         echo "PermitEmptyPasswords yes" >> "$ROOTDIR"/etc/ssh/sshd_config
+
+    # Do not accept the client's forwarded locale variables. Debian's default
+    # sshd_config ships "AcceptEnv LANG LC_*", so an interactive SSH login
+    # imports the caller's LANG/LC_* into the session. If the client forwards a
+    # locale that is not generated in this rootfs (only en_US.UTF-8 and C.UTF-8
+    # exist, see the locale-gen step below), locale-aware clients such as the
+    # xterm splash used by the *_edge_studio launchers fail to initialize the
+    # locale and abort with "fatal IO error 11". Disabling AcceptEnv keeps the
+    # session on the rootfs default locale for every SSH-launched app.
+    sed -i -e 's/^\([[:space:]]*AcceptEnv[[:space:]].*\)/#\1/' "$ROOTDIR"/etc/ssh/sshd_config
 
     # systemd service symlinks
     ln -sf /lib/systemd/system/boot.mount \

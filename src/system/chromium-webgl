@@ -1,0 +1,40 @@
+#!/bin/sh
+# Chromium launcher for i.MX8MP (Vivante GC7000UL) on Weston/Wayland with hardware WebGL2.
+#
+# WebGL2: this build only allows the ANGLE backend, so we must use ANGLE + GLES. The plain
+# egl/gles2 path is rejected by gl_factory and kills the GPU process (WebGL2 disabled).
+# Verified renderer: ANGLE (Vivante Corporation, Vivante GC7000UL, OpenGL ES 3.1).
+# Never enable Vulkan (no driver on i.MX8MP, incompatible with wayland ozone -> GPU exit 2).
+#
+# Flicker: set env ANTIFLICKER to pick a mitigation level, e.g.
+#   ANTIFLICKER=0  none (hardware overlays on)
+#   ANTIFLICKER=1  disable hw overlay promotion (default)
+#   ANTIFLICKER=2  level 1 + disable partial raster / image animations color mgmt
+#   ANTIFLICKER=3  disable GPU compositing entirely (most stable; only page-compositing on CPU)
+#   ANTIFLICKER=4  keep GPU compositing, only disable delegated/overlay path (try for best perf)
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/0}
+export WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-0}
+: ${ANTIFLICKER:=3}
+
+GL="--use-gl=angle --use-angle=gles-egl --disable-features=Vulkan"
+EXTRA=""
+case "$ANTIFLICKER" in
+  0) ;;
+  1) EXTRA="--enable-hardware-overlays=" ;;
+  2) EXTRA="--enable-hardware-overlays= --disable-gpu-driver-bug-workarounds --disable-features=Vulkan,UseMultipleOverlays" ;;
+  3) EXTRA="--enable-hardware-overlays= --disable-gpu-compositing" ;;
+  4) EXTRA="--enable-hardware-overlays= --disable-features=Vulkan,DelegatedCompositing,UseMultipleOverlays,CanSkipRenderPassOverlay" ;;
+esac
+
+SANDBOX=""
+# Running as root requires --no-sandbox, which normally triggers the yellow
+# "You are using an unsupported command-line flag: --no-sandbox" info bar.
+# --test-type suppresses that warning bar without changing behavior.
+[ "$(id -u)" = 0 ] && SANDBOX="--no-sandbox --test-type"
+
+exec /usr/lib/chromium/chromium \
+  --ozone-platform=wayland \
+  --password-store=basic \
+  $GL $EXTRA $SANDBOX \
+  --flag-switches-begin --flag-switches-end \
+  "$@"

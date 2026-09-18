@@ -1,0 +1,79 @@
+From: Andy Tang <andy.tang@nxp.com>
+Subject: [PATCH] launch: use Wayland weston-terminal splash instead of xterm
+
+The original launcher wrapped the loading splash in an X11 xterm
+(DISPLAY=:0) and polled with xdotool. On a Weston/Wayland desktop the
+X11 xterm has to come up through XWayland, which is slow to appear (or
+never shows), so clicking the icon on the Weston desktop leaves the user
+with no visible window for a long time.
+
+Replace the X11 xterm with the Wayland-native weston-terminal so the
+loading window pops up immediately on the Weston desktop, then have that
+terminal unset QT_QUICK_BACKEND and run the real run_vlm_edge_studio.
+The xdotool polling and background job control are no longer needed.
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+--- a/scripts/launch_vlm_edge_studio.sh
++++ b/scripts/launch_vlm_edge_studio.sh
+@@ -3,25 +3,38 @@
+ # Copyright 2026 NXP
+ # SPDX-License-Identifier: BSD-3-Clause 
+ 
+-export DISPLAY=:0
++# Run natively on Wayland/Weston. Make sure we talk to the running Weston
++# compositor instead of relying on an X11 DISPLAY (which would drag in the
++# slow-to-start XWayland xterm path).
++export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/0}"
++export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-1}"
+ 
+-xterm \
+-  -bg "#0000CD" \
+-  -fg "#FFD700" \
+-  -cr "#FFFF00" \
+-  -geometry 100x20 \
+-  -title "VLM Edge Studio" \
+-  -e bash -c "
+-    echo '=======================================================';
+-    echo '      VLM Edge Studio is loading, please wait...';
+-    echo '=======================================================';
+-    echo 'Remember to set date/time to download models.';
+-    echo ''; date; echo '';
+-    run_vlm_edge_studio &
+-    APP_PID=\$!;
+-    while ! xdotool search --name 'VLM Edge Studio' 2>/dev/null | grep -qv \$\$; do
+-      sleep 0.5;
+-    done;
+-    exit 0
+-  " &
+-wait
+\ No newline at end of file
++# vlm_edge_studio expects the default Qt Quick backend.
++unset QT_QUICK_BACKEND
++
++# weston-terminal has no "-e command" option; it runs the program given by
++# --shell instead of the login shell. Generate a small splash script that
++# prints the loading banner and then execs the real launcher.
++SPLASH_SCRIPT="$(mktemp /tmp/vlm_edge_studio_splash.XXXXXX.sh)"
++cat > "${SPLASH_SCRIPT}" <<'EOF'
++#!/bin/bash
++echo '======================================================='
++echo '      VLM Edge Studio is loading, please wait...'
++echo '======================================================='
++echo 'Remember to set date/time to download models.'
++echo ''
++date
++echo ''
++# exec so the terminal window closes together with the application.
++exec run_vlm_edge_studio
++EOF
++chmod +x "${SPLASH_SCRIPT}"
++
++cleanup() {
++  rm -f "${SPLASH_SCRIPT}"
++}
++trap cleanup EXIT
++
++# Launch the Wayland-native terminal so the loading window shows up on the
++# Weston desktop right away.
++weston-terminal --maximized --shell="${SPLASH_SCRIPT}"

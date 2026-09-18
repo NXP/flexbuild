@@ -525,6 +525,7 @@ nxp_imx_common=(
     ssat
     tflite
     tsntool
+    uv
     vulkan-headers
     wayland-protocols
     wireless-regdb
@@ -573,7 +574,6 @@ nxp_imx_imx8mp=(
     imx-gpu-g2d-imx8m
     imx-gst-plugin-imx8mp
     imx-isp-imx8mp
-    imx-nxp-ara2
     imx-smart-fitness
     imx-smart-kitchen
     imx-smw-imx8mp
@@ -658,7 +658,6 @@ nxp_imx_imx95=(
     imx-dpu-g2d-imx95
     imx-g2d-samples-imx95
     imx-gst-plugin-imx95
-    imx-nxp-ara2
     imx-secure-enclave-imx95
     imx-smw-imx95
     libcamera-imx95
@@ -671,6 +670,26 @@ nxp_imx_imx95=(
     sof-zephyr-imx95
     tflite-neutron-delegate-imx95
     weston-imx95
+)
+
+
+# ---------------------------------------------------------------------------
+# nxp_imx_ara2: additional NXP-provided .deb packages for the Ara-2 component.
+# Extracted from build_lsdk2612/apps/apps_debian_imx95-15x15-frdm/ - these are
+# the packages present on the Ara-2 (FRDM) image that are NOT part of the base
+# nxp_imx_common + nxp_imx_imx95 set. imx-nxp-ara2 was removed from
+# nxp_imx_imx95 above because it belongs to this Ara-2 component. To build the
+# Ara-2 image, combine the base machine set with this array, e.g.:
+#   PKGS=("${nxp_imx_common[@]}" "${nxp_imx_imx95[@]}" "${nxp_imx_ara2[@]}")
+# ---------------------------------------------------------------------------
+nxp_imx_ara2=(
+    ara2-vision-examples
+    eiq-aaf-connector
+    gstreamer-plugins-ara240
+    imx-nxp-ara2
+    llm-edge-studio
+    optimum-ara
+    vlm-edge-studio
 )
 
 

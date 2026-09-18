@@ -93,16 +93,18 @@ write_weston_ini() {
     #   share   : screen-share backend, "drm" (default) or "rdp" (imx8qm)
     #   gopoint : gopoint launcher present ("on"), absent ("off") or commented
     #             out ("comment")
-    local g2d gbm modules share gopoint
+    #   chromium: chromium launcher present ("on"), absent ("off") or commented
+    #             out ("comment")
+    local g2d gbm modules share gopoint chromium
     case "$family" in
-        imx8mm) g2d=on;  gbm=comment; modules=on;  share=drm; gopoint=on ;;
-        imx8mp) g2d=on;  gbm=on;      modules=off; share=drm; gopoint=on ;;
-        imx8qm) g2d=off; gbm=none;    modules=on;  share=rdp; gopoint=on ;;
-        imx91)  g2d=off; gbm=comment; modules=off; share=drm; gopoint=off ;;
-        imx93)  g2d=on;  gbm=on;      modules=on;  share=drm; gopoint=on ;;
-        imx95)  g2d=on;  gbm=none;    modules=on;  share=drm; gopoint=on ;;
-        ls1028) g2d=off; gbm=on;      modules=off; share=drm; gopoint=comment ;;
-        *)      g2d=off; gbm=none;    modules=off; share=drm; gopoint=off ;;
+        imx8mm) g2d=on;  gbm=comment; modules=on;  share=drm; gopoint=on;      chromium=on ;;
+        imx8mp) g2d=on;  gbm=on;      modules=off; share=drm; gopoint=on;      chromium=on ;;
+        imx8qm) g2d=off; gbm=none;    modules=on;  share=rdp; gopoint=on;      chromium=on ;;
+        imx91)  g2d=off; gbm=comment; modules=off; share=drm; gopoint=off;     chromium=off ;;
+        imx93)  g2d=on;  gbm=on;      modules=on;  share=drm; gopoint=on;      chromium=on ;;
+        imx95)  g2d=on;  gbm=none;    modules=on;  share=drm; gopoint=on;      chromium=on ;;
+        ls1028) g2d=off; gbm=on;      modules=off; share=drm; gopoint=comment; chromium=comment ;;
+        *)      g2d=off; gbm=none;    modules=off; share=drm; gopoint=off;     chromium=off ;;
     esac
 
     # Resolve the injected lines
@@ -133,6 +135,15 @@ write_weston_ini() {
     fi
 
     log "Generating $ini for board family: $family"
+
+    # Write to a fresh temp file and atomically move it into place. This is
+    # important because the target rootfs may still share this file's inode
+    # with the reusable runtime rootfs (e.g. when integrated via hard links);
+    # a plain "} > $ini" would truncate/rewrite the shared inode and corrupt
+    # the runtime base. Writing a new file + mv gives $ini its own inode and
+    # leaves any other link untouched.
+    local ini_tmp
+    ini_tmp="$(mktemp "${ini}.XXXXXX")"
 
     {
         echo "[core]"
@@ -175,6 +186,20 @@ write_weston_ini() {
         echo "$share_line"
         echo "#start-on-startup=true"
         echo ""
+        case "$chromium" in
+            on)
+                echo "[launcher]"
+                echo "icon=/usr/share/icons/hicolor/24x24/apps/chromium.png"
+                echo "path=/usr/bin/chromium-webgl"
+                echo ""
+                ;;
+            comment)
+                echo "#[launcher]"
+                echo "#icon=/usr/share/icons/hicolor/24x24/apps/chromium.png"
+                echo "#path=/usr/bin/chromium-webgl"
+                echo ""
+                ;;
+        esac
         case "$gopoint" in
             on)
                 echo "[launcher]"
@@ -192,7 +217,13 @@ write_weston_ini() {
         echo "[launcher]"
         echo "icon=/usr/share/weston/terminal.png"
         echo "path=/usr/bin/weston-terminal"
-    } > "$ini"
+    } > "$ini_tmp"
+
+    # Atomically replace $ini. "mv -f" unlinks the old $ini (dropping it from
+    # any shared hard-link set) and puts our new independent file in its place,
+    # preserving the original mode.
+    chmod --reference="$ini" "$ini_tmp" 2>/dev/null || chmod 0644 "$ini_tmp"
+    mv -f "$ini_tmp" "$ini"
 }
 
 # ---------------------------------------------------------------------------
@@ -248,14 +279,6 @@ board_specific_setup() {
             ;;
     esac
 
-    # Configure chromium to use the wayland ozone platform when it is installed
-    if [ -f /usr/share/applications/chromium.desktop ]; then
-        sed -i 's|^Exec=.*|Exec=/usr/lib/chromium/chromium --ozone-platform=wayland --password-store=basic %U|' \
-            /usr/share/applications/chromium.desktop
-    fi
-
-
-    # disable speed up firmware loading since ap1302 firmware is slow
     #if [ -f /usr/lib/udev/rules.d/50-firmware.rules ]; then
     #    safe_run sed -i 's/^SUBSYSTEM/#SUBSYSTEM/' /usr/lib/udev/rules.d/50-firmware.rules
     #fi
@@ -264,7 +287,17 @@ board_specific_setup() {
     # not available inside a host build chroot (no running systemd), so it would
     # fail there. Writing the file works in both chroot and native modes and is
     # picked up by systemd on the next boot.
-    echo "${board_id}" > /etc/hostname
+    #
+    # Write via a temp file + mv rather than a plain "> /etc/hostname". The
+    # target rootfs may still share this file's inode with the reusable runtime
+    # rootfs (integrated via hard links), and a truncating redirect would mutate
+    # the shared inode, polluting the runtime base and every subsequent board
+    # built from it. "mv -f" gives /etc/hostname its own inode.
+    _hostname_tmp="$(mktemp /etc/hostname.XXXXXX)"
+    echo "${board_id}" > "$_hostname_tmp"
+    chmod --reference=/etc/hostname "$_hostname_tmp" 2>/dev/null || chmod 0644 "$_hostname_tmp"
+    mv -f "$_hostname_tmp" /etc/hostname
+
     # Map the hostname to 127.0.0.1 in /etc/hosts, but keep exactly one such
     # board entry. The script may run repeatedly against the same rootfs with a
     # different board_id (e.g. a base rootfs upgraded/re-flashed for another
@@ -272,10 +305,23 @@ board_specific_setup() {
     # duplicate, so each distinct board_id would append yet another line and
     # they would accumulate. First delete every 127.0.0.1 line that is not the
     # canonical "127.0.0.1 localhost" entry, then append the current board_id.
+    #
+    # Build the new /etc/hosts in a temp file and mv it into place. Both the
+    # earlier "sed -i" and an ">>" append would otherwise operate on an inode
+    # potentially still shared with the runtime rootfs (via hard links), so the
+    # board entries would leak into and accumulate in the runtime base. Using a
+    # temp file + mv guarantees /etc/hosts is an independent inode.
     if [ -f /etc/hosts ]; then
-        sed -i -E '/^127\.0\.0\.1[[:space:]]+localhost([[:space:]]|$)/!{/^127\.0\.0\.1[[:space:]]/d}' /etc/hosts
+        _hosts_tmp="$(mktemp /etc/hosts.XXXXXX)"
+        # Drop every 127.0.0.1 line except the canonical localhost entry.
+        sed -E '/^127\.0\.0\.1[[:space:]]+localhost([[:space:]]|$)/!{/^127\.0\.0\.1[[:space:]]/d}' \
+            /etc/hosts > "$_hosts_tmp"
+        echo "127.0.0.1       ${board_id}" >> "$_hosts_tmp"
+        chmod --reference=/etc/hosts "$_hosts_tmp" 2>/dev/null || chmod 0644 "$_hosts_tmp"
+        mv -f "$_hosts_tmp" /etc/hosts
+    else
+        echo "127.0.0.1       ${board_id}" > /etc/hosts
     fi
-    echo "127.0.0.1       ${board_id}" >> /etc/hosts
 
 
     ### network config

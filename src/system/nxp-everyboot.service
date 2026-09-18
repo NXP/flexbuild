@@ -1,0 +1,12 @@
+[Unit]
+Description=NXP every boot setup (runs on every boot)
+After=local-fs.target network.target
+Wants=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/nxp-everyboot.sh
+
+[Install]
+WantedBy=multi-user.target

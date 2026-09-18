@@ -1,0 +1,14 @@
+[Unit]
+Description=NXP first boot setup (runs once on the first boot)
+# Only run until the sentinel file is created by the script.
+ConditionPathExists=!/var/lib/nxp/firstboot.done
+After=local-fs.target network.target
+Wants=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/nxp-firstboot.sh
+
+[Install]
+WantedBy=multi-user.target

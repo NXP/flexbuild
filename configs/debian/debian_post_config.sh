@@ -46,6 +46,25 @@ install_files_to_rootfs() {
     install -D -m 644 "$FBDIR"/src/system/80-disable-logind.conf  "$ROOTDIR"/usr/share/wireplumber/wireplumber.conf.d/
     install -D -m 644 "$FBDIR"/configs/debian/extra_packages_list "$ROOTDIR"/etc/
 
+    # First-boot (run once) and every-boot systemd services plus their scripts.
+    install -D -m 644 "$FBDIR"/src/system/nxp-firstboot.service "$ROOTDIR"/lib/systemd/system/nxp-firstboot.service
+    install -D -m 644 "$FBDIR"/src/system/nxp-everyboot.service "$ROOTDIR"/lib/systemd/system/nxp-everyboot.service
+    install -D -m 755 "$FBDIR"/src/system/nxp-firstboot.sh      "$ROOTDIR"/usr/bin/nxp-firstboot.sh
+    install -D -m 755 "$FBDIR"/src/system/nxp-everyboot.sh      "$ROOTDIR"/usr/bin/nxp-everyboot.sh
+    # Drop-in directories: any file placed under src/system/{firstboot,everyboot}.d
+    # is automatically installed into the rootfs and run by the dispatcher
+    # scripts above (lexical order). Just drop a new script into these source
+    # directories and it will be picked up here without editing this file.
+    mkdir -p "$ROOTDIR"/etc/nxp/firstboot.d "$ROOTDIR"/etc/nxp/everyboot.d
+    for f in "$FBDIR"/src/system/firstboot.d/*; do
+        [ -f "$f" ] || continue
+        install -D -m 755 "$f" "$ROOTDIR"/etc/nxp/firstboot.d/"$(basename "$f")"
+    done
+    for f in "$FBDIR"/src/system/everyboot.d/*; do
+        [ -f "$f" ] || continue
+        install -D -m 755 "$f" "$ROOTDIR"/etc/nxp/everyboot.d/"$(basename "$f")"
+    done
+
     # Default hostname; native mode later overrides it with the detected
     # board id via hostnamectl in board_specific_setup (distroplatcfg).
     echo "localhost" > "$ROOTDIR"/etc/hostname
@@ -113,6 +132,12 @@ install_files_to_rootfs() {
     # systemd service symlinks
     ln -sf /lib/systemd/system/boot.mount \
         "$ROOTDIR"/etc/systemd/system/local-fs.target.wants/boot.mount
+
+    # Enable first-boot and every-boot services (symlink into multi-user.target.wants)
+    ln -sf /lib/systemd/system/nxp-firstboot.service \
+        "$ROOTDIR"/etc/systemd/system/multi-user.target.wants/nxp-firstboot.service
+    ln -sf /lib/systemd/system/nxp-everyboot.service \
+        "$ROOTDIR"/etc/systemd/system/multi-user.target.wants/nxp-everyboot.service
 
     # Symlinks and firmware
     ln -sf /sbin/init "$ROOTDIR"/init

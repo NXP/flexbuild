@@ -10,7 +10,7 @@ generate_bootpartition_tarball() {
     local tiny_itb="$FBOUTDIR/images/${DISTRIB_VERSION}_poky_tiny_${SOCFAMILY}_arm64.itb"
     local bootpartname="boot_${SOCFAMILY}_arm64"
     local bootpartdir="$FBOUTDIR/images/$bootpartname"
-    local rootfs_cpio="$FBOUTDIR/images/rootfs_${DISTRIB_VERSION}_poky_tiny_arm64.cpio.gz"
+    local rootfs_cpio="$FBOUTDIR/images/rootfs_poky_tiny_arm64.cpio.gz"
     
     mkdir -p "$bootpartdir"
 

@@ -22,6 +22,7 @@
     UBOOT_CONFIG = "imx8mp_evk_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx8mpevk-sd-flash.bin"
     COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
+    DISK_BOOTLOADER_OFFSET = "32768"
 
 
 [imx8mpfrdm]
@@ -31,6 +32,7 @@
     UBOOT_CONFIG = "imx8mp_frdm_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx8mpfrdm-sd-flash.bin"
     COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
+    DISK_BOOTLOADER_OFFSET = "32768"
 
 
 [imx8qmmek]
@@ -50,6 +52,7 @@
     UBOOT_CONFIG = "imx91_11x11_evk_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx91evk-sd-flash.bin"
     COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
+    DISK_BOOTLOADER_OFFSET = "32768"
 
 
 [imx91frdm]
@@ -59,6 +62,7 @@
     UBOOT_CONFIG = "imx91_11x11_frdm_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx91frdm-sd-flash.bin"
     COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
+    DISK_BOOTLOADER_OFFSET = "32768"
 
 
 [imx91sfrdm]
@@ -68,6 +72,7 @@
     UBOOT_CONFIG = "imx91_11x11_frdm_imx91s_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx91sfrdm-sd-flash.bin"
     COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
+    DISK_BOOTLOADER_OFFSET = "32768"
 
 
 [imx93evk]
@@ -77,6 +82,7 @@
     UBOOT_CONFIG = "imx93_11x11_evk_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx93evk-sd-flash.bin"
     COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
+    DISK_BOOTLOADER_OFFSET = "32768"
 
 
 [imx93frdm]
@@ -86,6 +92,7 @@
     UBOOT_CONFIG = "imx93_11x11_frdm_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx93frdm-sd-flash.bin"
     COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
+    DISK_BOOTLOADER_OFFSET = "32768"
 
 
 [imx93wevk]
@@ -95,6 +102,7 @@
     UBOOT_CONFIG = "imx93w_evk_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx93wevk-sd-flash.bin"
     COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
+    DISK_BOOTLOADER_OFFSET = "32768"
 
 
 [imx93wfrdm]
@@ -104,6 +112,7 @@
     UBOOT_CONFIG = "imx93w_frdm_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx93wfrdm-sd-flash.bin"
     COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
+    DISK_BOOTLOADER_OFFSET = "32768"
 
 
 [imx95-15x15-evk]
@@ -113,6 +122,7 @@
     UBOOT_CONFIG = "imx95_15x15_evk_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx95-15x15-evk-sd-flash.bin"
     COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
+    DISK_BOOTLOADER_OFFSET = "32768"
 
 
 [imx95-15x15-frdm]
@@ -122,6 +132,7 @@
     UBOOT_CONFIG = "imx95_15x15_frdm_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx95-15x15-frdm-sd-flash.bin"
     COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
+    DISK_BOOTLOADER_OFFSET = "32768"
 
 
 [imx95-19x19-evk]
@@ -131,6 +142,7 @@
     UBOOT_CONFIG = "imx95_19x19_evk_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx95-19x19-evk-sd-flash.bin"
     COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
+    DISK_BOOTLOADER_OFFSET = "32768"
 
 
 [imx95-19x19-frdm-pro]
@@ -140,6 +152,7 @@
     UBOOT_CONFIG = "imx95_19x19_frdm_pro_defconfig"
     COMPOSITE_IMG1_FILE_sd = "images/imx95-19x19-frdm-pro-sd-flash.bin"
     COMPOSITE_IMG5_FILE_sd = "images/${DISTRIB_VERSION}_poky_tiny_IMX_arm64.itb"
+    DISK_BOOTLOADER_OFFSET = "32768"
 
 
 

@@ -11,7 +11,7 @@ source "${FBDIR}/include/console.sh"
 
 generate_linux_itb() {
     # Define paths for initrd and output ITB image
-    local initrdimg="$FBOUTDIR/images/rootfs_${DISTRIB_VERSION}_poky_tiny_arm64.cpio.gz"
+    local initrdimg="$FBOUTDIR/images/rootfs_poky_tiny_arm64.cpio.gz"
     local linux_itb="$FBOUTDIR/images/${DISTRIB_VERSION}_poky_tiny_${SOCFAMILY}_arm64.itb"
     local its_template="$FBDIR/configs/linux/linux_${ARCH}_${SOCFAMILY}.its"
 
@@ -25,7 +25,6 @@ generate_linux_itb() {
     # Prepare the ITS file by replacing placeholders with actual environment paths
     cp -f "$its_template" "$tmpits"
     sed -i "s|../../build|${FBOUTDIR}|g" "$tmpits"
-    sed -i "s/rootfs_poky_tiny_${ARCH}/rootfs_${DISTRIB_VERSION}_poky_tiny_arm64/" "$tmpits"
 
     # Generate the FIT image; mkimage will trigger set -e and exit if it fails
     mkimage -f "$tmpits" "$linux_itb" >/dev/null
@@ -118,12 +117,12 @@ check_http_request() {
 
 
 get_prebuilt_initrd() {
-    local tfile=rootfs_${DISTRIB_VERSION}_poky_tiny_arm64.cpio.gz
+    local tfile=rootfs_poky_tiny_arm64.cpio.gz
     if [ ! -f $FBOUTDIR/images/$tfile ]; then
-        [ $HOSTARCH = x86_64 ] && check_http_request $DISTRO_SVR_URL/$DISTRIB_VERSION/$tfile
+        [ $HOSTARCH = x86_64 ] && check_http_request $DISTRO_SVR_URL/$tfile
         rm -f /tmp/$tfile
         log_mute wget --no-check-certificate --tries=3 --timeout=100 --continue --progress=bar --no-verbose --show-progress \
-            $DISTRO_SVR_URL/$DISTRIB_VERSION/$tfile -O /tmp/$tfile
+            $DISTRO_SVR_URL/$tfile -O /tmp/$tfile
         mv /tmp/$tfile $FBOUTDIR/images/$tfile
     fi
 }

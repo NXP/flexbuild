@@ -683,6 +683,7 @@ nxp_imx_imx95=(
 #   PKGS=("${nxp_imx_common[@]}" "${nxp_imx_imx95[@]}" "${nxp_imx_ara2[@]}")
 # ---------------------------------------------------------------------------
 nxp_imx_ara2=(
+    uiodma-module
     ara2-vision-examples
     eiq-aaf-connector
     gstreamer-plugins-ara240

@@ -13,15 +13,29 @@
 	#address-cells = <1>;
 
 	images {
+		/*
+		 * Single kernel load/entry address 0x80480000 works for every i.MX
+		 * board in this ITS. i.MX SoCs use two DRAM base addresses:
+		 *   - i.MX8M family (imx8mm, imx8mp): DRAM base 0x40000000
+		 *   - i.MX8QM / i.MX9x / i.MX95     : DRAM base 0x80000000
+		 * 0x80480000 sits inside DRAM on BOTH families (the i.MX8M parts have
+		 * large DRAM that extends well past 0x80480000), and it does not
+		 * overlap any reserved-memory no-map region on any referenced dtb.
+		 * This was verified against every dtb (/memory range plus no-map
+		 * regions). Do NOT split into per-SoC kernel nodes: a second 34MB
+		 * kernel copy inflates the ITB past the ~62MB read window used by the
+		 * boot command (mmc read ... 0x1f000), truncating the FIT and causing
+		 * "Bad FIT kernel image format".
+		 */
 		kernel {
 			description = "ARM64 Linux kernel";
-			data = /incbin/("../../build/linux/kernel/arm64/IMX/Image.gz");
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/Image");
 			type = "kernel";
 			arch = "arm64";
 			os = "linux";
-			compression = "gzip";
-			load = <0x94280000>;
-			entry = <0x94280000>;
+			compression = "none";
+			load = <0x80480000>;
+			entry = <0x80480000>;
 		};
 
 		initrd {
@@ -109,6 +123,24 @@
 		imx93frdm-dtb {
 			description = "Flattened Device Tree blob";
 			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx93-11x11-frdm.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+		};
+		imx93wevk-dtb {
+			description = "Flattened Device Tree blob";
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx93w-evk.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			os = "linux";
+			compression = "none";
+			load = <0x90000000>;
+		};
+		imx93wfrdm-dtb {
+			description = "Flattened Device Tree blob";
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/imx93w-frdm.dtb");
 			type = "flat_dt";
 			arch = "arm64";
 			os = "linux";
@@ -206,6 +238,18 @@
 			description = "Boot Linux kernel";
 			kernel = "kernel";
 			fdt = "imx93frdm-dtb";
+			ramdisk = "initrd";
+		};
+		imx93wevk {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx93wevk-dtb";
+			ramdisk = "initrd";
+		};
+		imx93wfrdm {
+			description = "Boot Linux kernel";
+			kernel = "kernel";
+			fdt = "imx93wfrdm-dtb";
 			ramdisk = "initrd";
 		};
 		imx95-15x15-evk {

@@ -32,6 +32,9 @@ base_pkgs=(
     # Security / credentials
     ca-certificates sudo keyutils
 
+    # Encryption / signing (GnuPG)
+    gpg
+
     # Localization
     locales
 
@@ -334,10 +337,12 @@ ls_runtime_tools=(
     lm-sensors
     rt-tests
     kexec-tools
-    systemd-resolved
 
     # VPN / security
     strongswan
+
+    # Encryption / signing
+    gpg
 
     # Extra tools / applications (Debian standard installation baseline)
     adduser
@@ -447,7 +452,7 @@ nxp_ls_common=(
     secure-obj
     spc
     tsntool
-    mdio_proxy_module
+    mdio-proxy-module
     cryptodev-linux-ls
     kernel-modules-ls
 )
@@ -531,7 +536,7 @@ nxp_imx_common=(
     wireless-regdb
     kernel-modules-imx
     cryptodev-linux-imx
-    nxp_wlan_bt
+    nxp-wlan-bt
 )
 
 nxp_imx_imx8mm=(
@@ -1101,8 +1106,10 @@ imx_runtime_tools=(
 
     # Network management tools
     chromium
-    systemd-resolved
     iw
+
+    # Encryption / signing
+    gpg
 
     # Extra tools / applications (Debian standard installation baseline)
     adduser

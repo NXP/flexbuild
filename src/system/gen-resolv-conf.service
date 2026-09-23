@@ -1,0 +1,15 @@
+[Unit]
+Description=Generate /etc/resolv.conf from systemd-networkd DHCP lease
+# This image runs systemd-networkd but ships no systemd-resolved, so nothing
+# otherwise populates /etc/resolv.conf from the DHCP-provided DNS servers.
+Documentation=man:systemd.network(5)
+After=systemd-networkd.service
+Wants=systemd-networkd.service
+ConditionPathExists=/usr/bin/gen-resolv-conf.sh
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/gen-resolv-conf.sh
+
+[Install]
+WantedBy=multi-user.target

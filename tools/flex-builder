@@ -153,6 +153,19 @@ pack_distro_rfs() {
     [ -f $packrfsdir/etc/buildinfo ] || { fbprint_e "$packrfsdir is incomplete"; exit 1; }
     rfs_umount "$packrfsdir"
 
+    # Drop any build-time /etc/resolv.conf before packing the final image.
+    # tools/distro_debian copies the build host's /etc/resolv.conf into the
+    # rootfs so chroot apt/dpkg can resolve names during the build. If that
+    # file survives into the shipped image it pins the board to the build
+    # host's DNS servers, which resolve names to geo-nearest server IPs that
+    # are unreachable from the board's actual network. On the board DNS is
+    # owned by systemd-networkd + gen-resolv-conf (see configs/debian/
+    # debian_post_config.sh), which regenerates /etc/resolv.conf from the DHCP
+    # lease on every bind/renew. This pack step is the last point that touches
+    # the rootfs before the tarball is created, so removing it here covers
+    # both base and app/target images.
+    rm -f "$packrfsdir/etc/resolv.conf"
+
     local rname=${packrfsdir##*/}
     local tarname=${rname}_`date +%Y%m%d%H%M`.tar.zst
 
@@ -236,9 +249,6 @@ merge_apps() {
         fbprint_w "Please install it, e.g. 'sudo apt-get install qemu-user-static'"
         exit 1
     fi
-
-    # Provide DNS resolution inside the chroot (dpkg triggers may need it).
-    cp /etc/resolv.conf "$target_rfs/etc/resolv.conf" 2>/dev/null || true
 
     # Stage every .deb into a temporary directory inside the rootfs so dpkg can
     # reach them from the chroot, then install them all in a single pass.

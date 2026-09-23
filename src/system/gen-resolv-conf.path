@@ -1,0 +1,14 @@
+[Unit]
+Description=Watch systemd-networkd leases and refresh /etc/resolv.conf
+Documentation=man:systemd.path(5)
+
+[Path]
+# Fire gen-resolv-conf.service whenever networkd writes/updates a lease, i.e.
+# on every DHCP bind and renew, so /etc/resolv.conf always tracks the current
+# network's DNS servers. PathModified triggers on new leases appearing and on
+# existing lease files being rewritten.
+PathModified=/run/systemd/netif/leases
+Unit=gen-resolv-conf.service
+
+[Install]
+WantedBy=multi-user.target

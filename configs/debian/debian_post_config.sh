@@ -41,6 +41,24 @@ install_files_to_rootfs() {
     install -D -m 644 "$FBDIR"/src/system/ts.conf               "$ROOTDIR"/etc/ts.conf.bak
     install -D -m 755 "$FBDIR"/src/system/board_id.sh           "$ROOTDIR"/usr/bin/board_id.sh
     install -D -m 644 "$FBDIR"/src/system/80-wired.network      "$ROOTDIR"/usr/lib/systemd/network/80-wired.network
+
+    # DNS resolver setup for a systemd-networkd image WITHOUT systemd-resolved.
+    # networkd runs DHCP and records the DHCP-provided DNS servers in its lease
+    # files (/run/systemd/netif/leases/<ifindex>: DNS=..., DOMAINNAME=...), but
+    # with no resolved nothing turns those into /etc/resolv.conf. gen-resolv-conf
+    # reads the leases and writes /etc/resolv.conf; its .path unit re-runs it on
+    # every DHCP bind/renew so DNS always tracks the current network. This
+    # mirrors how the Yocto image relies on its network manager (connman) to own
+    # resolv.conf instead of shipping a static copy.
+    install -D -m 755 "$FBDIR"/src/system/gen-resolv-conf.sh      "$ROOTDIR"/usr/bin/gen-resolv-conf.sh
+    install -D -m 644 "$FBDIR"/src/system/gen-resolv-conf.service "$ROOTDIR"/lib/systemd/system/gen-resolv-conf.service
+    install -D -m 644 "$FBDIR"/src/system/gen-resolv-conf.path    "$ROOTDIR"/lib/systemd/system/gen-resolv-conf.path
+    mkdir -p "$ROOTDIR"/etc/systemd/system/multi-user.target.wants
+    ln -sf /lib/systemd/system/gen-resolv-conf.path \
+        "$ROOTDIR"/etc/systemd/system/multi-user.target.wants/gen-resolv-conf.path
+    ln -sf /lib/systemd/system/gen-resolv-conf.service \
+        "$ROOTDIR"/etc/systemd/system/multi-user.target.wants/gen-resolv-conf.service
+
     install -D -m 755 "$FBDIR"/src/system/debian-post-install-pkg "$ROOTDIR"/usr/bin/
     install -D -m 755 "$FBDIR"/src/system/chromium-webgl          "$ROOTDIR"/usr/bin/
     install -D -m 755 "$FBDIR"/src/system/auto_dhcp.sh            "$ROOTDIR"/usr/bin/

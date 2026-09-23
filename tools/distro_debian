@@ -199,6 +199,35 @@ build_distro_rfs_debian() {
         /bin/bash $FBDIR/configs/debian/debian_post_config.sh "$NEWRFSDIR"
     fi
 
+    # For base mode, enable systemd-networkd offline so the base image brings
+    # up its wired link and DHCP on first boot (80-wired.network: DHCP=yes).
+    # networkd records the DHCP DNS in its lease files, which gen-resolv-conf
+    # then turns into /etc/resolv.conf on every bind/renew. This replaces the
+    # auto_dhcp.sh + isc-dhcp path above. runtime/target images enable networkd
+    # later via distroplatcfg's configure_services.
+    if [ "$RFS_MODE" = "base" ]; then
+        # Enable systemd-networkd. Prefer 'systemctl enable' inside the chroot,
+        # but fall back to a manual, idempotent symlink if that fails (systemctl
+        # is unreliable under chroot with no D-Bus/qemu emulation). The wants
+        # symlink existing is the authoritative success condition, so verify it
+        # explicitly and abort the build if networkd could not be enabled.
+        local _networkd_link="$NEWRFSDIR/etc/systemd/system/multi-user.target.wants/systemd-networkd.service"
+
+        chroot "$NEWRFSDIR" /usr/bin/env LC_ALL=C LANG=C \
+            systemctl enable systemd-networkd >/dev/null 2>&1 || true
+
+        if [ ! -L "$_networkd_link" ]; then
+            mkdir -p "$NEWRFSDIR/etc/systemd/system/multi-user.target.wants"
+            ln -sf /lib/systemd/system/systemd-networkd.service "$_networkd_link"
+        fi
+
+        if [ ! -L "$_networkd_link" ]; then
+            echo "Error: failed to enable systemd-networkd in $NEWRFSDIR"
+            exit 1
+        fi
+    fi
+
+
     echo "Build: $(date --rfc-3339 seconds)" > "$NEWRFSDIR/etc/buildinfo"
 
     fbprint_d $NEWRFSDIR

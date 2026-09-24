@@ -169,6 +169,19 @@ install_files_to_rootfs() {
     ln -sf /lib/systemd/system/nxp-everyboot.service \
         "$ROOTDIR"/etc/systemd/system/multi-user.target.wants/nxp-everyboot.service
 
+    # Permanently disable Debian's background apt jobs. The apt-daily and
+    # apt-daily-upgrade timers/services run apt-get in the background after boot
+    # and can grab the dpkg frontend lock while our own package installation
+    # (debian-post-install-pkg) is running, making it fail with
+    # "Could not get lock /var/lib/dpkg/lock-frontend". Mask these units in the
+    # image so they never start. Masking (symlink to /dev/null) is stronger than
+    # disable and cannot be re-enabled by dependency pulls. Done via file-based
+    # symlinks so it works even when systemd is not running in the build context.
+    for _u in apt-daily.timer apt-daily-upgrade.timer apt-daily.service apt-daily-upgrade.service; do
+        ln -sf /dev/null "$ROOTDIR"/etc/systemd/system/"$_u"
+    done
+
+
     # Symlinks and firmware
     ln -sf /sbin/init "$ROOTDIR"/init
 

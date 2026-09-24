@@ -1,0 +1,26 @@
+From b2892452299af861c57e97d44a0c84ad317c1a66 Mon Sep 17 00:00:00 2001
+From: Andy Tang <andy.tang@nxp.com>
+Date: Thu, 24 Sep 2026 00:13:29 -0700
+Subject: [PATCH] Enable auto boot on imx95frdm-pro board
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+ configs/imx95_19x19_frdm_pro_defconfig | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/configs/imx95_19x19_frdm_pro_defconfig b/configs/imx95_19x19_frdm_pro_defconfig
+index 673ac1f7414..56f136c9022 100644
+--- a/configs/imx95_19x19_frdm_pro_defconfig
++++ b/configs/imx95_19x19_frdm_pro_defconfig
+@@ -38,7 +38,7 @@ CONFIG_REMAKE_ELF=y
+ CONFIG_FIT=y
+ CONFIG_FIT_VERBOSE=y
+ CONFIG_OF_SYSTEM_SETUP=y
+-CONFIG_BOOTCOMMAND="bootflow scan -l; run bsp_bootcmd"
++CONFIG_BOOTCOMMAND="bootflow scan -lb; run bsp_bootcmd"
+ CONFIG_DEFAULT_FDT_FILE="imx95-19x19-frdm-pro.dtb"
+ CONFIG_SYS_CBSIZE=2048
+ CONFIG_SYS_PBSIZE=2074
+-- 
+2.43.0
+

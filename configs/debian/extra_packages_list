@@ -463,18 +463,18 @@ nxp_ls_ls1028a=(
     libdrm
     optee-os-ls1028a
     wayland-protocols
-    weston-ls1028a
+    weston-imx8m
 )
 
 nxp_ls_ls1043a=(
     fmc-ls104x
-    fmlib-LS104X
+    fmlib-ls104x
     optee-os-ls1043a
 )
 
 nxp_ls_ls1046a=(
     fmc-ls104x
-    fmlib-LS104X
+    fmlib-ls104x
     optee-os-ls1046a
 )
 
@@ -540,15 +540,15 @@ nxp_imx_common=(
 )
 
 nxp_imx_imx8mm=(
-    gputop-imx8mm
+    gputop-imx8
     gpu-viv-imx8
-    gst-plugins-base-imx8mm
-    gtec-demo-framework-imx8mm
-    imx-camera-rotation-imx8mm
+    gst-plugins-base-imx8m
+    gtec-demo-framework-imx8m
+    imx-camera-rotation-imx8m
     imx-demo-experience
     imx-demos-list
     imx-ebike-vit
-    imx-g2d-samples-imx8mm
+    imx-g2d-samples-imx8m
     imx-gpu-g2d-imx8m
     imx-gst-plugin-imx8mm
     imx-smart-kitchen
@@ -558,24 +558,24 @@ nxp_imx_imx8mm=(
     imx-vpuwrap-imx8mm
     keyctl-caam
     libcamera-imx8mm
-    libgpuperfcnt-imx8mm
+    libgpuperfcnt-imx8
     mcore-demo-imx8mm
     optee-os-imx8mm
-    weston-imx8mm
+    weston-imx8m
 )
 
 nxp_imx_imx8mp=(
-    gputop-imx8mp
+    gputop-imx8
     gpu-viv-imx8
-    gst-plugins-base-imx8mp
-    gtec-demo-framework-imx8mp
-    imx-camera-rotation-imx8mp
+    gst-plugins-base-imx8m
+    gtec-demo-framework-imx8m
+    imx-camera-rotation-imx8m
     imx-demo-experience
     imx-demos-list
     imx-dsp-codec-ext-imx8mp
     imx-dsp-imx8mp
     imx-ebike-vit
-    imx-g2d-samples-imx8mp
+    imx-g2d-samples-imx8m
     imx-gpu-g2d-imx8m
     imx-gst-plugin-imx8mp
     imx-isp-imx8mp
@@ -587,19 +587,19 @@ nxp_imx_imx8mp=(
     imx-vpu-hantro-vc-imx8mp
     imx-vpuwrap-imx8mp
     keyctl-caam
-    libgpuperfcnt-imx8mp
+    libgpuperfcnt-imx8
     mcore-demo-imx8mp
     nnshark-imx8mp
     optee-os-imx8mp
     sof-zephyr-imx8
     tflite-vx-delegate-imx8
     tim-vx-imx8
-    weston-imx8mp
+    weston-imx8m
     isp-vvcam-module
 )
 
 nxp_imx_imx8qm=(
-    gputop-imx8qm
+    gputop-imx8
     gpu-viv-imx8
     gst-plugins-base-imx8qm
     imx-dpu-g2d-imx8qm
@@ -609,7 +609,7 @@ nxp_imx_imx8qm=(
     imx-gst-plugin-imx8qm
     imx-smw-imx8qm
     keyctl-caam
-    libgpuperfcnt-imx8qm
+    libgpuperfcnt-imx8
     mcore-demo-imx8qm
     optee-os-imx8qm
     sof-zephyr-imx8

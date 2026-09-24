@@ -117,7 +117,7 @@ packapp packapps apps_deb:
 	        continue; \
 	    fi; \
 	    echo "==> packaging $$recipe"; \
-	    bash $(FBDIR)/tools/build_deb.sh "$$ctrl_dir" || \
-	        echo "    WARNING: build_deb failed for $$recipe"; \
+	    $(MAKE) --no-print-directory -o "$$recipe" "$${recipe}_deb" || \
+	        echo "    WARNING: packaging failed for $$recipe"; \
 	done
 	@$(call fbprint_d,"packapps")

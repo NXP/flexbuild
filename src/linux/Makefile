@@ -47,18 +47,34 @@ linux-modules: $(LINUX_MODULES-y)
 # packages, and vice versa. The directory is passed to build_deb.sh via the
 # DEBDIR environment variable (not a positional argument), so there is no risk
 # of positional-argument misalignment if the platform tag is empty.
-LINUX_MODULES_DEBDIR := $(FBOUTDIR)/linux/modules
+# The directory is machine-specific and exported so that every per-module
+# '<recipe>_deb' target (each of which prefixes its build_deb.sh call with
+# $(LINUX_MODULES_DEBDIR)) routes its .deb here regardless of how it is invoked.
+LINUX_MODULES_DEBDIR := $(FBOUTDIR)/linux/modules/$(MACHINE)
+export LINUX_MODULES_DEBDIR
 
 # The set of module recipes to package: every enabled out-of-tree module
 # (LINUX_MODULES-y) plus the in-tree "kmod" recipe. Each recipe carries its own
 # debian/ control dir under src/linux/<recipe>/debian.
 LINUX_MODULES_DEB_RECIPES := kmod $(LINUX_MODULES-y)
 
+# Per-recipe '<recipe>_deb' targets are NOT defined here. Each module already
+# ships its own '<recipe>_deb' target in its .mk (e.g. cryptodev_linux_deb in
+# cryptodev_linux.mk, isp_vvcam_module_deb in isp_vvcam_module.mk, and kmod_deb
+# in linux.mk). Redefining them here would only duplicate that logic and cause
+# 'overriding recipe' conflicts. The aggregate target below simply reuses those
+# existing targets via $(MAKE), exactly like src/apps packapps reuses '%_deb'.
+# Each per-module '<recipe>_deb' target already prefixes its build_deb.sh call
+# with DEBDIR="$(LINUX_MODULES_DEBDIR)", so both 'make <recipe>_deb' (standalone)
+# and 'make linux-modules_deb' (aggregate) write to the same directory.
+
 # Package all enabled kernel modules (out-of-tree modules and the in-tree kmod
 # recipe) into Debian .deb packages, mirroring the src/apps packapps model. All
 # .deb are written to $(LINUX_MODULES_DEBDIR). Each recipe pkgroot must already
 # exist (built via 'make linux' for kmod, or 'make <module>' for the rest);
-# recipes without a populated pkgroot are skipped.
+# recipes without a populated pkgroot are skipped. Each recipe is packaged by
+# recursively invoking its own '<recipe>_deb' target so the standalone and
+# aggregate paths cannot diverge.
 .PHONY: linux-modules_deb
 linux-modules_deb: linux-modules $(KERNEL_IMAGE)
 	@$(call fbprint_b,"linux-modules_deb")
@@ -75,17 +91,8 @@ linux-modules_deb: linux-modules $(KERNEL_IMAGE)
 	        echo "==> skip $$recipe (no pkgroot; build it first)"; \
 	        continue; \
 	    fi; \
-	    if [ "$$recipe" = "kmod" ]; then \
-	        if [ ! -d "$(kmod_PKGROOT)/lib/modules" ]; then \
-	            echo "==> skip kmod ($(kmod_PKGROOT)/lib/modules not found; run 'make linux' first)"; \
-	            continue; \
-	        fi; \
-	        for d in $(kmod_PKGROOT)/lib/modules/*; do \
-	            rm -f "$$d/build" "$$d/source"; \
-	        done; \
-	    fi; \
 	    echo "==> packaging $$recipe"; \
-	    DEBDIR="$(LINUX_MODULES_DEBDIR)" bash $(FBDIR)/tools/build_deb.sh "$$ctrl_dir" "$(socfamily)" || \
-	        echo "    WARNING: build_deb failed for $$recipe"; \
+	    $(MAKE) --no-print-directory -o "$$recipe" "$${recipe}_deb" || \
+	        echo "    WARNING: packaging failed for $$recipe"; \
 	done
 	@$(call fbprint_d,"linux-modules_deb in: $(LINUX_MODULES_DEBDIR)")

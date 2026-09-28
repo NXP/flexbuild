@@ -33,4 +33,4 @@ nxp_wlan_bt: $(KERNEL_IMAGE)
 # src/linux/nxp_wlan_bt/debian. Requires 'make nxp_wlan_bt' to have
 # populated the recipe pkgroot first.
 nxp_wlan_bt_deb: nxp_wlan_bt
-	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/nxp_wlan_bt
+	@DEBDIR="$(LINUX_MODULES_DEBDIR)" bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/nxp_wlan_bt

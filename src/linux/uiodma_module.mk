@@ -48,4 +48,4 @@ uiodma_module: $(KERNEL_IMAGE)
 # src/linux/uiodma_module/debian. Requires 'make uiodma_module' to have
 # populated the recipe pkgroot first.
 uiodma_module_deb: uiodma_module
-	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/uiodma_module
+	@DEBDIR="$(LINUX_MODULES_DEBDIR)" bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/uiodma_module

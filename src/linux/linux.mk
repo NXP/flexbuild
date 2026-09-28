@@ -100,7 +100,7 @@ linux-deb: $(KERNEL_IMAGE)
 # linux target just populated.
 # ------------------------------
 kmod_deb: $(KERNEL_IMAGE)
-	@$(call fbprint_b,linux kernel-modules debian package)
+	@#$(call fbprint_b,linux kernel-modules debian package)
 	if [ ! -d "$(kmod_PKGROOT)/lib/modules" ]; then \
 		$(call fbprint_e,"$(kmod_PKGROOT)/lib/modules not found; run 'make linux' first"); \
 		exit 1; \
@@ -110,7 +110,7 @@ kmod_deb: $(KERNEL_IMAGE)
 	for d in $(kmod_PKGROOT)/lib/modules/*; do \
 		rm -f "$$d/build" "$$d/source"; \
 	done
-	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/kmod $(socfamily)
+	@DEBDIR="$(LINUX_MODULES_DEBDIR)" bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/kmod $(socfamily)
 
 
 

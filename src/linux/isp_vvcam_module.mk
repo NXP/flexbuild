@@ -31,4 +31,4 @@ isp_vvcam_module: $(KERNEL_IMAGE)
 # src/linux/isp_vvcam_module/debian. Requires 'make isp_vvcam_module' to have
 # populated the recipe pkgroot first.
 isp_vvcam_module_deb: isp_vvcam_module
-	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/isp_vvcam_module
+	@DEBDIR="$(LINUX_MODULES_DEBDIR)" bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/isp_vvcam_module

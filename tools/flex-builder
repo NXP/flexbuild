@@ -274,7 +274,7 @@ merge_apps() {
     # linux-modules_deb'. These land in $FBOUTDIR/linux/modules (see
     # src/linux/Makefile LINUX_MODULES_DEBDIR) so they can be installed into the
     # target rootfs alongside the NXP app packages.
-    local kmod_deb_dir="$FBOUTDIR/linux/modules"
+    local kmod_deb_dir="$FBOUTDIR/linux/modules/$MACHINE"
     if [ -d "$kmod_deb_dir" ] && [ -n "$(ls -A "$kmod_deb_dir"/*.deb 2>/dev/null)" ]; then
         cp -f "$kmod_deb_dir"/*.deb "$deb_stage/"
     else

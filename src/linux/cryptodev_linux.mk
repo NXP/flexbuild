@@ -28,4 +28,4 @@ cryptodev_linux: $(KERNEL_IMAGE)
 # src/linux/cryptodev_linux/debian. Requires 'make cryptodev_linux' to have
 # populated the recipe pkgroot first.
 cryptodev_linux_deb: cryptodev_linux
-	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/cryptodev_linux $(socfamily)
+	@DEBDIR="$(LINUX_MODULES_DEBDIR)" bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/cryptodev_linux $(socfamily)

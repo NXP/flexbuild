@@ -28,4 +28,4 @@ mdio_proxy_module: $(KERNEL_IMAGE)
 # src/linux/mdio_proxy_module/debian. Requires 'make mdio_proxy_module' to have
 # populated the recipe pkgroot first.
 mdio_proxy_module_deb: mdio_proxy_module
-	@bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/mdio_proxy_module
+	@DEBDIR="$(LINUX_MODULES_DEBDIR)" bash $(FBDIR)/tools/build_deb.sh $(FBDIR)/src/linux/mdio_proxy_module

@@ -141,6 +141,7 @@ all:
 	$(MAKE) boot
 	$(MAKE) apps
 	$(MAKE) packapps
+	$(MAKE) board-rfs
 	$(MAKE) merge-apps
 	$(MAKE) packrfs
 	end_time=$$(date +%s)

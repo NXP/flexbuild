@@ -184,7 +184,7 @@ pack_distro_rfs() {
 }
 
 
-merge_apps() {
+build_board_rfs() {
     # Runtime rootfs produced by 'make rfs' (runtime mode) in tools/distro_debian.
     local runtime_rfs="$RTRFSDIR"
     # Final target rootfs: runtime base + all NXP app .deb packages installed.
@@ -194,13 +194,6 @@ merge_apps() {
     if [ ! -f "$runtime_rfs/etc/buildinfo" ]; then
         fbprint_e "runtime rootfs not found: $runtime_rfs"
         fbprint_w "Please run 'make rfs-runtime' (runtime mode) first"
-        exit 1
-    fi
-
-    # All apps are expected to be prebuilt .deb packages under DEBDIR.
-    if [ ! -d "$DEBDIR" ] || [ -z "$(ls -A "$DEBDIR"/*.deb 2>/dev/null)" ]; then
-        fbprint_e "No .deb packages found in $DEBDIR"
-        fbprint_w "Please run 'make packapps' first"
         exit 1
     fi
 
@@ -230,7 +223,6 @@ merge_apps() {
         cp -a "$runtime_rfs/." "$target_rfs/" || \
         { fbprint_e "copying runtime rootfs failed"; exit 1; }
 
-
     # Ensure arm64 binaries in the target rootfs can run under binfmt_misc via
     # qemu-user-static during package configuration inside the chroot.
     if update-binfmts --display qemu-aarch64 2>/dev/null | grep -q disabled; then
@@ -247,6 +239,28 @@ merge_apps() {
         fbprint_e "qemu-aarch64-static not found on host: /usr/bin/qemu-aarch64-static"
         fbprint_w "It is required to chroot into the arm64 rootfs on a $HOSTARCH host"
         fbprint_w "Please install it, e.g. 'sudo apt-get install qemu-user-static'"
+        exit 1
+    fi
+}
+
+
+merge_apps() {
+    # Final target rootfs: runtime base + all NXP app .deb packages installed.
+    # The board rootfs it operates on must already be produced by the
+    # 'board-rfs' target (run 'make board-rfs' first). See include/func.mk.
+    local target_rfs="$DESTRFSDIR"
+
+    # The board rootfs must be prepared beforehand by 'make board-rfs'.
+    if [ ! -f "$target_rfs/etc/buildinfo" ]; then
+        fbprint_e "board rootfs not found: $target_rfs"
+        fbprint_w "Please run 'make board-rfs' first"
+        exit 1
+    fi
+
+    # All apps are expected to be prebuilt .deb packages under DEBDIR.
+    if [ ! -d "$DEBDIR" ] || [ -z "$(ls -A "$DEBDIR"/*.deb 2>/dev/null)" ]; then
+        fbprint_e "No .deb packages found in $DEBDIR"
+        fbprint_w "Please run 'make packapps' first"
         exit 1
     fi
 
@@ -453,6 +467,9 @@ case "$1" in
         ;;
     packrfs)
         pack_distro_rfs; exit
+        ;;
+    board-rfs)
+        build_board_rfs; exit
         ;;
     itb|mklinux)
         generate_linux_itb; exit

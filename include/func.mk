@@ -7,7 +7,9 @@
 #
 #
 
-.PHONY: bsp fw distroscr rfs packrfs packapp packapps itb mklinux boot merge-apps host-dep docker
+.PHONY: bsp fw distroscr rfs packrfs packapp packapps itb mklinux boot board-rfs merge-apps host-dep docker
+
+
 
 
 BSP_DEPS := $(KERNEL_IMAGE) itb distroscr
@@ -29,7 +31,13 @@ boot: $(KERNEL_IMAGE) distroscr $(BOOT_DEPS)
 	@/bin/bash -e $(FBDIR)/tools/create_bootpartition
 
 RTRFS_FILE := $(RTRFSDIR)/etc/buildinfo
-merge-apps: $(RTRFS_FILE)
+# Build the board rootfs: validate inputs, clone the runtime rootfs into an
+# independent per-board copy, and set up qemu-user-static for the cross-arch
+# chroot. merge-apps then installs the NXP app .deb packages into it.
+board-rfs: $(RTRFS_FILE)
+	@$(BLD) board-rfs
+
+merge-apps:
 	@$(BLD) merge-apps
 
 host-dep:

@@ -40,6 +40,7 @@ install_files_to_rootfs() {
     install -D -m 644 "$FBDIR"/src/system/blacklist.conf        "$ROOTDIR"/etc/modprobe.d/blacklist.conf
     install -D -m 644 "$FBDIR"/src/system/ts.conf               "$ROOTDIR"/etc/ts.conf.bak
     install -D -m 755 "$FBDIR"/src/system/board_id.sh           "$ROOTDIR"/usr/bin/board_id.sh
+    install -D -m 755 "$FBDIR"/src/system/setup-nxp-debpkgs.sh  "$ROOTDIR"/usr/bin/setup-nxp-debpkgs.sh
     install -D -m 644 "$FBDIR"/src/system/80-wired.network      "$ROOTDIR"/usr/lib/systemd/network/80-wired.network
 
     # DNS resolver setup for a systemd-networkd image WITHOUT systemd-resolved.

@@ -32,6 +32,29 @@ check_network() {
     fi
 }
 
+# Ensure the NXP Debian package repository is configured. If the sources list
+# is missing, run setup-nxp-debpkgs.sh to configure it.
+check_nxp_repo() {
+    local nxp_sources="/etc/apt/sources.list.d/nxp-debpkgs.sources"
+    if [ -f "$nxp_sources" ]; then
+        echo "NXP Debian package repository already configured."
+        return
+    fi
+
+    echo "NXP Debian package repository not configured; running setup-nxp-debpkgs.sh"
+    local setup_script
+    if command -v setup-nxp-debpkgs.sh &>/dev/null; then
+        setup_script="$(command -v setup-nxp-debpkgs.sh)"
+    elif [ -x "/usr/bin/setup-nxp-debpkgs.sh" ]; then
+        setup_script="/usr/bin/setup-nxp-debpkgs.sh"
+    else
+        echo "ERROR: setup-nxp-debpkgs.sh not found; cannot configure NXP repository."
+        exit 1
+    fi
+
+    "$setup_script"
+}
+
 apt_install_with_retry() {
     local packages=("$@")
     local max_retries=3
@@ -72,6 +95,7 @@ main() {
 
     source /etc/extra_packages_list || true
     check_network
+    check_nxp_repo
 
     [ -f "/etc/ts.conf" ] && mv /etc/ts.conf /etc/ts.conf.bak
 

@@ -328,6 +328,13 @@ board_specific_setup() {
     # disable rename network interface
     safe_run ln -sf /dev/null /etc/udev/rules.d/80-net-setup-link.rules
 
+    # Configure the NXP Debian package repository (apt key + sources). This is
+    # network-guarded and does not run "apt update"; it just configures the
+    # repo. Works both in the host chroot and natively on the board.
+    if [ -x /usr/bin/setup-nxp-debpkgs.sh ]; then
+        safe_run /usr/bin/setup-nxp-debpkgs.sh
+    fi
+
     if [ -d /usr/share/glib-2.0/schemas/ ]; then
         safe_run /usr/bin/glib-compile-schemas /usr/share/glib-2.0/schemas/ >/dev/null 2>&1
     fi

@@ -18,7 +18,11 @@ DEBIAN_VERSION := 13
 
 LOG_LEVEL ?= 2
 
-NO_CONFIG_FIXED   := menuconfig help docker list config distclean %_defconfig clean-%
+# List of supported machines (used to provide 'make <machine>' shortcut that
+# runs '<machine>_defconfig' followed by 'all').
+BOARDS            := $(shell python3 $(FBDIR)/tools/board_conf.py --list 2>/dev/null)
+
+NO_CONFIG_FIXED   := menuconfig help docker list config distclean %_defconfig clean-% $(BOARDS)
 CURRENT_GOALS     := $(or $(MAKECMDGOALS),help)
 IS_DOCKER         := $(wildcard /.dockerenv)
 
@@ -182,6 +186,16 @@ menuconfig:
 	$(MAKE) parse-sdk-config
 	$(MAKE) host-dep
 
+# Shortcut: 'make <machine>' == 'make <machine>_defconfig' followed by
+# 'make all'. BOARDS is discovered from tools/board_conf.py --list above.
+ifneq ($(BOARDS),)
+.PHONY: $(BOARDS)
+$(BOARDS):
+	@echo "==> Configuring and building for $@"
+	$(MAKE) $@_defconfig
+	$(MAKE) all
+endif
+
 .PHONY: config
 config:
 	@if [ -z "$(CONFIG)" ]; then
@@ -225,6 +239,7 @@ help:
 	@echo "  make all                 - Build everything (BSP+kernel+apps+rfs)"
 	@echo "  make menuconfig          - Configure flexbuild options"
 	@echo "  make <machine>_defconfig - Use default config for <machine>"
+	@echo "  make <machine>           - <machine>_defconfig then build all"
 	@echo "  make linux               - Build Linux kernel with default config"
 	@echo "  make linux-menuconfig    - Configure Linux kernel"
 	@echo "  make atf                 - Build ARM Trusted Firmware"

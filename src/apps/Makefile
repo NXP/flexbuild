@@ -73,30 +73,13 @@ APPS_DEB_CTRL_DIRS := $(patsubst %/debian/control,%,\
 # every recipe that happens to ship a debian/ control dir.
 APPS_DEB_ENABLED := $(sort $(ALL_APPS))
 
-# Generic per-recipe packaging rule: make <recipe>_deb.
-# Only recipes enabled via Kconfig (CONFIG_*) may be packaged; a recipe that is
-# not part of APPS_DEB_ENABLED (e.g. imx_pxp_g2d on a platform where it is not
-# selected) is rejected instead of being built.
-%_deb:
-	@enabled=""; \
-	for r in $(APPS_DEB_ENABLED); do \
-	    if [ "$$r" = "$*" ]; then enabled=1; break; fi; \
-	done; \
-	if [ -z "$$enabled" ]; then \
-	    echo "ERROR: recipe '$*' is not enabled in the current config" >&2; \
-	    echo "       enable CONFIG_* for '$*' before packaging it" >&2; \
-	    exit 1; \
-	fi; \
-	ctrl_dir=""; \
-	for d in $(APPS_DEB_CTRL_DIRS); do \
-	    if [ "$$(basename $$d)" = "$*" ]; then ctrl_dir="$$d"; break; fi; \
-	done; \
-	if [ -z "$$ctrl_dir" ]; then \
-	    echo "ERROR: no debian/ control dir found for recipe '$*'" >&2; \
-	    echo "       expected src/apps/<group>/$*/debian/control" >&2; \
-	    exit 1; \
-	fi; \
-	bash $(FBDIR)/tools/build_deb.sh "$$ctrl_dir"
+# Per-recipe packaging entry point: make <recipe>_deb.
+# Each recipe defines its own explicit <recipe>_deb rule in its .mk (it builds
+# the recipe first, then calls tools/build_deb.sh with the right control dir and
+# platform tag). Because an explicit rule always wins over a pattern rule in
+# GNU make, there is no generic %_deb catch-all here; every packageable recipe
+# ships its own rule. The enable check (CONFIG_*) is enforced by packapps below,
+# which only iterates over APPS_DEB_ENABLED.
 
 .PHONY: packapp packapps
 packapp packapps apps_deb:
@@ -109,11 +92,11 @@ packapp packapps apps_deb:
 	        if [ "$$(basename $$d)" = "$$recipe" ]; then ctrl_dir="$$d"; break; fi; \
 	    done; \
 	    if [ -z "$$ctrl_dir" ]; then \
-# 	        echo "==> skip $$recipe (no debian/ control dir)"; \
+#	        echo "==> skip $$recipe (no debian/ control dir)"; \
 	        continue; \
 	    fi; \
 	    if [ ! -d "$(FBOUTDIR)/pkgroot/$$recipe" ]; then \
-	        echo "==> skip $$recipe (no pkgroot; build it first)"; \
+#	        echo "==> skip $$recipe (no pkgroot; build it first)"; \
 	        continue; \
 	    fi; \
 	    echo "==> packaging $$recipe"; \
@@ -121,3 +104,4 @@ packapp packapps apps_deb:
 	        echo "    WARNING: packaging failed for $$recipe"; \
 	done
 	@$(call fbprint_d,"packapps")
+

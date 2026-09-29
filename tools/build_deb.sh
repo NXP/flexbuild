@@ -51,6 +51,24 @@ set -euo pipefail
 readonly REV="r0"
 
 # --------------------------------------------------------------------------
+# Reproducible builds: pin a single timestamp for the whole packaging run.
+#
+# SOURCE_DATE_EPOCH is the cross-tool standard (dpkg, gzip, tar, many
+# compilers honor it). We normalize every file mtime to this value and let
+# dpkg-deb clamp the tar member timestamps to it, so that rebuilding the same
+# inputs yields a byte-identical .deb (same md5).
+#
+# The authoritative value is set and exported by the top-level Makefile
+# (default 2026-09-01 00:00:00 UTC = 1756684800), so normal builds inherit it.
+# The fallback below only matters when this script is invoked standalone
+# (outside make); keep it aligned with the Makefile default so the result is
+# still deterministic.
+# --------------------------------------------------------------------------
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1756684800}"
+
+
+
+# --------------------------------------------------------------------------
 # parse_args - Validate positional arguments and required input files.
 # Sets: PKG_SRC_DIR, PLATFORM_OVERRIDE, RECIPE, DEBIAN_DIR
 # --------------------------------------------------------------------------
@@ -192,6 +210,15 @@ check_tools() {
     fi
 
     STRIP_CMD=$(command -v aarch64-linux-gnu-strip 2>/dev/null || command -v strip)
+
+    # --clamp-mtime is only available in newer dpkg-deb (>= 1.18.11). Older
+    # versions reject it. Since normalize_stage already forces every mtime to
+    # SOURCE_DATE_EPOCH, the flag is only belt-and-suspenders, so add it only
+    # when the local dpkg-deb actually supports it.
+    CLAMP_OPT=""
+    if dpkg-deb --help 2>&1 | grep -q -- '--clamp-mtime'; then
+        CLAMP_OPT="--clamp-mtime"
+    fi
 }
 
 # --------------------------------------------------------------------------
@@ -249,10 +276,13 @@ normalize_stage() {
     find "${STAGE}/usr/bin" "${STAGE}/usr/local/bin" -type f ! -name "*.py" \
         -exec "${STRIP_CMD}" --strip-unneeded {} \; 2>/dev/null || true
 
-    local now_ts
-    now_ts=$(date -d 'now' +%Y%m%d%H%M.%S)
+    # Reproducible builds: normalize every file/dir mtime to SOURCE_DATE_EPOCH
+    # instead of the current wall-clock time. Using a fixed timestamp is what
+    # lets an unchanged input tree rebuild to a byte-identical .deb.
+    local fixed_ts
+    fixed_ts=$(date -d "@${SOURCE_DATE_EPOCH}" +%Y%m%d%H%M.%S)
     find "${STAGE}" \( -type f -o -type d \) \
-        -exec touch -t "${now_ts}" {} \; 2>/dev/null || true
+        -exec touch -t "${fixed_ts}" {} \; 2>/dev/null || true
 }
 
 # --------------------------------------------------------------------------
@@ -343,10 +373,14 @@ copy_maint_scripts() {
 build_deb() {
     # dpkg-deb prints "dpkg-deb: building package ..." to stderr, which is
     # noise. Only show it when LOG_LEVEL=0 (verbose); otherwise suppress it.
+    # Reproducible builds: --clamp-mtime tells dpkg-deb (via SOURCE_DATE_EPOCH)
+    # to cap every tar member mtime at that epoch. Combined with the mtime
+    # normalization in normalize_stage and dpkg's stable (sorted) member
+    # ordering, rebuilding unchanged inputs yields a byte-identical .deb.
     if [ "${LOG_LEVEL:-2}" = "0" ]; then
-        dpkg-deb --build --root-owner-group "${STAGE}" "${DEB_OUTDIR}/${DEB_FILENAME}"
+        dpkg-deb --build --root-owner-group ${CLAMP_OPT} "${STAGE}" "${DEB_OUTDIR}/${DEB_FILENAME}"
     else
-        dpkg-deb --build --root-owner-group "${STAGE}" "${DEB_OUTDIR}/${DEB_FILENAME}" >/dev/null 2>&1
+        dpkg-deb --build --root-owner-group ${CLAMP_OPT} "${STAGE}" "${DEB_OUTDIR}/${DEB_FILENAME}" >/dev/null 2>&1
     fi
     echo "==> Created: ${DEB_FILENAME}"
     echo ""

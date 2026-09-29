@@ -47,6 +47,17 @@ endif
 export PATH := $(FBDIR):$(FBDIR)/tools:$(PATH)
 export GIT_SSL_NO_VERIFY := 1
 
+# Reproducible builds: pin a single, stable timestamp for the whole build.
+# SOURCE_DATE_EPOCH is the cross-tool standard honored by dpkg, tar, gzip,
+# mkimage and many compilers. Exporting it here makes every shell script and
+# sub-make (e.g. tools/build_deb.sh, tools/flex-builder) use the same value, so
+# rebuilding unchanged inputs yields byte-identical artifacts (same md5).
+# Default: 2026-09-01 00:00:00 UTC (epoch 1756684800). Can be overridden by
+# exporting SOURCE_DATE_EPOCH in the environment before invoking make.
+# SOURCE_DATE_EPOCH=$(date -d "2026-09-01 00:00:00 UTC" +%s)
+export SOURCE_DATE_EPOCH ?= 1756684800
+
+
 # Load configuration
 -include $(FBDIR)/.config
 ifneq ($(wildcard $(FBDIR)/.config),)

@@ -1,7 +1,7 @@
 NXP Software Content Register
 
-Release - NXP Debian Linux SDK Release with Linux 6.12.49 components for i.MX and Layerscape MPU platforms
- June 2026
+Release - NXP Debian Linux SDK Release with Linux 6.18.20 components for i.MX and Layerscape MPU platforms
+ December 2026
 
 Outgoing License: LA_OPT_NXP_Software_License v63 May 2025 - Additional distribution license granted - Section 2.3 applies
 License File: LICENSE_SDK.txt
@@ -9,7 +9,7 @@ License File: LICENSE_SDK.txt
 Flexbuild Debian Project:
 git clone https://github.com/nxp/flexbuild
 
-Release tag: LSDK-26.06_DEBIAN-13_LF-6.12.49
+Release tag: LSDK-26.12_DEBIAN-13_LF-6.18.20
 Release Location: https://github.com/nxp/flexbuild
                   https://www.nxp.com/nxpdebian
 
@@ -20,26 +20,26 @@ BSP Packages
 --------------------------------------------
 
 Package:                     linux-imx.git
-Version:                     6.12
+Version:                     6.18
 Outgoing License:            GPL-2.0 WITH Linux-syscall-note
 License File:                COPYING
 Package Category:            BSP
 Type of Content:             source
 Description and comments:    The Linux kernel with i.MX-specific drivers
-Release Location:            https://github.com/nxp-imx/linux-imx -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/linux-imx -b lf-6.18.20-2.0.0
 Origin:                      NXP (GPL-2.0)
                              kernel.org (GPL-2.0) - https://www.kernel.org/
 
 --------------------------------------------
 
 Package:                     uboot-imx.git
-Version:                     2025.04
+Version:                     2026.04
 Outgoing License:            GPL-2.0
 License File:                Licenses/gpl-2.0.txt
 Package Category:            BSP
 Type of Content:             source
 Description and comments:    Bootloader with i.MX-specific capabilities
-Release Location:            https://github.com/nxp-imx/uboot-imx -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/uboot-imx -b lf-6.18.20-2.0.0
 Origin:                      NXP (GPL-2.0)
                              Das U-Boot - Universal Bootloader (GPL-2.0) - http://www.denx.de/wiki/U-Boot/WebHome
                              Android Open Source Project (BSD-2-Clause) - https://source.android.com/
@@ -48,16 +48,15 @@ Origin:                      NXP (GPL-2.0)
 --------------------------------------------
 
 Package:                     imx-atf.git
-Version:                     2.12
+Version:                     2.14
 Outgoing License:            BSD-3-Clause
 License File:                docs/license.rst
 Package Category:            BSP
 Type of Content:             source
 Description and comments:    ARM Trusted Firmware
-Release Location:            https://github.com/nxp-imx/imx-atf -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-atf -b lf-6.18.20-2.0.0
 Origin:                      NXP (BSD-3-clause)
                              arm-trusted-firmware - ARM Limited (BSD-3-clause) - http://github.com/ARM-software/arm-trusted-firmware/
-
 
 --------------------------------------------
 
@@ -68,7 +67,7 @@ License File:                LICENSE.txt
 Package Category:            BSP
 Type of Content:             source
 Description and comments:    i.MX BootROM Optional Execution Image
-Release Location:            https://github.com/nxp-imx/imx-oei -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-oei -b lf-6.18.20-2.0.0
 Origin:                      NXP (GPL-2.0)
                              Das U-Boot - Universal Bootloader (GPL-2.0) - http://www.denx.de/wiki/U-Boot/WebHome
 
@@ -76,13 +75,13 @@ Origin:                      NXP (GPL-2.0)
 --------------------------------------------
 
 Package:                     imx-sm.git
-Version:                     2025q4
+Version:                     2026q2
 Outgoing License:            BSD-3-Clause
 License File:                LICENSE.txt
 Package Category:            BSP
 Type of Content:             source
 Description and comments:    i.MX System Manager
-Release Location:            https://github.com/nxp-imx/imx-sm -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-sm -b lf-6.18.20-2.0.0
 Origin:                      NXP (BSD-3-Clause)
                              CMSIS_5 (Apache-2.0) - http://silver.arm.com
                                 IAR (Apache-2.0) in CMSIS
@@ -103,8 +102,8 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
-Package:                     firmware-imx-8.30-3fa84fd.bin
-Version:                     8.30
+Package:                     firmware-imx-8.32-1991416.bin
+Version:                     8.32
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            BSP
@@ -118,6 +117,7 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
                              EASRC: origin: NXP (LA_OPT_NXP_Software_License)
                              EPDC:  origin: E Ink Corporation (LA_OPT_NXP_Software_License)
                              HDMI:  origin: Cadence Design Systems, Inc. (LA_OPT_NXP_Software_License)
+                             LD:    origin: NXP (LA_OPT_NXP_Software_License)
                              SDMA:  origin: NXP (LA_OPT_NXP_Software_License)
                              XCVR:  origin: NXP (LA_OPT_NXP_Software_License)
                              XUVI:  origin: NXP (LA_OPT_NXP_Software_License)
@@ -127,6 +127,9 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
                                     vpu_fw_imx53.bin
                                     vpu_fw_imx6d.bin
                                     vpu_fw_imx6q.bin
+                                    wave511_dec_fw.bin
+                                    wave633c_codec_fw.bin
+                                    coda980_enc_fw.bin
                                  origin: Chips & Media, Inc.  (LA_OPT_NXP_Software_License)
 
                                     vpu_fw_imx8_dec.bin
@@ -135,8 +138,8 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
-Package:                     firmware-ele-imx-2.0.4-93492e0.bin
-Version:                     2.0.4
+Package:                     firmware-ele-imx-2.0.6-c0b284c.bin
+Version:                     2.0.6
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            BSP
@@ -167,7 +170,7 @@ License File:                LICENSE
 Package Category:            BSP
 Type of Content:             source
 Description and comments:    Make Image BootLoader
-Release Location:            https://github.com/nxp-imx/imx-mkimage -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-mkimage -b lf-6.18.20-2.0.0
 Origin:                      NXP (GPL-2.0)
                              Das U-Boot - Universal Bootloader (GPL-2.0) - http://www.denx.de/wiki/U-Boot/WebHome
 
@@ -180,7 +183,7 @@ License File:                LICENSE
 Package Category:            BSP
 Type of Content:             source
 Description and comments:    BSP libraries
-Release Location:            https://github.com/nxp-imx/imx-lib -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-lib -b lf-6.18.20-2.0.0
 Origin:                      NXP (LGPL-2.1)
 
 --------------------------------------------
@@ -192,7 +195,7 @@ License File:                LICENSE
 Package Category:            BSP
 Type of Content:             source
 Description and comments:    Linux unit test applications
-Release Location:            https://github.com/nxp-imx/imx-test -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-test -b lf-6.18.20-2.0.0
 Origin:                      NXP (GPL-2.0)
                              module_test: NXP (GPL-2.0+)
                                   Hantro Products Oy. (GPL-2.0+)
@@ -263,7 +266,7 @@ License File:                LICENSE.txt
 Package Category:            BSP
 Type of Content:             binary
 Description and comments:    BSP firmware - Bluetooth and WIFI
-Release Location:            https://github.com/NXP/imx-firmware -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/NXP/imx-firmware -b lf-6.18.20-2.0.0
 Origin:                      brcm: Broadcom Corporation (LA_OPT_NXP_Software_License - see appendix)
                              cyw-wifi-bt: Cypress Semiconductor Corporation (LA_OPT_NXP_Software_License - see appendix)
                              nxp: NXP (LA_OPT_NXP_Software_License)
@@ -277,13 +280,13 @@ License File:                LICENSE
 Package Category:            BSP
 Type of Content:             source
 Description and comments:    NXP Wi-Fi linux SDK
-Release Location:            https://github.com/nxp-imx/mwifiex -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/mwifiex -b lf-6.18.20-2.0.0
 Origin:                      NXP (GPL-2.0)
 
 --------------------------------------------
 
-Package:                     sof-zephyr-2.15.0-f9c56ae
-Version:                     2.15.0
+Package:                     sof-zephyr-2.15.6-c79ee0f
+Version:                     2.15.6
 Outgoing License:            Apache-2.0
 License File:                LICENSE
 Package Category:            BSP
@@ -291,31 +294,32 @@ Type of Content:             binary
 Description and comments:    Sound Open Firmware with Zephyr
 Release Location:            Mirror
 Origin:                      NXP (BSD-3-clause)
-                             sof (BSD-3-Clause) - https://github.com/thesofproject/sof
+                             sof (BSD-3-Clause) -  https://github.com/thesofproject/sof
+                             zephyr project (Apache-2.0) - https://github.com/zephyrproject-rtos/zephyr
 
 --------------------------------------------
 
 Package:                     imx-optee-client.git
-Version:                     4.8.0.imx
+Version:                     4.10.0.imx
 Outgoing License:            BSD-2-Clause
 License File:                LICENSE
 Package Category:            BSP
 Type of Content:             source
 Description and comments:    Open Portable Trusted Execution Environment for TEE Client library
-Release Location:            https://github.com/nxp-imx/imx-optee-client -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-optee-client -b lf-6.18.20-2.0.0
 Origin:                      NXP (BSD-2-Clause)
                              optee_client (BSD-2-Clause) - https://github.com/OP-TEE/optee_client
 
 --------------------------------------------
 
 Package:                     imx-optee-os.git
-Version:                     4.8.0.imx
+Version:                     4.10.0.imx
 Outgoing License:            BSD-2-Clause
 License File:                LICENSE
 Package Category:            BSP
 Type of Content:             source
 Description and comments:    Open Portable Trusted Execution Environment for Linux on ARM
-Release Location:            https://github.com/nxp-imx/imx-optee-os -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-optee-os -b lf-6.18.20-2.0.0
 Origin:                      NXP (BSD-2-Clause)
                              OP-TEE Trusted OS (BSD-2-Clause) - https://github.com/OP-TEE/optee_os
                              Mbed TLS (Apache-2.0) - https://github.com/ARMmbed/mbedtls/
@@ -323,16 +327,17 @@ Origin:                      NXP (BSD-2-Clause)
 --------------------------------------------
 
 Package:                     imx-optee-test.git
-Version:                     4.8.0.imx
+Version:                     4.10.0.imx
 Outgoing License:            BSD-2-Clause (ta/) and GPL-2.0 (host/)
 License File:                LICENSE.md
 Package Category:            BSP
 Type of Content:             source
 Description and comments:    Open Portable Trusted Execution Environment sanity tests
-Release Location:            https://github.com/nxp-imx/imx-optee-test -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-optee-test -b lf-6.18.20-2.0.0
 Origin:                      NXP (BSD-2-Clause) (We are not using /host)
                              optee_test/ta (BSD-2-Clause) - https://github.com/OP-TEE/optee_test
                              optee_test/host (GPL-2.0) - https://github.com/OP-TEE/optee_test
+
 
 --------------------------------------------
 
@@ -355,34 +360,35 @@ License File:                LICENSE
 Package Category:            BSP
 Type of Content:             source
 Description and comments:    i.MX secure enclave library
-Release Location:            https://github.com/NXP/imx-secure-enclave.git -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-secure-enclave.git -b lf-6.18.20-2.0.0
 Origin:                      NXP (BSD-3-Clause)
 
 --------------------------------------------
 
 Package:                     imx-smw.git
-Version:                     5.2
+Version:                     5.4
 Outgoing License:            BSD-3-Clause
 License File:                LICENSE
 Package Category:            BSP
 Type of Content:             source
 Description and comments:    NXP i.MX Security Middleware Library
-Release Location:            https://github.com/nxp-imx/imx-smw -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-smw -b lf-6.18.20-2.0.0
 Origin:                      NXP (BSD-3-Clause)
                              PSA API (BSD-3-Clause) - https://sourceforge.net/projects/psa-api/
                              mbed-TLS (Apache-2.0) - https://github.com/Mbed-TLS/mbedtls
                              pks11 (MIT) - https://github.com/Roostify/pkcs11
 
+
 --------------------------------------------
 
 Package:                     pkcs11-provider.git
-Version:                     1.0.imx
+Version:                     1.2.imx
 Outgoing License:            Apache-2.0
 License File:                COPYING
 Package Category:            BSP
 Type of Content:             source
 Description and comments:    i.MX fork of an OpenSSL provider that allows direct interfacing with pkcs11 drivers
-Release Location:            https://github.com/nxp-imx/pkcs11-provider.git -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/pkcs11-provider.git -b lf-6.18.20-2.0.0
 Origin:                   Latchset (Apache-2.0) - https://github.com/latchset/pkcs11-provider
 
 --------------------------------------------
@@ -432,19 +438,19 @@ Graphics Packages
 --------------------------------------------
 
 Package:                     isp-vvcam.git
-Version:                     4.2.2.25.4
+Version:                     4.2.2.26.1
 Outgoing License:            GPL-2.0
 License File:                vvcam/LICENSE
 Package Category:            Graphics
 Type of Content:             ISP Kernel Module source
 Description and comments:    Kernel Loadable Module for ISP
-Release Location:            https://github.com/nxp-imx/isp-vvcam -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/isp-vvcam -b lf-6.18.20-2.0.0
 Origin:                      ISP8000NANO - VeriSilicon Holdings Co., Ltd. (GPL-2.0)
 
 --------------------------------------------
 
-Package:                     isp-imx-4.2.2.25.4-aarch64-6.12.49.bin
-Version:                     4.2.2.25.4
+Package:                     isp-imx-4.2.2.26.2-aarch64-6.18.20.bin
+Version:                     4.2.2.26.2
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            Graphics
@@ -456,21 +462,20 @@ Origin:                      VeriSilicon Holdings Co., Ltd. (LA_OPT_NXP_Software
 --------------------------------------------
 
 Package:                     apitrace-imx.git
-Version:                     12.0.0
+Version:                     13.0.0.imx
 Outgoing License:            MIT
 License File:                LICENSE
 Package Category:            Graphics
 Type of Content:             source
 Description and comments:    GPU Core IP and test application source
-Release Location:            https://github.com/nxp-imx/apitrace-imx -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/apitrace-imx -b lf-6.18.20-2.0.0
 Origin:                      NXP (MIT)
                              apitrace (MIT) - https://github.com/apitrace/apitrace
 
-
 --------------------------------------------
 
-Package:                     imx-gpu-viv-6.4.11.p4.2-aarch64-6.12.49.bin
-Version:                     6.4.11.p4.2
+Package:                     imx-gpu-viv-6.4.11.p4.6-aarch64-6.18.20.bin
+Version:                     6.4.11.p4.6
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            Graphics
@@ -488,8 +493,8 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
-Package:                     mali-imx-r54p1.0-aarch64-6.12.49.bin
-Version:                     r54p1.2
+Package:                     mali-imx-r54p1.6-aarch64-6.18.20.bin
+Version:                     r54p1.6
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            Graphics
@@ -504,16 +509,17 @@ Origin:                      NXP (proprietary)
                              Vulkan Window System Integration Layer (MIT) - https://gitlab.freedesktop.org/mesa/vulkan-wsi-layer
                              Open Source LLVM/Clang Source Code (Apache-2.0 with LLVM Exceptions) - https://github.com/llvm/llvm-project
 
+
 --------------------------------------------
 
 Package:                     gtec-demo-framework.git
-Version:                     6.5.0
+Version:                     6.5.2
 Outgoing License:            BSD-3-Clause
 License File:                License.md
 Package Category:            Graphics
 Type of Content:             source
 Description and comments:    Graphics sample applications
-Release Location:            https://github.com/nxp-imx/gtec-demo-framework -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/gtec-demo-framework -b lf-6.18.20-2.0.0
 Origin:                      NXP (BSD-3-clause)
                          Demo Framework
                              Sascha Willems - Vulkan demo (MIT) - https://github.com/SaschaWillems/Vulkan
@@ -544,45 +550,30 @@ Origin:                      NXP (BSD-3-clause)
                              Templatized C++ Command Line Parser [tclap] (MIT) - http://sourceforge.net/projects/tclap/
                              zlib (zlib) - http://www.zlib.net/
 
-
 --------------------------------------------
 
 Package:                     libdrm-imx.git
-Version:                     2.4.123.imx
+Version:                     2.4.127.imx
 Outgoing License:            MIT
 License File:                LICENSE
 Package Category:            Graphics
 Type of Content:             source
 Description and comments:    i.MX DRM Direct Rendering Manager
-Release Location:            https://github.com/nxp-imx/libdrm-imx -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/libdrm-imx -b lf-6.18.20-2.0.0
 Origin:                      NXP (MIT)
-
---------------------------------------------
-
-Package:                     wayland-protocols-imx.git
-Version:                     1.41.imx
-Outgoing License:            MIT
-License File:                LICENSE
-Package Category:            Graphics
-Type of Content:             source
-Description and comments:    Wayland protocol development
-Release Location:            https://github.com/nxp-imx/wayland-protocols-imx -b lf-6.12.49-2.2.0
-Origin:                      NXP (MIT)
-                             Weston (MIT) - https://anongit.freedesktop.org/git/wayland/wayland-protocols.git
 
 --------------------------------------------
 
 Package:                     weston-imx.git
-Version:                     14.0.2.imx
+Version:                     15.0.1.imx
 Outgoing License:            MIT
-License File:                LICENSE
+License File:                COPYING
 Package Category:            Graphics
 Type of Content:             source
 Description and comments:    A reference implementation of a Wayland compositor
-Release Location:            https://github.com/nxp-imx/weston-imx -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/weston-imx -b lf-6.18.20-2.0.0
 Origin:                      NXP (MIT)
                              Weston (MIT) - http://github.com/wayland-project/weston/
-
 
 --------------------------------------------
 
@@ -593,55 +584,43 @@ License File:                LICENSE.txt
 Package Category:            Graphics
 Type of Content:             source
 Description and comments:    Sample program to monitor i.MX GPU performance data
-Release Location:            https://github.com/nxp-imx/imx-gputop -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-gputop -b lf-6.18.20-2.0.0
 Origin:                      NXP (MIT)
 
 --------------------------------------------
 
-Package:                     imx-gpu-g2d-6.4.11.p4.2-aarch64-846e12e.bin
-Version:                     6.4.11.p4.2
-Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
-License File:                COPYING
+Package:                     imx-gpu-g2d.git
+Version:                     2.5.0
+Outgoing License:            BSD-3-Clause
+License File:                LICENSE
 Package Category:            Graphics
-Type of Content:             binary
-Description and comments:    Graphics 2D
-Release Location:            Mirror
+Type of Content:             source
+Description and comments:    G2D implementation using Vivante GPU
+Release Location:            https://github.com/nxp-imx/imx-gpu-g2d -b lf-6.18.20-2.0.0
 Origin:                      NXP (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
-Package:                     imx-dpu-g2d-v1-2.5.0.0-07e4d19.bin
-Version:                     2.5.0.0
-Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
-License File:                COPYING
+Package:                     imx-dpu-g2d.git
+Version:                     2.5.0
+Outgoing License:            BSD-3-Clause
+License File:                LICENSE
 Package Category:            Graphics
-Type of Content:             binary
-Description and comments:    G2D v1 implementation using DPU
-Release Location:            Mirror
-Origin:                      NXP (LA_OPT_NXP_Software_License)
-
---------------------------------------------
-
-Package:                     imx-dpu-g2d-v2-2.5.0.0-07e4d19.bin
-Version:                     2.5.0.0
-Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
-License File:                COPYING
-Package Category:            Graphics
-Type of Content:             binary
-Description and comments:    G2D v2 implementation using DPU
-Release Location:            Mirror
+Type of Content:             source
+Description and comments:    G2D implementation using DPU
+Release Location:            https://github.com/nxp-imx/imx-dpu-g2d -b lf-6.18.20-2.0.0
 Origin:                      NXP (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
 Package:                     imx-g2d-pxp.git
-Version:                     2.5
-Outgoing License:            LA_OPT_NXP_Software_License v62 May 2025 Additional distribution license granted - Section 2.3 applies
+Version:                     2.5.0
+Outgoing License:            BSD-3-Clause
 License File:                LICENSE.txt
 Package Category:            Graphics
 Type of Content:             source
 Description and comments:    G2D implementation using PXP
-Release Location:            https://github.com/nxp-imx/imx-g2d-pxp -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-g2d-pxp -b lf-6.18.20-2.0.0
 Origin:                      NXP (Proprietary)
 
 --------------------------------------------
@@ -653,21 +632,20 @@ License File:                LICENSE
 Package Category:            Graphics
 Type of Content:             source
 Description and comments:    Graphics G2D sample applications
-Release Location:            https://github.com/nxp-imx/g2d-samples -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/g2d-samples -b lf-6.18.20-2.0.0
 Origin:                      NXP (BSD-3-Clause)
 
 --------------------------------------------
 
-Package:                     libgpuperfcnt-6.4.11.p4.2-aarch64-6.12.49.bin
-Version:                     6.4.11.p4.2
-Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
-License File:                COPYING
+Package:                     libgpuperfcnt.git
+Version:                     1.4.0
+Outgoing License:            BSD-3-Clause
+License File:                LICENSE
 Package Category:            Graphics
-Type of Content:             binary
+Type of Content:             source
 Description and comments:    Library to retrieve i.MX GPU performance data
-Release Location:            Mirror
+Release Location:            https://github.com/nxp-imx/libgpuperfcnt.git -b lf-6.18.20-2.0.0
 Origin:                      NXP (LA_OPT_NXP_Software_License)
-
 
 --------------------------------------------
 Multimedia Packages
@@ -678,7 +656,7 @@ Version:                     4.10.0
 Outgoing License:            LA_OPT_NXP_Software_License v62 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            Multimedia
-Type of Content:             binary
+Type of Content:             binary and source
 Description and comments:    i.MX multimedia codec libraries:  Codecs and wrappers for: AAC AACD BSAC DeInterlace FLAC MP3 MP3d NB_AMR OGG PEQ SBC SRC WB_AMR WBAMRD G.711 G.723 G.726 G.729ab
 Release Location:            Mirror
 Origin:                      NXP (LA_OPT_NXP_Software_License)
@@ -690,15 +668,31 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
-Package:                     imx-parser-4.10.2-ed69753.bin
-Version:                     4.10.2
-Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
+Package:                     imx-dsp-codec-ext-2.1.8.bin
+Version:                     2.1.8
+Outgoing License:            LA_OPT_NXP_Software_License v56 April 2024 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            Multimedia
 Type of Content:             binary
-Description and comments:    i.MX multimedia parser libraries: Parsers for: APE AVI FLV MKV MP3 MP4 MPG2 OGG
+Description and comments:    Proprietary codecs and parsers
 Release Location:            Mirror
 Origin:                      NXP (LA_OPT_NXP_Software_License)
+                             autoconf - Free Software Foundation (FSF All Permissive License)
+                             X Consortium (MIT)
+
+--------------------------------------------
+
+Package:                     imx-parser.git
+Version:                     git
+Outgoing License:            BSD-3-Clause
+License File:                LICENSE.txt
+Package Category:            Multimedia
+Type of Content:             source
+Description and comments:    i.MX multimedia parser libraries: Parsers for: APE AVI DSF FLV MKV MPG2 OGG
+Release Location:            https://github.com/nxp-imx/imx-parser -b lf-6.18.20-2.0.0
+Origin:                      NXP (BSD-3-clause)
+                             Android - platform - external - srec (Apache-2.0)
+                             Android-platform-frameworks-base (Apache-2.0)
 
 --------------------------------------------
 
@@ -709,7 +703,7 @@ License File:                LICENSE.txt
 Package Category:            Multimedia
 Type of Content:             source
 Description and comments:    i.MX Gstreamer 1.0 plugins
-Release Location:            https://github.com/nxp-imx/imx-gst1.0-plugin -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-gst1.0-plugin -b lf-6.18.20-2.0.0
 Origin:                      NXP (LGPL-2.1)
                              Gstreamer plugins-Base (LGPL-2.1+) - http://gstreamer.freedesktop.org/src/gst-plugins-base/
                              Gstreamer plugins-Good (LGPL-2.1+) - http://gstreamer.freedesktop.org/src/gst-plugins-good/
@@ -718,52 +712,52 @@ Origin:                      NXP (LGPL-2.1)
 --------------------------------------------
 
 Package:                     gstreamer.git
-Version:                     1.26.6.imx
+Version:                     1.28.1.imx
 Outgoing License:            LGPL-2.1
 License File:                LICENSE.txt
 Package Category:            Multimedia
 Type of Content:             source
 Description and comments:    Open Source Multimedia Farmework
-Release Location:            https://github.com/nxp-imx/gstreamer -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/gstreamer -b lf-6.18.20-2.0.0
 Origin:                      NXP (LGPL-2.1)
                              GStreamer (LGPL-2.1+) - http://gstreamer.freedesktop.org/src/gstreamer/
 
 --------------------------------------------
 
 Package:                     gst-plugins-good.git
-Version:                     1.26.6.imx
+Version:                     1.28.1.imx
 Outgoing License:            LGPL-2.1
 License File:                LICENSE.txt
 Package Category:            Multimedia
 Type of Content:             source
 Description and comments:    Gstreamer plugins with good quality code and correct functionality
-Release Location:            https://github.com/nxp-imx/gst-plugins-good -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/gst-plugins-good -b lf-6.18.20-2.0.0
 Origin:                      NXP (LGPL-2.1)
                              Gstreamer plugins-Good (LGPL-2.1+) - http://gstreamer.freedesktop.org/src/gst-plugins-good/
 
 --------------------------------------------
 
 Package:                     gst-plugins-base.git
-Version:                     1.26.6.imx
+Version:                     1.28.1.imx
 Outgoing License:            LGPL-2.1
 License File:                LICENSE.txt
 Package Category:            Multimedia
 Type of Content:             source
 Description and comments:    Collection of well-groomed and well-maintained Gstreamer plugins
-Release Location:            https://github.com/nxp-imx/gst-plugins-base -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/gst-plugins-base -b lf-6.18.20-2.0.0
 Origin:                      NXP (LGPL-2.1)
                              Gstreamer plugins-Base (LGPL-2.1+) - http://gstreamer.freedesktop.org/src/gst-plugins-base/
 
 --------------------------------------------
 
 Package:                     gst-plugins-bad.git
-Version:                     1.26.6.imx
+Version:                     1.28.1.imx
 Outgoing License:            LGPL-2.1
 License File:                LICENSE.txt
 Package Category:            Multimedia
 Type of Content:             source
 Description and comments:    Gstreamer plug-ins that aren't up to par compared to the rest. Close to good quality but missing something.
-Release Location:            https://github.com/nxp-imx/gst-plugins-bad -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/gst-plugins-bad -b lf-6.18.20-2.0.0
 Origin:                      NXP (LGPL-2.1)
                              Gstreamer plugins-Bad (LGPL-2.1+) - http://gstreamer.freedesktop.org/src/gst-plugins-bad/
 
@@ -774,7 +768,7 @@ Version:                     1.0.2
 Outgoing License:            LA_OPT_NXP_Software_License v62 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            Multimedia
-Type of Content:             binary
+Type of Content:             binary and source
 Description and comments:    NXP Asynchronous Sample Rate Converter
 Release Location:            Mirror
 Origin:                      NXP (LA_OPT_NXP_Software_License)
@@ -782,26 +776,26 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
-Package:                     imx-sw-pdm-1.0.3.bin
+Package:                     imx-sw-pdm.git
 Version:                     1.0.3
-Outgoing License:            LA_OPT_NXP_Software_License v45 May 2023 Additional distribution license granted - Section 2.3 applies
+Outgoing License:            BSD-3-Clause
 License File:                COPYING
 Package Category:            Multimedia
-Type of Content:             binary
+Type of Content:             source
 Description and comments:    NXP PDM to PCM Software Decimation SIMD Library
-Release Location:            Mirror
+Release Location:            http://github.com/nxp-imx/imx-sw-pdm -b lf-6.18.20-2.0.0
 Origin:                      NXP (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
 Package:                     imx-vpuwrap.git
 Version:                     git
-Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
+Outgoing License:            BSD-3-Clause
 License File:                LICENSE.txt
 Package Category:            Multimedia
 Type of Content:             source
 Description and comments:    i.MX VPU wrapper library
-Release Location:            https://github.com/NXP/imx-vpuwrap.git -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-vpuwrap.git -b lf-6.18.20-2.0.0
 Origin:                      NXP (LA_OPT_NXP_Software_License)
                              sqlite (Public Domain) - http://www.hwaci.com/sw/sqlite/index.html
 
@@ -812,7 +806,7 @@ Version:                     5.4.39.3
 Outgoing License:            LA_OPT_NXP_Software_License v11 February 2020 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            Multimedia
-Type of Content:             binary
+Type of Content:             source
 Description and comments:    VPU library
 Release Location:            Mirror
 Origin:                      NXP (LA_OPT_NXP_Software_License)
@@ -820,12 +814,12 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
-Package:                     imx-vpu-hantro-1.39.0-ea804d0.bin
-Version:                     1.39.0
+Package:                     imx-vpu-hantro-1.40.0-52c7e45.bin
+Version:                     1.40.0
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            Multimedia
-Type of Content:             binary
+Type of Content:             source
 Description and comments:    VPU library
 Release Location:            Mirror
 Origin:                      VeriSilicon Inc. (LA_OPT_NXP_Software_License)
@@ -835,12 +829,12 @@ Origin:                      VeriSilicon Inc. (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
-Package:                     imx-vpu-hantro-daemon-1.8.0-6d3ec73
-Version:                     1.8.0
+Package:                     imx-vpu-hantro-daemon-1.10.0-dd94ffe
+Version:                     1.10.0
 Outgoing License:            MIT License
 License File:                LICENSE.txt
 Package Category:            Multimedia
-Type of Content:             binary
+Type of Content:             source
 Description and comments:    VPU library
 Release Location:            Mirror
 Origin:                      NXP (MIT)
@@ -849,8 +843,8 @@ Origin:                      NXP (MIT)
 
 --------------------------------------------
 
-Package:                     imx-vpu-hantro-vc-1.11.0-aarch64-6.12.49.bin
-Version:                     1.11.0
+Package:                     imx-vpu-hantro-vc-1.12.0-aarch64-6.18.20.bin
+Version:                     1.12.0
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            Multimedia
@@ -870,38 +864,24 @@ License File:                LICENSE
 Package Category:            Multimedia
 Type of Content:             source
 Description and comments:    Plugins for various audio libraries and sound servers
-Release Location:            https://github.com/nxp-imx/imx-alsa-plugins -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/imx-alsa-plugins -b lf-6.18.20-2.0.0
 Origin:                      NXP (GPL-2.0)
                              Alsa Plugins (GPL-2.0+) - ftp://ftp.alsa-project.org/pub/plugins/
                              GNU libtool (GPL-2.0+) http://www.gnu.org/software/libtool/
 
 --------------------------------------------
 
-Package:                     imx-dsp-2.1.10-ea4fe3f.bin
+Package:                     imx-dsp-2.1.10-571a57f.bin
 Version:                     2.1.10
-Outgoing License:            LA_OPT_NXP_Software_License v58 November 2024 Additional distribution license granted - Section 2.3 applies
+Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            Multimedia
 Type of Content:             binary
 Description and comments:    Proprietary codecs and parsers
 Release Location:            Mirror
-Origin:                      NXP (LA_OPT_NXP_Software_License)
+Origin:                      NXP (BSD-3-clause)
                              Cadence (MIT)
                              Matt Redfearn (BSD-3-clause)
-
---------------------------------------------
-
-Package:                     imx-dsp-codec-ext-2.1.8.bin
-Version:                     2.1.8
-Outgoing License:            LA_OPT_NXP_Software_License v56 April 2024 Additional distribution license granted - Section 2.3 applies
-License File:                COPYING
-Package Category:            Multimedia
-Type of Content:             binary
-Description and comments:    Proprietary codecs and parsers
-Release Location:            Mirror
-Origin:                      NXP (LA_OPT_NXP_Software_License)
-                             autoconf - Free Software Foundation (FSF All Permissive License)
-                             X Consortium (MIT)
 
 --------------------------------------------
 
@@ -912,20 +892,19 @@ License File:                LICENSE
 Package Category:            Multimedia
 Type of Content:             source
 Description and comments:    NXP Audio-Front-end is the software wrapper for ALSA
-Release Location:            https://github.com/nxp-imx/nxp-afe -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/nxp-afe -b lf-6.18.20-2.0.0
 Origin:                      NXP (BSD-3-Clause)
-
 
 --------------------------------------------
 
 Package:                     libcamera.git
-Version:                     0.5.2.imx
+Version:                     0.7.1.imx
 Outgoing License:            LGPL-2.1-or-later
 License File:                LICENSES/LGPL-2.1-or-later.txt
 Package Category:            Multimedia
 Type of Content:             source
 Description and comments:    A Linux camera management framework.
-Release Location:            https://github.com/nxp-imx/libcamera -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/libcamera -b lf-6.18.20-2.0.0
 Origin:                      NXP (LGPL-2.1-or-later)
                              libcamera (LGPL-2.1-or-later) - https://git.libcamera.org/libcamera/libcamera.git
                              libcamera apps and unit tests (GPL-2.0) (same as libcamera)
@@ -933,17 +912,16 @@ Origin:                      NXP (LGPL-2.1-or-later)
 --------------------------------------------
 
 Package:                     neo-ipa-uguzzi.git
-Version:                     0.2.5
+Version:                     0.2.7
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                LICENSES/LA_OPT_NXP_Software_License.txt
 Package Category:            Multimedia
 Type of Content:             binary and source
 Description and comments:    uGuzzi IPA for the libcamera NXP NEO pipeline
-Release Location:            https://github.com/nxp-imx/neo-ipa-uguzzi -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/neo-ipa-uguzzi -b lf-6.18.20-2.0.0
 Origin:                      NXP (LGPL-2.1-or-later)
                              Libcamera (LGPL-2.1-or-later, and additional licenses. See libcamera's original COPYING file for full list) - https://git.libcamera.org/libcamera/libcamera.git/
                              MM Solutions EAD (libs/libuguzzi*.so - LICENSES/LA_OPT_NXP_Software_License.txt)
-
 
 --------------------------------------------
 M4 Processor Packages
@@ -964,8 +942,8 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
-Package:                     imx8mm-m4-demo-25.09.00.bin
-Version:                     25.09.00
+Package:                     imx8mm-m4-demo-26.06.00.bin
+Version:                     26.06.00
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            M4_Processor
@@ -978,8 +956,8 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
-Package:                     imx8mq-m4-demo-25.09.00.bin
-Version:                     25.09.00
+Package:                     imx8mq-m4-demo-26.06.00.bin
+Version:                     26.06.00
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            M4_Processor
@@ -1022,8 +1000,8 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
 M7 Processor Packages
 --------------------------------------------
 
-Package:                     imx8mn-m7-demo-25.09.00.bin
-Version:                     25.09.00
+Package:                     imx8mn-m7-demo-26.06.00.bin
+Version:                     26.06.00
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            M7_Processor
@@ -1036,8 +1014,8 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
-Package:                     imx8mnddr3l-m7-demo-25.09.00.bin
-Version:                     25.09.00
+Package:                     imx8mnddr3l-m7-demo-26.06.00.bin
+Version:                     26.06.00
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            M7_Processor
@@ -1050,8 +1028,8 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
-Package:                     imx8mp-m7-demo-25.09.00.bin
-Version:                     25.09.00
+Package:                     imx8mp-m7-demo-26.06.00.bin
+Version:                     26.06.00
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            M7_Processor
@@ -1066,8 +1044,8 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
-Package:                     imx95-m7-demo-25.12.00.bin
-Version:                     25.12.00
+Package:                     imx95-m7-demo-26.06.00.bin
+Version:                     26.06.00
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            M7_Processor
@@ -1080,14 +1058,12 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
                              CMSIS DSP Library - ARM Limited (BSD-3-clause) - http://silver.arm.com
                              Real Time Engineers, Ltd (MIT) - https://aws.amazon.com/freertos/
                              Mentor Graphics, Ltd. (BSD-3-Clause) - https://github.com/OpenAMP/open-amp/
-
-
 --------------------------------------------
 M33 Processor Packages
 --------------------------------------------
 
-Package:                     imx8ulp-m33-demo-25.12.00.bin
-Version:                     25.12.00
+Package:                     imx8ulp-m33-demo-26.06.00.bin
+Version:                     26.06.00
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            M33_Processor
@@ -1102,8 +1078,8 @@ Origin:                      NXP (LA_OPT_NXP_Software_License)
 
 --------------------------------------------
 
-Package:                     imx93-m33-demo-25.12.00.bin
-Version:                     25.12.00
+Package:                     imx93-m33-demo-26.06.00.bin
+Version:                     26.06.00
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
 License File:                COPYING
 Package Category:            M33_Processor
@@ -1128,10 +1104,11 @@ License File:                LICENSE
 Package Category:            MachineLearning
 Type of Content:             source
 Description and comments:    eIQ examples based on TensorFlow Lite
-Release Location:            https://github.com/nxp-imx/eiq-examples -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/eiq-examples -b lf-6.18.20-2.0.0
 Origin:                      NXP (Apache-2.0)
                              tensorflow v2.10.0 (Apache-2.0) - https://github.com/tensorflow/tensorflow
                              hand_tracking (Apache-2.0) - https://github.com/wolterlw/hand_tracking
+
 --------------------------------------------
 
 Package:                     eiq-tvm-imx.git
@@ -1141,7 +1118,7 @@ License File:                LICENSE
 Package Category:            MachineLearning
 Type of Content:             source
 Description and comments:    Open Deep Learning Compiler Stack
-Release Location:            https://github.com/nxp-imx/eiq-tvm-imx -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/eiq-tvm-imx -b lf-6.18.20-2.0.0
 Origin:                      NXP (Apache-2.0)
                              Apache TVM (Apache-2.0) - https://github.com/apache/tvm
 
@@ -1154,7 +1131,7 @@ License File:                LICENSE.txt
 Package Category:            MachineLearning
 Type of Content:             source
 Description and comments:    ethos-u-driver-stack is the user space driver library for ethos-u NPU on iMX93 platform
-Release Location:            https://github.com/nxp-imx/ethos-u-driver-stack-imx -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/ethos-u-driver-stack-imx -b lf-6.18.20-2.0.0
 Origin:                      NXP (BSD-3-Clause)
                              ARM Limited ethos-u-linux-driver-stack v22.02 (Apache-2.0) - https://git.mlplatform.org/ml/ethos-u/ethos-u-linux-driver-stack.git
                              FlatBuffers (Apache-2.0)
@@ -1169,7 +1146,7 @@ License File:                LICENSE.txt
 Package Category:            MachineLearning
 Type of Content:             source
 Description and comments:    ethos-u-firmware is the binary NPU driver running on cortex-m33 core of NXP iMX93 platform
-Release Location:            https://github.com/nxp-imx/ethos-u-firmware -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/ethos-u-firmware -b lf-6.18.20-2.0.0
 Origin:                      NXP (BSD-3-Clause)
                              ARM Limited ethos-u-linux-driver-stack v22.02 (Apache-2.0) - https://git.mlplatform.org/ml/ethos-u/ethos-u-core-software.git
                              Amazon.com, Inc. FreeRTOS (MIT) - https://git.mlplatform.org/ml/ethos-u/ethos-u-core-software.git/tree/rtos/freertos_config/FreeRTOSConfig.h.in
@@ -1177,13 +1154,13 @@ Origin:                      NXP (BSD-3-Clause)
 --------------------------------------------
 
 Package:                     ethos-u-vela.git
-Version:                     4.3.0
+Version:                     5.0.0
 Outgoing License:            Apache-2.0
 License File:                LICENSE.txt
 Package Category:            MachineLearning
 Type of Content:             source
 Description and comments:    Tool to compile a TensorFlow Lite for Microcontrollers neural network model
-Release Location:            https://github.com/nxp-imx/ethos-u-vela -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/ethos-u-vela -b lf-6.18.20-2.0.0
 Origin:                      NXP (BSD-3-Clause)
                              ARM Limited ethos-u-vela v22.02 (Apache-2.0) - https://git.mlplatform.org/ml/ethos-u/ethos-u-vela.git
                              FlatBuffers (Apache-2.0)
@@ -1191,13 +1168,13 @@ Origin:                      NXP (BSD-3-Clause)
 --------------------------------------------
 
 Package:                     neutron.git
-Version:                     2.2.1
+Version:                     3.1.1
 Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025
 License File:                LICENSE.txt
 Package Category:            MachineLearning
 Type of Content:             source
 Description and comments:    The firmware library and converter for i.MX Neutron NPU
-Release Location:            https://github.com/nxp-imx/neutron -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/neutron -b lf-6.18.20-2.0.0
 Origin:                      NXP (LA_OPT_NXP_Software_License)
                              NXP (BSD-3-Clause)
 --------------------------------------------
@@ -1209,7 +1186,7 @@ License File:                COPYING.LESSER
 Package Category:            MachineLearning
 Type of Content:             source
 Description and comments:    A GStreamer NNstreamer pipelines real-time profiling plugin
-Release Location:            https://github.com/nxp-imx/nnshark -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/nnshark -b lf-6.18.20-2.0.0
 Origin:                      NXP (LGPL-2.1)
                              GstShark (LGPL-2.1) - https://github.com/RidgeRun/gst-shark
 
@@ -1224,7 +1201,7 @@ License File:                LICENSE
 Package Category:            MachineLearning
 Type of Content:             source
 Description and comments:    TensorFlow Lite C++ Library
-Release Location:            https://github.com/nxp-imx/tensorflow-imx -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/tensorflow-imx -b lf-6.18.20-2.0.0
 Origin:                      NXP (Apache-2.0)
                              TensorFlow (Apache-2.0) - https://github.com/tensorflow/tensorflow/
 
@@ -1237,7 +1214,7 @@ License File:                LICENSE
 Package Category:            MachineLearning
 Type of Content:             source
 Description and comments:    TensorFlow Lite Ethos-u Delegate
-Release Location:            https://github.com/nxp-imx/tflite-ethosu-delegate-imx -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/tflite-ethosu-delegate-imx -b lf-6.18.20-2.0.0
 Origin:                      NXP (Apache-2.0)
                              tensorflow v2.10.0 (Apache-2.0) - https://github.com/tensorflow/tensorflow
                              ARM ethos-u-linux-driver-stack v22.08 (Apache-2.0) - https://git.mlplatform.org/ml/ethos-u/ethos-u-linux-driver-stack.git
@@ -1251,9 +1228,8 @@ License File:                LICENSE.txt
 Package Category:            MachineLearning
 Type of Content:             source
 Description and comments:    TensorFlow Lite Neutron Delegate
-Release Location:            https://github.com/nxp-imx/tflite-neutron-delegate -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/tflite-neutron-delegate -b lf-6.18.20-2.0.0
 Origin:                      NXP (Apache-2.0)
-
 --------------------------------------------
 
 Package:                     tflite-vx-delegate-imx.git
@@ -1263,10 +1239,46 @@ License File:                LICENSE
 Package Category:            MachineLearning
 Type of Content:             source
 Description and comments:    TensorFlow Lite VX Delegate
-Release Location:            https://github.com/nxp-imx/tflite-vx-delegate-imx -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/tflite-vx-delegate-imx -b lf-6.18.20-2.0.0
 Origin:                      VeriSilicon Inc. (Apache-2.0) - https://github.com/VeriSilicon/tflite-vx-delegate.git
                              The TensorFlow Authors (Apache-2.0) - https://cs.opensource.google/tensorflow/tensorflow/+/master:tensorflow/lite/examples/minimal/
 
+--------------------------------------------
+
+Package:                     imx-nxp-ara2-2.1.1-0c162bb.bin
+Version:                     2.1.1
+Outgoing License:            LA_OPT_NXP_Software_License v63 May 2025 Additional distribution license granted - Section 2.3 applies
+License File:                LICENSE.txt
+Package Category:            MachineLearning
+Type of Content:             binary
+Description and comments:    Runtime SDK for AI/ML acceleration with Ara240 NPU on i.MX SoCs
+Release Location:            Mirror
+Origin:                      NXP (LA_OPT_NXP_Software_License)
+ 
+--------------------------------------------
+
+Package:                     eiq-aaf-connector.git
+Version:                     2.1
+Outgoing License:            LA_OPT_Online Code Hosting NXP_Software_License - v1.4 May 2025 
+License File:                LICENSE
+Package Category:            MachineLearning
+Type of Content:             source
+Description and comments:    REST-based server for inference on LLMs running on i.MX devices with Kinara
+Release Location:            https://github.com/nxp-imx-support/eiq-aaf-connector -b lf-6.18.20-2.0.0
+Origin:                      NXP (LA_OPT_Online Code Hosting NXP_Software_License - v1.4 May 2025)
+
+--------------------------------------------
+
+Package:                     uiodma-driver.git
+Version:                     1.0.0
+Outgoing License:            GPL-2.0 
+License File:                LICENSE.txt
+Package Category:            MachineLearning
+Type of Content:             source
+Description and comments:    Linux kernel driver providing userspace I/O (UIO) access to DMA-capable memory regions
+Release Location:            https://github.com/nxp-imx-support/uiodma-driver -b lf-6.18.20-2.0.0
+Origin:                      NXP (GPL-2.0-only)
+ 
 --------------------------------------------
 
 Package:                     tim-vx-imx.git
@@ -1276,7 +1288,7 @@ License File:                LICENSE
 Package Category:            MachineLearning
 Type of Content:             source
 Description and comments:    Tensor Interface Module for OpenVX
-Release Location:            https://github.com/nxp-imx/tim-vx-imx -b lf-6.12.49-2.2.0
+Release Location:            https://github.com/nxp-imx/tim-vx-imx -b lf-6.18.20-2.0.0
 Origin:                      Vivante Corporation (MIT)
                              The Khronos Group Inc. (Apache-2.0) - https://www.khronos.org/
                              The Android Open Source Project (Apache 2.0) - https://developer.android.com/index.html
@@ -1287,7 +1299,7 @@ GoPoint Packages
 
 
 Package:                    meta-nxp-demo-experience
-Release branch:             walnascar-6.12.49-2.2.0
+Release branch:             wrynose-6.18.20-2.0.0
 Outgoing License:           MIT
 License File:               ./licenses/LICENSE.txt
 Package Category:           Software build scripts
@@ -1300,7 +1312,7 @@ Origin:                     NXP (MIT) Yocto Recipes
 --------------------------------------------
 
 Package:                    nxp-demo-experience
-Release branch:             lf-6.12.49_2.2.0
+Release branch:             lf-6.18.20_2.0.0
 Outgoing License:           LA_OPT_Online Code Hosting NXP_Software_License - v1.4 May 2025
 License File:               nxp-demo-experience/LICENSE.txt
 Package Category:           Demo application
@@ -1315,7 +1327,7 @@ Origin:                     NXP (BSD-2-Clause)
 --------------------------------------------
 
 Package:                    nxp-demo-experience-demos-list
-Release branch:             lf-6.12.49_2.2.0
+Release branch:             lf-6.18.20_2.0.0
 Outgoing License:           LA_OPT_Online Code Hosting NXP_Software_License - v1.4 May 2025
 License File:               nxp-demo-experience-demos-list/LICENSE.txt
 Package Category:           Configuration
@@ -1328,7 +1340,7 @@ Origin:                     NXP (Proprietary, BSD-3-Clause, Apache-2.0)
 --------------------------------------------
 
 Package:                    nxp-demo-experience-assets
-Release branch:             lf-6.12.49_2.2.0
+Release branch:             lf-6.18.20_2.0.0
 Outgoing License:           LA_OPT_Online Code Hosting NXP_Software_License - v1.4 May 2025
 License File:               nxp-demo-experience-assets/LICENSE.txt
 Package Category:           Demo application
@@ -1345,7 +1357,7 @@ Origin:                     NXP (propietary)
 --------------------------------------------
 
 Package:                    nxp-nnstreamer-examples
-Version:                    1.6
+Version:                    1.8
 Release branch:             main
 Outgoing License:           BSD-3-Clause
 License File:               nxp-nnstreamer-examples/LICENSE

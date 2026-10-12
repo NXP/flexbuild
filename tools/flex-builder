@@ -123,7 +123,7 @@ check_http_request() {
 get_prebuilt_initrd() {
     local tfile=rootfs_poky_tiny_arm64.cpio.gz
     if [ ! -f $FBOUTDIR/images/$tfile ]; then
-        [ $HOSTARCH = x86_64 ] && check_http_request $DISTRO_SVR_URL/$tfile
+        check_http_request $DISTRO_SVR_URL/$tfile
         rm -f /tmp/$tfile
         log_mute wget --no-check-certificate --tries=3 --timeout=100 --continue --progress=bar --no-verbose --show-progress \
             $DISTRO_SVR_URL/$tfile -O /tmp/$tfile
@@ -237,11 +237,21 @@ build_board_rfs() {
     # root). When the host CPU is not arm64 this file is mandatory; fail early
     # with a clear hint instead of letting the later chroot die with
     # "Exec format error".
-    if [ -f /usr/bin/qemu-aarch64-static ]; then
+    #
+    # Detect the host architecture dynamically via 'uname -m' and only fall
+    # back to the inherited HOSTARCH env var if that fails for some reason.
+    # 'uname -m' reports arm64 hosts as "aarch64", matching the comparison
+    # below, so no normalization is needed here.
+    local host_arch
+    host_arch="$(uname -m 2>/dev/null || echo "${HOSTARCH:-unknown}")"
+    if [ "$host_arch" = "aarch64" ]; then
+        # Native arm64 host: binaries run directly, no QEMU interpreter needed.
+        :
+    elif [ -f /usr/bin/qemu-aarch64-static ]; then
         cp /usr/bin/qemu-aarch64-static "$target_rfs/usr/bin/qemu-aarch64-static"
-    elif [ "$HOSTARCH" != "aarch64" ]; then
+    else
         fbprint_e "qemu-aarch64-static not found on host: /usr/bin/qemu-aarch64-static"
-        fbprint_w "It is required to chroot into the arm64 rootfs on a $HOSTARCH host"
+        fbprint_w "It is required to chroot into the arm64 rootfs on a $host_arch host"
         fbprint_w "Please install it, e.g. 'sudo apt-get install qemu-user-static'"
         exit 1
     fi
@@ -386,10 +396,6 @@ flexbuild_launch_docker() {
 check_host_dependent_pkg() {
 	fbprint_n "Prepare the build environment on host "
 
-    # for creating .deb package
-    if ! command -v fpm >/dev/null 2>&1; then
-        log_mute gem install fpm
-    fi
 }
 
 generate_wic_img() {

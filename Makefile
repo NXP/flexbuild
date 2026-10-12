@@ -93,7 +93,6 @@ export SOCFAMILY socfamily DISTRIB_VERSION DEFAULT_REPO_TAG FBDIR DISTRO_SVR_URL
 export ARCH := arm64
 export CROSS_COMPILE := aarch64-linux-gnu-
 export DISTROTYPE := debian
-export DISTROVARIANT := server
 export FBOUTDIR := $(FBDIR)/build_$(DISTRIB_VERSION)
 export DEBDIR := $(FBOUTDIR)/apps/apps_debian_$(MACHINE)
 export PKGDIR := $(FBDIR)/components_$(DISTRIB_VERSION)
@@ -106,7 +105,6 @@ export MAKEFLAGS += -j$(JOBS) --no-print-directory
 export KERNEL_PATH := $(PKGDIR)/linux/linux
 export KERNEL_OUTPUT_PATH := $(FBOUTDIR)/linux/linux/arm64/$(SOCFAMILY)/output
 export INSTALL_MOD_PATH := $(FBOUTDIR)/linux/kernel/arm64/$(SOCFAMILY)
-export HOSTARCH := x86_64
 
 export PKG_CONFIG_SYSROOT_DIR := $(RFSDIR)
 export LD_LIBRARY_PATH := $(RFSDIR)/usr/lib:$(RFSDIR)/usr/lib/aarch64-linux-gnu
@@ -277,6 +275,10 @@ help:
 	@echo "Current machine:           $(MACHINE)"
 	@echo "LSDK Version:              $(DISTRIB_VERSION)"
 	@echo "==================================================================="
+	@echo ""
+	@echo ""
+	@echo "Supported machines:"
+	@python3 tools/board_conf.py --list | sed 's/^/  - /'
 	@echo ""
 	@echo ""
 

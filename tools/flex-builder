@@ -123,10 +123,10 @@ check_http_request() {
 get_prebuilt_initrd() {
     local tfile=rootfs_poky_tiny_arm64.cpio.gz
     if [ ! -f $FBOUTDIR/images/$tfile ]; then
-        check_http_request $DISTRO_SVR_URL/$tfile
+        check_http_request https://www.nxp.com/lgfiles/sdk/$tfile
         rm -f /tmp/$tfile
         log_mute wget --no-check-certificate --tries=3 --timeout=100 --continue --progress=bar --no-verbose --show-progress \
-            $DISTRO_SVR_URL/$tfile -O /tmp/$tfile
+            https://www.nxp.com/lgfiles/sdk/$tfile -O /tmp/$tfile
         mv /tmp/$tfile $FBOUTDIR/images/$tfile
     fi
 }

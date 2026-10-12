@@ -12,7 +12,6 @@ FBDIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 BLD := $(FBDIR)/tools/flex-builder
 FINST := $(FBDIR)/tools/flex-installer
 PYTHON := python3
-DISTRO_SVR_URL := https://www.nxp.com/lgfiles/sdk
 DEBIAN_CODENAME := trixie
 DEBIAN_VERSION := 13
 
@@ -88,7 +87,7 @@ endif
 export JOBS := $(CONFIG_JOBS)
 export DEBIAN_VERSION DEBIAN_CODENAME
 export DEBIAN_MIRRORS := $(strip $(subst ",,$(CONFIG_DEBIAN_MIRRORS)))
-export SOCFAMILY socfamily DISTRIB_VERSION DEFAULT_REPO_TAG FBDIR DISTRO_SVR_URL
+export SOCFAMILY socfamily DISTRIB_VERSION DEFAULT_REPO_TAG FBDIR
 
 export ARCH := arm64
 export CROSS_COMPILE := aarch64-linux-gnu-

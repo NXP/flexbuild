@@ -4,7 +4,15 @@ Section: libs
 Priority: optional
 Architecture: arm64
 Platforms: imx8mp,imx8mm,imx8qm,imx91,imx93,imx95
+Depends: alsa-utils, pipewire, wireplumber, pipewire-pulse
 Maintainer: NXP <lauren.post@nxp.com>
-Description: NXP i.MX alsa-state runtime files
+Description: NXP i.MX ALSA state, UCM profiles and PipeWire stack
  Runtime files for the flexbuild recipe alsa_state.
- Corresponds to the yocto package alsa-state.
+ Corresponds to the Yocto packages alsa-state and pipewire.
+ .
+ Includes:
+  - ALSA scenario state files (asound.state, asound.conf)
+  - NXP i.MX ALSA UCM2 profiles (overlay on alsa-ucm-conf)
+  - System-wide PipeWire, WirePlumber and pipewire-pulse
+    systemd units with static enable symlinks
+  - A dedicated "pipewire" system user/group (created by postinst)

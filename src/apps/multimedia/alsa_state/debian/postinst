@@ -1,0 +1,16 @@
+#!/bin/sh
+# postinst for alsa-state: create the pipewire system user/group.
+set -e
+
+case "$1" in
+    configure)
+        getent group pipewire >/dev/null || groupadd --system pipewire
+        getent passwd pipewire >/dev/null || \
+            useradd --system -g pipewire -G audio,video \
+                    -d / -s /usr/sbin/nologin \
+                    -c "PipeWire multimedia daemon" pipewire
+        ;;
+esac
+
+#DEBHELPER#
+exit 0

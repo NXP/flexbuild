@@ -18,86 +18,6 @@ set +e
 
 log() { echo "[INFO] $*"; }
 
-# Install the i.MX audio stack into the rootfs: NXP ALSA UCM profiles plus
-# system-wide PipeWire/WirePlumber units. Only called for CONFIG_PLATFORM_IMX
-# (see install_files_to_rootfs); Layerscape images are headless and skip it.
-install_imx_audio_stack() {
-    local ROOTDIR="$1"
-
-    log "Installing i.MX audio stack (PipeWire + WirePlumber + NXP ALSA UCM)"
-
-    # NXP i.MX ALSA UCM profiles. These mirror the files the Yocto meta-imx
-    # alsa-ucm-conf bbappend adds on top of upstream alsa-ucm-conf. They let
-    # WirePlumber/PipeWire select the audio device by card NAME
-    # (PlaybackPCM "hw:${CardId}") instead of a fixed card index, so playback
-    # is routed to the real codec regardless of ALSA card enumeration order
-    # (for example when a bt-sco card registers before the onboard codec).
-    # Installed under /usr/share/alsa/ucm2 as an overlay on the stock
-    # alsa-ucm-conf package; only NXP-added files are shipped so upstream
-    # profiles are left untouched.
-    if [ -d "$FBDIR"/src/system/alsa_ucm/ucm2 ]; then
-        mkdir -p "$ROOTDIR"/usr/share/alsa/ucm2
-        cp -a "$FBDIR"/src/system/alsa_ucm/ucm2/. "$ROOTDIR"/usr/share/alsa/ucm2/
-        find "$ROOTDIR"/usr/share/alsa/ucm2/NXP "$ROOTDIR"/usr/share/alsa/ucm2/conf.d \
-            -type f -name '*.conf' -exec chmod 0644 {} + 2>/dev/null || true
-    fi
-
-    # System-wide PipeWire + WirePlumber.
-    #
-    # The Debian pipewire packages only ship *per-user* systemd units that
-    # carry "ConditionUser=!root", so they never start for the root session.
-    # flexbuild runs the graphical session (weston) as root and does not keep
-    # a lingering per-user systemd session, so with the stock units nothing
-    # starts PipeWire at boot and gplay/alsasink falls back to the raw ALSA
-    # default (hw:0,0). The Yocto image instead runs PipeWire system-wide under
-    # a dedicated "pipewire" user; replicate that here by installing
-    # system-scope units (ExecStart uses "wireplumber -p main-systemwide") and
-    # enabling them. Together with the NXP UCM profiles above this makes
-    # WirePlumber pick the onboard codec by card name, independent of the ALSA
-    # card index.
-    install -D -m 644 "$FBDIR"/src/system/pipewire/pipewire.service       "$ROOTDIR"/usr/lib/systemd/system/pipewire.service
-    install -D -m 644 "$FBDIR"/src/system/pipewire/pipewire.socket        "$ROOTDIR"/usr/lib/systemd/system/pipewire.socket
-    install -D -m 644 "$FBDIR"/src/system/pipewire/wireplumber.service    "$ROOTDIR"/usr/lib/systemd/system/wireplumber.service
-    install -D -m 644 "$FBDIR"/src/system/pipewire/pipewire-pulse.service "$ROOTDIR"/usr/lib/systemd/system/pipewire-pulse.service
-    install -D -m 644 "$FBDIR"/src/system/pipewire/pipewire-pulse.socket  "$ROOTDIR"/usr/lib/systemd/system/pipewire-pulse.socket
-
-    # Dedicated system user for the daemons (matches the Yocto sysusers entry).
-    chroot "$ROOTDIR" /usr/bin/env LC_ALL=C LANG=C /bin/bash -c '
-        getent group pipewire >/dev/null || groupadd --system pipewire
-        getent passwd pipewire >/dev/null || \
-            useradd --system -g pipewire -G audio,video \
-                    -d / -s /usr/sbin/nologin \
-                    -c "PipeWire multimedia daemon" pipewire
-    ' || true
-
-    # Statically enable the system-wide units (symlink the [Install] wants so
-    # it works without a running systemd in the build context).
-    mkdir -p "$ROOTDIR"/etc/systemd/system/default.target.wants \
-             "$ROOTDIR"/etc/systemd/system/sockets.target.wants \
-             "$ROOTDIR"/etc/systemd/system/pipewire.service.wants \
-             "$ROOTDIR"/etc/systemd/user
-    ln -sf /usr/lib/systemd/system/pipewire.service \
-        "$ROOTDIR"/etc/systemd/system/default.target.wants/pipewire.service
-    ln -sf /usr/lib/systemd/system/pipewire.socket \
-        "$ROOTDIR"/etc/systemd/system/sockets.target.wants/pipewire.socket
-    ln -sf /usr/lib/systemd/system/pipewire-pulse.socket \
-        "$ROOTDIR"/etc/systemd/system/sockets.target.wants/pipewire-pulse.socket
-    ln -sf /usr/lib/systemd/system/wireplumber.service \
-        "$ROOTDIR"/etc/systemd/system/pipewire.service.wants/wireplumber.service
-    ln -sf /usr/lib/systemd/system/pipewire-pulse.service \
-        "$ROOTDIR"/etc/systemd/system/pipewire.service.wants/pipewire-pulse.service
-    # Provide the session-manager alias that pipewire-pulse.service wants.
-    ln -sf /usr/lib/systemd/system/wireplumber.service \
-        "$ROOTDIR"/usr/lib/systemd/system/pipewire-session-manager.service
-
-    # Mask the stock per-user units so a stray user session does not start a
-    # second, conflicting PipeWire instance alongside the system-wide one.
-    for _u in pipewire.service pipewire.socket pipewire-pulse.service \
-              pipewire-pulse.socket wireplumber.service; do
-        ln -sf /dev/null "$ROOTDIR"/etc/systemd/user/"$_u"
-    done
-}
-
 install_files_to_rootfs() {
     local ROOTDIR="$1"
 
@@ -146,17 +66,6 @@ install_files_to_rootfs() {
     install -D -m 644 "$FBDIR"/src/system/51-bluez-imx.conf       "$ROOTDIR"/usr/share/wireplumber/wireplumber.conf.d/
     install -D -m 644 "$FBDIR"/src/system/80-disable-logind.conf  "$ROOTDIR"/usr/share/wireplumber/wireplumber.conf.d/
     install -D -m 644 "$FBDIR"/configs/debian/extra_packages_list "$ROOTDIR"/etc/
-
-    # NXP i.MX audio stack (PipeWire + WirePlumber + NXP ALSA UCM profiles).
-    #
-    # Only i.MX platforms ship a graphical/multimedia stack and need audio
-    # routing; Layerscape platforms are headless and have no onboard audio
-    # codec, so this whole block is gated on CONFIG_PLATFORM_IMX. The CONFIG_*
-    # variables are exported by the top-level Makefile ("export $(CONFIG_VARS)")
-    # and inherited here through tools/distro_debian.
-    if [ "${CONFIG_PLATFORM_IMX:-}" = "y" ]; then
-        install_imx_audio_stack "$ROOTDIR"
-    fi
 
     # First-boot (run once) and every-boot systemd services plus their scripts.
     install -D -m 644 "$FBDIR"/src/system/nxp-firstboot.service "$ROOTDIR"/lib/systemd/system/nxp-firstboot.service

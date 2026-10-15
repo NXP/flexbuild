@@ -1,0 +1,29 @@
+[Unit]
+Description=PipeWire Multimedia Service
+# System-wide PipeWire. flexbuild runs the graphical session (weston) as root
+# and does not keep a lingering per-user systemd session, so the Debian stock
+# per-user pipewire units (which carry ConditionUser=!root) never start on a
+# headless/root boot. This mirrors the Yocto meta setup, which runs PipeWire
+# system-wide under a dedicated "pipewire" user.
+Requires=pipewire.socket
+
+
+
+[Service]
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+NoNewPrivileges=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+Type=simple
+AmbientCapabilities=CAP_SYS_NICE
+ExecStart=/usr/bin/pipewire
+Restart=on-failure
+RuntimeDirectory=pipewire
+RuntimeDirectoryPreserve=yes
+User=pipewire
+Environment=PIPEWIRE_RUNTIME_DIR=%t/pipewire
+
+[Install]
+Also=pipewire.socket
+WantedBy=default.target

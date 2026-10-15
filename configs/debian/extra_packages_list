@@ -1064,6 +1064,7 @@ imx_runtime_tools=(
     # System / admin tools
     bridge-utils
     wpasupplicant
+    hostapd
     mtd-utils
     pciutils
     usbutils

@@ -1,0 +1,49 @@
+From 84839cb8532b75085b25b1d3083ec19aaa1e78ca Mon Sep 17 00:00:00 2001
+From: Andy Tang <andy.tang@nxp.com>
+Date: Thu, 15 Oct 2026 00:18:04 -0700
+Subject: [PATCH] imx8mp: evk/frdm: remove explicit CONFIG_SYS_BOOTM_LEN
+ override
+
+Both imx8mp_evk_defconfig and imx8mp_frdm_defconfig explicitly set
+CONFIG_SYS_BOOTM_LEN=0x2000000 (32MB), which is too small.
+
+The imx95_15x15_evk_defconfig does not set this value, relying on
+the Kconfig default in boot/Kconfig which provides 0x8000000 (128MB)
+for ARM64 targets.
+
+Remove the explicit override from both imx8mp defconfigs so they
+use the ARM64 default of 0x8000000, matching imx95 behavior.
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+ configs/imx8mp_evk_defconfig  | 1 -
+ configs/imx8mp_frdm_defconfig | 1 -
+ 2 files changed, 2 deletions(-)
+
+diff --git a/configs/imx8mp_evk_defconfig b/configs/imx8mp_evk_defconfig
+index 7e7a1d0e1f2..13356607f02 100644
+--- a/configs/imx8mp_evk_defconfig
++++ b/configs/imx8mp_evk_defconfig
+@@ -25,7 +25,6 @@ CONFIG_SPL_TEXT_BASE=0x920000
+ CONFIG_SPL_HAS_BSS_LINKER_SECTION=y
+ CONFIG_SPL_BSS_START_ADDR=0x96e000
+ CONFIG_SPL_BSS_MAX_SIZE=0x2000
+-CONFIG_SYS_BOOTM_LEN=0x2000000
+ CONFIG_SYS_LOAD_ADDR=0x40400000
+ CONFIG_SPL=y
+ CONFIG_SPL_IMX_ROMAPI_LOADADDR=0x48000000
+diff --git a/configs/imx8mp_frdm_defconfig b/configs/imx8mp_frdm_defconfig
+index 87694560dea..221aa176e1a 100644
+--- a/configs/imx8mp_frdm_defconfig
++++ b/configs/imx8mp_frdm_defconfig
+@@ -25,7 +25,6 @@ CONFIG_SPL_TEXT_BASE=0x920000
+ CONFIG_SPL_HAS_BSS_LINKER_SECTION=y
+ CONFIG_SPL_BSS_START_ADDR=0x96e000
+ CONFIG_SPL_BSS_MAX_SIZE=0x2000
+-CONFIG_SYS_BOOTM_LEN=0x2000000
+ CONFIG_SYS_LOAD_ADDR=0x40400000
+ CONFIG_SPL=y
+ CONFIG_SPL_IMX_ROMAPI_LOADADDR=0x48000000
+-- 
+2.43.0
+

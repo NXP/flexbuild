@@ -29,11 +29,11 @@
 		 */
 		kernel {
 			description = "ARM64 Linux kernel";
-			data = /incbin/("../../build/linux/kernel/arm64/IMX/Image");
+			data = /incbin/("../../build/linux/kernel/arm64/IMX/Image.gz");
 			type = "kernel";
 			arch = "arm64";
 			os = "linux";
-			compression = "none";
+			compression = "gzip";
 			load = <0x80480000>;
 			entry = <0x80480000>;
 		};

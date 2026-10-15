@@ -190,7 +190,13 @@ ifneq ($(BOARDS),)
 $(BOARDS):
 	@echo "==> Configuring and building for $@"
 	$(MAKE) $@_defconfig
-	$(MAKE) all
+	# The parent make exported every CONFIG_* read from the *previous* .config
+	# (see 'export $(CONFIG_VARS)' above). After regenerating .config for a new
+	# machine, those stale exports (e.g. CONFIG_PLATFORM_LS) would still live in
+	# the environment and the fresh .config cannot clear them, because unset
+	# bools are written as '# CONFIG_X is not set' comments, not assignments.
+	# Strip the inherited CONFIG_* vars so 'make all' sees only the new config.
+	env $(foreach v,$(CONFIG_VARS),-u $(v)) $(MAKE) all
 endif
 
 .PHONY: config

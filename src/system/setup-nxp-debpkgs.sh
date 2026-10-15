@@ -31,19 +31,41 @@ fi
 
 log "Configuring NXP Debian package repository..."
 
-# Download and install GPG key
-if curl -fsSL --connect-timeout 5 --max-time 60 "$GPG_KEY_URL" | \
-        gpg --dearmor -o "$KEYRING"; then
-    log "Installed NXP apt keyring: $KEYRING"
+# Download and install GPG key.
+# Skip entirely if the keyring is already present and non-empty.
+# Otherwise download to a temp file first so a failed/404 download never pipes
+# empty data into gpg (which would otherwise prompt interactively to overwrite
+# an existing keyring). Use "gpg --batch --yes" to disable all prompts.
+if [ -s "$KEYRING" ]; then
+    log "NXP apt keyring already present, skipping download: $KEYRING"
 else
-    echo "[WARN] Failed to install NXP apt keyring" >&2
+    tmp_key="$(mktemp)"
+    if curl -fsSL --connect-timeout 5 --max-time 60 "$GPG_KEY_URL" -o "$tmp_key" \
+            && [ -s "$tmp_key" ] \
+            && gpg --batch --yes --dearmor -o "$KEYRING" "$tmp_key"; then
+        log "Installed NXP apt keyring: $KEYRING"
+    else
+        echo "[WARN] Failed to install NXP apt keyring (URL: $GPG_KEY_URL)" >&2
+    fi
+    rm -f "$tmp_key"
 fi
 
-# Download source configuration
-if curl -fsSL --connect-timeout 5 --max-time 60 "$SOURCES_URL" -o "$SOURCES"; then
-    log "Installed NXP apt sources: $SOURCES"
+# Download source configuration.
+# Skip entirely if the sources file is already present and non-empty.
+# Otherwise download to a temp file first, then install it only when the
+# download succeeded and produced non-empty content.
+if [ -s "$SOURCES" ]; then
+    log "NXP apt sources already present, skipping download: $SOURCES"
 else
-    echo "[WARN] Failed to install NXP apt sources" >&2
+    tmp_src="$(mktemp)"
+    if curl -fsSL --connect-timeout 5 --max-time 60 "$SOURCES_URL" -o "$tmp_src" \
+            && [ -s "$tmp_src" ]; then
+        mv -f "$tmp_src" "$SOURCES"
+        log "Installed NXP apt sources: $SOURCES"
+    else
+        echo "[WARN] Failed to install NXP apt sources (URL: $SOURCES_URL)" >&2
+    fi
+    rm -f "$tmp_src"
 fi
 
 # Note: "apt update" is intentionally NOT run here; the repository is only

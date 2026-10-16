@@ -452,7 +452,7 @@ generate_wic_img() {
         -r "$rootfsimg"
 
     if [ $? -eq 0 ]; then
-        local wic_image="rootfs_${DISTRIB_VERSION}_debian_${MACHINE}.wic.zst"
+        local wic_image="image_${DISTRIB_VERSION}_debian_${MACHINE}.wic.zst"
         if [ -f "$FBOUTDIR/images/$wic_image" ]; then
             fbprint_d "WIC image created: $FBOUTDIR/images/$wic_image"
             log_mute ls -lh "$FBOUTDIR/images/$wic_image"

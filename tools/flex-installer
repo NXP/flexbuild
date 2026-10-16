@@ -1048,7 +1048,7 @@ elif [ $instruction = mkwic ]; then
     fi
 
     # Define WIC image filename
-    wic_image="rootfs_${distroversion}_debian_${machine}.wic"
+    wic_image="image_${distroversion}_debian_${machine}.wic"
     wic_image_zst="${wic_image}.zst"
 
     print_n "Creating ${wic_image} with size ${DEFAULT_SDCARD_IMG_SIZE_MB}MB, waiting"
@@ -1095,6 +1095,8 @@ elif [ $instruction = mkwic ]; then
     # ls -lh ${wic_image_zst}
     print_n "Run the following command to burn ${wic_image_zst} to SD card:"
 	echo "$ zstd -d ${wic_image_zst} && sudo dd if=${wic_image} of=/dev/<dev> bs=1M conv=fsync status=progress"
+	echo "Or:"
+	echo "$ zstdcat ${wic_image_zst} | sudo dd of=/dev/<dev> bs=1M conv=fsync status=progress"
 	echo ""
 elif [ $instruction = backup ]; then
     mount_device

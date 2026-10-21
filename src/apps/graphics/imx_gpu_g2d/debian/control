@@ -2,6 +2,7 @@ Package: imx-gpu-g2d-imx8m
 Version: 2.5
 Section: libs
 Priority: optional
+Provides: imx-gpu-g2d
 Architecture: arm64
 Platforms: imx8mp,imx8mm,ls1028a
 Maintainer: NXP <lauren.post@nxp.com>

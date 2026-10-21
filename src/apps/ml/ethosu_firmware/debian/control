@@ -2,6 +2,7 @@ Package: ethosu-firmware-imx93
 Version: 24.05
 Section: libs
 Priority: optional
+Provides: ethosu-firmware
 Architecture: arm64
 Platforms: imx93
 Maintainer: NXP <lauren.post@nxp.com>

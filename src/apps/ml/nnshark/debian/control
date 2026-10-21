@@ -2,6 +2,7 @@ Package: nnshark-imx8mp
 Version: 2023.11
 Section: libs
 Priority: optional
+Provides: nnshark
 Architecture: arm64
 Platforms: imx8mp
 Maintainer: NXP <lauren.post@nxp.com>

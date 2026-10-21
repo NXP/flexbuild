@@ -2,6 +2,7 @@ Package: tflite-ethosu-delegate-imx93
 Version: 2.19.0
 Section: libs
 Priority: optional
+Provides: tflite-ethosu-delegate
 Architecture: arm64
 Platforms: imx93
 Maintainer: NXP <lauren.post@nxp.com>

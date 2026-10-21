@@ -458,8 +458,8 @@ nxp_ls_common=(
 )
 
 nxp_ls_ls1028a=(
-    gpu-viv-imx8
-    imx-gpu-g2d-imx8m
+    gpu-viv
+    imx-gpu-g2d
     libdrm
     optee-os-ls1028a
     wayland-protocols
@@ -467,14 +467,14 @@ nxp_ls_ls1028a=(
 )
 
 nxp_ls_ls1043a=(
-    fmc-ls104x
-    fmlib-ls104x
+    fmc
+    fmlib
     optee-os-ls1043a
 )
 
 nxp_ls_ls1046a=(
-    fmc-ls104x
-    fmlib-ls104x
+    fmc
+    fmlib
     optee-os-ls1046a
 )
 
@@ -541,7 +541,7 @@ nxp_imx_common=(
 
 nxp_imx_imx8mm=(
     gputop-imx8
-    gpu-viv-imx8
+    gpu-viv
     gst-plugins-base-imx8m
     gtec-demo-framework-imx8m
     imx-camera-rotation-imx8m
@@ -549,7 +549,7 @@ nxp_imx_imx8mm=(
     imx-demos-list
     imx-ebike-vit
     imx-g2d-samples-imx8m
-    imx-gpu-g2d-imx8m
+    imx-gpu-g2d
     imx-gst-plugin-imx8mm
     imx-smart-kitchen
     imx-smw-imx8mm
@@ -566,7 +566,7 @@ nxp_imx_imx8mm=(
 
 nxp_imx_imx8mp=(
     gputop-imx8
-    gpu-viv-imx8
+    gpu-viv
     gst-plugins-base-imx8m
     gtec-demo-framework-imx8m
     imx-camera-rotation-imx8m
@@ -576,31 +576,31 @@ nxp_imx_imx8mp=(
     imx-dsp-imx8mp
     imx-ebike-vit
     imx-g2d-samples-imx8m
-    imx-gpu-g2d-imx8m
+    imx-gpu-g2d
     imx-gst-plugin-imx8mp
-    imx-isp-imx8mp
+    imx-isp
     imx-smart-fitness
     imx-smart-kitchen
     imx-smw-imx8mp
     imx-vpu-hantro-daemon-imx8mp
     imx-vpu-hantro-imx8mp
-    imx-vpu-hantro-vc-imx8mp
+    imx-vpu-hantro-vc
     imx-vpuwrap-imx8mp
     keyctl-caam
     libgpuperfcnt-imx8
     mcore-demo-imx8mp
-    nnshark-imx8mp
+    nnshark
     optee-os-imx8mp
     sof-zephyr-imx8
-    tflite-vx-delegate-imx8
-    tim-vx-imx8
+    tflite-vx-delegate
+    tim-vx
     weston-imx8m
     isp-vvcam-module
 )
 
 nxp_imx_imx8qm=(
     gputop-imx8
-    gpu-viv-imx8
+    gpu-viv
     gst-plugins-base-imx8qm
     imx-dpu-g2d-imx8qm
     imx-dsp-codec-ext-imx8qm
@@ -613,8 +613,8 @@ nxp_imx_imx8qm=(
     mcore-demo-imx8qm
     optee-os-imx8qm
     sof-zephyr-imx8
-    tflite-vx-delegate-imx8
-    tim-vx-imx8
+    tflite-vx-delegate
+    tim-vx
     weston-imx8qm
 )
 
@@ -630,25 +630,25 @@ nxp_imx_imx91=(
 
 nxp_imx_imx93=(
     eiq-examples-imx93
-    ethosu-driver-stack-imx93
-    ethosu-firmware-imx93
-    ethosu-vela-imx93
+    ethosu-driver-stack
+    ethosu-firmware
+    ethosu-vela
     gst-plugins-base-imx93
     imx-demo-experience
     imx-demos-list
     imx-ebike-vit
-    imx-ele-imx93
+    imx-ele
     imx-g2d-samples-imx93
     imx-gst-plugin-imx93
-    imx-lib-imx93
-    imx-pxp-g2d-imx93
+    imx-lib
+    imx-pxp-g2d
     imx-secure-enclave-imx93
     imx-smart-fitness
     imx-smart-kitchen
     imx-smw-imx93
     mcore-demo-imx93
     optee-os-imx93
-    tflite-ethosu-delegate-imx93
+    tflite-ethosu-delegate
     weston-imx93
 )
 
@@ -667,13 +667,13 @@ nxp_imx_imx95=(
     imx-smw-imx95
     libcamera-imx95
     libgpuperfcnt-imx95
-    mali-imx-imx95
+    mali-imx
     mcore-demo-imx95
     neo-ipa-uguzzi
-    neutron-imx95
+    neutron
     optee-os-imx95
     sof-zephyr-imx95
-    tflite-neutron-delegate-imx95
+    tflite-neutron-delegate
     weston-imx95
 )
 

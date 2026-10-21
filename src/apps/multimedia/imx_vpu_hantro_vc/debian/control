@@ -2,6 +2,7 @@ Package: imx-vpu-hantro-vc-imx8mp
 Version: 1.12.0
 Section: libs
 Priority: optional
+Provides: imx-vpu-hantro-vc
 Architecture: arm64
 Platforms: imx8mp
 Maintainer: NXP <lauren.post@nxp.com>

@@ -2,6 +2,7 @@ Package: imx-ele-imx93
 Version: 6.18.20
 Section: libs
 Priority: optional
+Provides: imx-ele
 Architecture: arm64
 Platforms: imx93
 Maintainer: NXP <lauren.post@nxp.com>

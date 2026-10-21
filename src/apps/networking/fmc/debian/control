@@ -2,6 +2,7 @@ Package: fmc-ls104x
 Version: 1.0
 Section: net
 Priority: optional
+Provides: fmc
 Architecture: arm64
 Platforms: ls014x
 Maintainer: NXP <lauren.post@nxp.com>

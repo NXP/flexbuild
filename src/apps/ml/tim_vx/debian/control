@@ -2,6 +2,7 @@ Package: tim-vx-imx8
 Version: 1.2.2
 Section: libs
 Priority: optional
+Provides: tim-vx
 Architecture: arm64
 Platforms: imx8mp,imx8qm
 Maintainer: NXP <lauren.post@nxp.com>

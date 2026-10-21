@@ -2,6 +2,7 @@ Package: tflite-neutron-delegate-imx95
 Version: 2.19.0
 Section: libs
 Priority: optional
+Provides: tflite-neutron-delegate
 Architecture: arm64
 Platforms: imx95
 Maintainer: NXP <lauren.post@nxp.com>

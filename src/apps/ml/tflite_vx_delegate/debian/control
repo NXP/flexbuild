@@ -2,6 +2,7 @@ Package: tflite-vx-delegate-imx8
 Version: 2.19.0
 Section: libs
 Priority: optional
+Provides: tflite-vx-delegate
 Architecture: arm64
 Platforms: imx8mp,imx8qm
 Maintainer: NXP <lauren.post@nxp.com>

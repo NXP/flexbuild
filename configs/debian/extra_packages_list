@@ -1087,6 +1087,13 @@ imx_runtime_tools=(
     # Bluetooth / wireless
     bluez
 
+    # ofono: HFP/HSP backend used by WirePlumber bluez5 monitor
+    # (bluez5.hfphsp-backend = "ofono" in 51-bluez-imx.conf). Without this
+    # package wireplumber logs "Failed to start HFP/HSP backend ofono" and
+    # Bluetooth headset HFP/HSP voice-call audio profile does not work
+    # (A2DP music playback is unaffected).
+    ofono
+
     # PipeWire audio stack
     pipewire-audio
     pipewire-pulse

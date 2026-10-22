@@ -2,6 +2,7 @@ Package: libgpuperfcnt-@PLATFORM@
 Version: 1.4.0
 Section: libs
 Priority: optional
+Provides: libgpuperfcnt
 Architecture: arm64
 Platforms: imx8mp,imx8mm,imx8qm,imx95
 Maintainer: NXP <lauren.post@nxp.com>

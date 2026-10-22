@@ -2,6 +2,7 @@ Package: optee-os-@PLATFORM@
 Version: 4.10.0
 Section: admin
 Priority: optional
+Provides: optee-os
 Architecture: arm64
 Platforms: imx8mp,imx8mm,imx8qm,imx91,imx93,imx95,ls
 Maintainer: NXP <lauren.post@nxp.com>

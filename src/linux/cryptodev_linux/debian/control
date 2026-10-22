@@ -2,6 +2,7 @@ Package: cryptodev-linux-@PLATFORM@
 Version: 6.18.20
 Section: kernel
 Priority: optional
+Provides: cryptodev-linux
 Architecture: arm64
 Platforms: imx
 Maintainer: NXP <lauren.post@nxp.com>

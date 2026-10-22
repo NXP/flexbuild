@@ -2,6 +2,7 @@ Package: imx-vpuwrap-@PLATFORM@
 Version: 4.10.3
 Section: libs
 Priority: optional
+Provides: imx-vpuwrap
 Architecture: arm64
 Platforms: imx8mp,imx8mm
 Maintainer: NXP <lauren.post@nxp.com>

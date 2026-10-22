@@ -2,6 +2,7 @@ Package: weston-@PLATFORM@
 Version: 15.0.1
 Section: libs
 Priority: optional
+Provides: weston
 Architecture: arm64
 Platforms: imx8mp,imx8mm,imx8qm,imx91,imx93,imx95,ls1028a
 Maintainer: NXP <lauren.post@nxp.com>

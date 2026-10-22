@@ -2,6 +2,7 @@ Package: libcamera-@PLATFORM@
 Version: 0.7.1
 Section: libs
 Priority: optional
+Provides: libcamera
 Architecture: arm64
 Platforms: imx8mm,imx95
 Maintainer: NXP <lauren.post@nxp.com>

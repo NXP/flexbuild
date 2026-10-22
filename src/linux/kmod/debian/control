@@ -2,6 +2,7 @@ Package: kernel-modules-@PLATFORM@
 Version: 1.0
 Section: kernel
 Priority: optional
+Provides: kernel-modules
 Architecture: arm64
 Maintainer: NXP <support@nxp.com>
 Platforms: all

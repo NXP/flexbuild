@@ -1,0 +1,39 @@
+From d02cc40af37020af01a81addcd347579c4504869 Mon Sep 17 00:00:00 2001
+From: nxa22691 <andy.tang@nxp.com>
+Date: Mon, 26 Oct 2026 17:48:28 +0900
+Subject: [PATCH] pyproject: pin av to 17.0.0 to match torchvision
+
+qwen-vl-utils pulls in PyAV as a transitive dependency, but the
+project does not pin it directly. Without a pin, uv/pip can resolve
+an unconstrained, newer PyAV release (e.g. 19.x) whose av.open()
+signature dropped the metadata_errors keyword argument that
+torchvision==0.21.0 (locked by this project) still passes when
+reading video timestamps (torchvision/io/video.py). The mismatch
+surfaces at runtime as:
+
+  TypeError: open() got an unexpected keyword argument
+  'metadata_errors'
+
+whenever the VLM analyzes a video, aborting the FastAPI streaming
+response and showing "Connection closed" in the UI.
+
+Signed-off-by: Andy Tang <andy.tang@nxp.com>
+---
+ pyproject.toml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 99ba287..feb7c2a 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -32,6 +32,7 @@ dependencies = [
+     "torch==2.9.0",
+     "pillow==12.1.1",
+     "qwen-vl-utils>=0.0.11",
++    "av==17.0.0",
+     "torchvision>=0.21.0",
+     "opencv-python>=4.12.0.88",
+     "soundfile>=0.13.1",
+-- 
+2.34.1
+

@@ -796,6 +796,7 @@ imx_runtime_libs=(
     libvulkan1
     libepoxy0
     libqt6opengl6
+    libgles2
 
     # System libs
     libhugetlbfs0
@@ -1040,7 +1041,7 @@ imx_runtime_tools=(
     parted fdisk dosfstools
 
     # Networking (clients, tools, DHCP)
-    iputils-ping isc-dhcp-client iproute2 ethtool wget curl
+    iputils-ping isc-dhcp-client iproute2 ethtool wget curl udhcpd
     # net-tools - already present below
 
     # SSH remote access

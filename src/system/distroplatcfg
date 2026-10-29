@@ -298,6 +298,11 @@ board_specific_setup() {
     chmod --reference=/etc/hostname "$_hostname_tmp" 2>/dev/null || chmod 0644 "$_hostname_tmp"
     mv -f "$_hostname_tmp" /etc/hostname
 
+    # disable speed up firmware loading since ap1302/regulatory.db firmware is slow
+    if [ -f /usr/lib/udev/rules.d/50-firmware.rules ]; then
+        safe_run sed -i 's/^SUBSYSTEM/#SUBSYSTEM/' /usr/lib/udev/rules.d/50-firmware.rules
+    fi
+
     # Map the hostname to 127.0.0.1 in /etc/hosts, but keep exactly one such
     # board entry. The script may run repeatedly against the same rootfs with a
     # different board_id (e.g. a base rootfs upgraded/re-flashed for another

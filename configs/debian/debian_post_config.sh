@@ -27,6 +27,8 @@ install_files_to_rootfs() {
              "$ROOTDIR"/lib/systemd/system \
              "$ROOTDIR"/etc/udev/rules.d \
              "$ROOTDIR"/etc/modprobe.d \
+             "$ROOTDIR"/usr/lib/modules-load.d \
+             "$ROOTDIR"/usr/lib/modprobe.d \
              "$ROOTDIR"/etc/systemd/system/multi-user.target.wants \
              "$ROOTDIR"/etc/systemd/system/graphical.target.wants \
              "$ROOTDIR"/etc/systemd/system/local-fs.target.wants \
@@ -66,6 +68,8 @@ install_files_to_rootfs() {
     install -D -m 644 "$FBDIR"/src/system/51-bluez-imx.conf       "$ROOTDIR"/usr/share/wireplumber/wireplumber.conf.d/
     install -D -m 644 "$FBDIR"/src/system/80-disable-logind.conf  "$ROOTDIR"/usr/share/wireplumber/wireplumber.conf.d/
     install -D -m 644 "$FBDIR"/configs/debian/extra_packages_list "$ROOTDIR"/etc/
+	install -D -m 644 "$FBDIR"/src/system/drv_moal.conf           "$ROOTDIR"/usr/lib/modules-load.d/drv_moal.conf
+	install -D -m 644 "$FBDIR"/src/system/para_moal.conf          "$ROOTDIR"/usr/lib/modprobe.d/para_moal.conf
 
     # First-boot (run once) and every-boot systemd services plus their scripts.
     install -D -m 644 "$FBDIR"/src/system/nxp-firstboot.service "$ROOTDIR"/lib/systemd/system/nxp-firstboot.service
@@ -233,4 +237,3 @@ ROOTFS_DIR="${1:-}"
 [ -d "$ROOTFS_DIR" ] || { echo "[ERROR] Rootfs directory $ROOTFS_DIR not found"; exit 1; }
 
 install_files_to_rootfs "$ROOTFS_DIR"
-

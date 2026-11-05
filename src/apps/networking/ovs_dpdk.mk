@@ -39,8 +39,8 @@ ovs_dpdk: dpdk
 	 # --sysconfdir=/etc: autotools defaults sysconfdir to $prefix/etc, which
 	 # with --prefix=/usr puts bash_completion.d under /usr/etc. Set it to /etc
 	 # so configuration files land in /etc as expected.
+	 # delete --sysconfdir=/etc, because test script use /usr/etc/ to work.
 	 $(ovs_dpdk_S)/configure --prefix=/usr \
-	   --sysconfdir=/etc \
 	   --host=aarch64-linux-gnu \
 	   --with-dpdk=static \
 	   --disable-ssl \

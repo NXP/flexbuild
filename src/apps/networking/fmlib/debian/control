@@ -4,7 +4,7 @@ Section: net
 Priority: optional
 Provides: fmlib
 Architecture: arm64
-Platforms: ls014x
+Platforms: ls104x
 Maintainer: NXP <lauren.post@nxp.com>
 Description: NXP DPAA1 Frame Manager library runtime files
  Runtime files for the flexbuild recipe fmlib.

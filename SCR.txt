@@ -1368,3 +1368,275 @@ Origin:                     NXP (BSD-3-Clause)
 Dependencies during runtime:
                             GStreamer (LGPL-2.1-only) - https://github.com/GStreamer/gstreamer
                             NNStreamer (LGPL-2.1-only) - https://github.com/nnstreamer/nnstreamer
+
+--------------------------------------------
+Layerscape Packages
+--------------------------------------------
+
+Package:                     ddr-phy-binary
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            LA_OPT_BINARY_FIRMWARE_ONLY
+License File:                NXP-Binary-EULA.txt
+Package Category:            firmware
+Type of Content:             source
+Description and comments:    DDR PHY firmware
+Release Location:            https://github.com/nxp-qoriq/ddr-phy-binary -b lf-6.18.20-2.0.0
+Origin:                      NXP (proprietary)
+
+--------------------------------------------
+
+Package:                     mc-utils
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            BSD-3-Clause
+License File:                LICENSE
+Package Category:            firmware
+Type of Content:             source
+Description and comments:    MC API and Configuration
+Release Location:            https://github.com/nxp-qoriq/mc-utils -b lf-6.18.20-2.0.0
+Origin:                      NXP (BSD-3-Clause)
+
+--------------------------------------------
+
+Package:                     qoriq-firmware-cortina
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            LA_OPT_BASE_LICENSE v20 June 2017
+License File:                EULA.txt
+Package Category:            firmware
+Type of Content:             binary
+Description and comments:    Cortina PHY firmware
+Release Location:            https://github.com/nxp-qoriq/qoriq-firmware-cortina -b lf-6.18.20-2.0.0
+Origin:                      NXP (proprietary)
+                             Cortina (proprietary)
+
+--------------------------------------------
+
+Package:                     qoriq-firmware-inphi
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            LA_OPT_BASE_LICENSE v20 June 2017
+License File:                EULA.txt
+Package Category:            firmware
+Type of Content:             binary
+Description and comments:    IN112525 Phy firmware
+Release Location:            https://github.com/nxp-qoriq/qoriq-firmware-inphi -b lf-6.18.20-2.0.0
+Origin:                      NXP (proprietary)
+                             Inphi (proprietary)
+
+--------------------------------------------
+
+Package:                     qoriq-fm-ucode
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            LA_OPT_BINARY_FIRMWARE_ONLY
+License File:                EULA
+Package Category:            firmware
+Type of Content:             binary
+Description and comments:    Fman microcode binary
+Release Location:            https://github.com/nxp-qoriq/qoriq-fm-ucode -b lf-6.18.20-2.0.0
+Origin:                      NXP (proprietary)
+
+--------------------------------------------
+
+Package:                     qoriq-mc-binary-10.40.0
+Version:                     10.40.0
+Outgoing License:            LA_OPT_BINARY_FIRMWARE_ONLY
+License File:                LICENSE
+Package Category:            firmware
+Type of Content:             binary
+Description and comments:    DPAA2 Management Complex Firmware
+Release Location:            https://github.com/nxp-qoriq/qoriq-mc-binary -b lf-6.18.20-2.0.0
+Origin:                      NXP (proprietary)
+
+--------------------------------------------
+
+Package:                     qoriq-qe-ucode
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            LA_OPT_BINARY_FIRMWARE_ONLY
+License File:                LICENSE
+Package Category:            firmware
+Type of Content:             binary
+Description and comments:    QE microcode binary
+Release Location:            https://github.com/nxp-qoriq/qoriq-qe-ucode -b lf-6.18.20-2.0.0
+Origin:                      NXP (proprietary)
+
+--------------------------------------------
+
+Package:                     dash-rcw
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            BSD-3-Clause
+License File:                LICENSE
+Package Category:            firmware
+Type of Content:             source
+Description and comments:    Reset Configuration Word
+Release Location:            https://github.com/nxp-qoriq/rcw -b lf-6.18.20-2.0.0
+Origin:                      NXP (BSD-3-Clause)
+
+--------------------------------------------
+
+Package:                     aiopsl
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            BSD-3-Clause
+License File:                LICENSE
+Package Category:            userspace
+Type of Content:             source
+Description and comments:    DPAA2 Accelerated I/O Processing service layer
+Release Location:            https://github.com/nxp-qoriq/aiopsl -b lf-6.18.20-2.0.0
+Origin:                      NXP (BSD-3-Clause)
+
+--------------------------------------------
+
+Package:                     aquantia-firmware-utility
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            BSD-2-Clause
+License File:                LICENSE
+Package Category:            userspace
+Type of Content:             source
+Description and comments:    Firmware tool for AQuantia Ethernet PHYs
+Release Location:            https://github.com/nxp-qoriq/aquantia-firmware-utility -b lf-6.18.20-2.0.0
+Origin:                      NXP (BSD-2-Clause)
+                             Aquantia Corp (BSD-2-Clause)
+
+--------------------------------------------
+
+Package:                     ceetm
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            GPL-2.0
+License File:                LICENSE
+Package Category:            userspace
+Type of Content:             source
+Description and comments:    CEETM TC QDISC
+Release Location:            https://github.com/nxp-qoriq/ceetm -b lf-6.18.20-2.0.0
+Origin:                      NXP (GPL-2.0)
+
+--------------------------------------------
+
+Package:                     cst
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            BSD-3-Clause
+License File:                LICENSE
+Package Category:            userspace
+Type of Content:             source
+Description and comments:    utility for security boot
+Release Location:            https://github.com/nxp-qoriq/cst -b lf-6.18.20-2.0.0
+Origin:                      NXP (BSD-3-Clause)
+
+--------------------------------------------
+
+Package:                     dce
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            BSD-3-Clause
+License File:                LICENSE
+Package Category:            userspace
+Type of Content:             source
+Description and comments:    Decompression Compression Engine Userspace Utils
+Release Location:            https://github.com/nxp-qoriq/dce -b lf-6.18.20-2.0.0
+Origin:                      NXP (BSD-3-Clause)
+
+--------------------------------------------
+
+Package:                     eth-config
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            BSD-3-Clause
+License File:                LICENSE
+Package Category:            userspace
+Type of Content:             source
+Description and comments:    Ethernet Configuration Files
+Release Location:            https://github.com/nxp-qoriq/eth-config -b lf-6.18.20-2.0.0
+Origin:                      NXP (BSD-3-Clause)
+
+--------------------------------------------
+
+Package:                     fmc
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            MIT
+License File:                LICENSE
+Package Category:            userspace
+Type of Content:             source
+Description and comments:    Frame Manager Configuration tool
+Release Location:            https://github.com/nxp-qoriq/fmc -b lf-6.18.20-2.0.0
+Origin:                      NXP (MIT)
+
+--------------------------------------------
+
+Package:                     fmlib
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            BSD-3-Clause
+License File:                LICENSE
+Package Category:            userspace
+Type of Content:             source
+Description and comments:    Frame Manager User Space Library
+Release Location:            https://github.com/nxp-qoriq/fmlib -b lf-6.18.20-2.0.0
+Origin:                      NXP (BSD-3-Clause)
+
+--------------------------------------------
+
+Package:                     gpp-aioptool
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            BSD-3-Clause
+License File:                LICENSE
+Package Category:            userspace
+Type of Content:             source
+Description and comments:    userspace application for performing operations
+Release Location:            https://github.com/nxp-qoriq/gpp-aioptool -b lf-6.18.20-2.0.0
+Origin:                      NXP (BSD-3-Clause)
+
+--------------------------------------------
+
+Package:                     mdio-proxy-module
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            BSD-3-Clause or GPL-2.0+
+License File:                LICENSE
+Package Category:            userspace
+Type of Content:             source
+Description and comments:    Kernel module and user-space application for accessing any MDIO device
+Release Location:            https://github.com/nxp-qoriq/mdio-proxy-module -b lf-6.18.20-2.0.0
+Origin:                      NXP (BSD-3-Clause)
+                             kernel.org (GPL-2.0) - https://www.kernel.org/
+
+--------------------------------------------
+
+Package:                     qoriq-engine-pfe-bin
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            LA_OPT_BINARY_FIRMWARE_ONLY
+License File:                NXP-Binary-EULA.txt
+Package Category:            userspace
+Type of Content:             source
+Description and comments:    Linux pfe firmware
+Release Location:            https://github.com/nxp-qoriq/qoriq-engine-pfe-bin -b lf-6.18.20-2.0.0
+Origin:                      NXP (proprietary)
+                             kernel.org (GPL-2.0) - https://www.kernel.org/
+
+--------------------------------------------
+
+Package:                     restool
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            BSD-3-Clause
+License File:                LICENSE
+Package Category:            userspace
+Type of Content:             source
+Description and comments:    DPAA2 Resource Manager Tool
+Release Location:            https://github.com/nxp-qoriq/restool -b lf-6.18.20-2.0.0
+Origin:                      NXP (BSD-3-Clause)
+
+--------------------------------------------
+
+Package:                     spc
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            MIT
+License File:                LICENSE
+Package Category:            userspace
+Type of Content:             source
+Description and comments:    Soft Parser Configuration tool
+Release Location:            https://github.com/nxp-qoriq/spc -b lf-6.18.20-2.0.0
+Origin:                      NXP (MIT)
+
+--------------------------------------------
+
+Package:                     tsntool
+Version:                     lf-6.18.20-2.0.0
+Outgoing License:            MIT or GPL-2.0+
+License File:                LICENSE
+Package Category:            userspace
+Type of Content:             source
+Description and comments:    TSN configuration tool
+Release Location:            https://github.com/nxp-qoriq/tsntool -b lf-6.18.20-2.0.0
+Origin:                      NXP (MIT or GPL-2.0+)
+

@@ -162,7 +162,7 @@ repo:
 
   dpdk:
     url: https://github.com/nxp-qoriq/dpdk.git
-    ver: 25.11-qoriq
+    ver: lf-6.18.20-2.0.0
 
   vpp:
     url: https://github.com/nxp-qoriq/vpp.git

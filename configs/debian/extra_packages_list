@@ -1041,7 +1041,7 @@ imx_runtime_tools=(
     parted fdisk dosfstools
 
     # Networking (clients, tools, DHCP)
-    iputils-ping isc-dhcp-client iproute2 ethtool wget curl udhcpd
+    iputils-ping isc-dhcp-client iproute2 ethtool wget curl
     # net-tools - already present below
 
     # SSH remote access

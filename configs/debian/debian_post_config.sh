@@ -27,6 +27,7 @@ install_files_to_rootfs() {
              "$ROOTDIR"/lib/systemd/system \
              "$ROOTDIR"/etc/udev/rules.d \
              "$ROOTDIR"/etc/modprobe.d \
+             "$ROOTDIR"/etc/apt/preferences.d \
              "$ROOTDIR"/usr/lib/modules-load.d \
              "$ROOTDIR"/usr/lib/modprobe.d \
              "$ROOTDIR"/etc/systemd/system/multi-user.target.wants \
@@ -69,7 +70,8 @@ install_files_to_rootfs() {
     install -D -m 644 "$FBDIR"/src/system/80-disable-logind.conf  "$ROOTDIR"/usr/share/wireplumber/wireplumber.conf.d/
     install -D -m 644 "$FBDIR"/configs/debian/extra_packages_list "$ROOTDIR"/etc/
 	install -D -m 644 "$FBDIR"/src/system/drv_moal.conf           "$ROOTDIR"/usr/lib/modules-load.d/drv_moal.conf
-	install -D -m 644 "$FBDIR"/src/system/para_moal.conf          "$ROOTDIR"/usr/lib/modprobe.d/para_moal.conf
+    install -D -m 644 "$FBDIR"/src/system/para_moal.conf          "$ROOTDIR"/usr/lib/modprobe.d/para_moal.conf
+    install -D -m 644 "$FBDIR"/src/system/99-nxp-debpkgs          "$ROOTDIR"/etc/apt/preferences.d/99-nxp-debpkgs
 
     # First-boot (run once) and every-boot systemd services plus their scripts.
     install -D -m 644 "$FBDIR"/src/system/nxp-firstboot.service "$ROOTDIR"/lib/systemd/system/nxp-firstboot.service

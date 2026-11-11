@@ -42,7 +42,7 @@ SECTOR_SIZE = 512
 KiB = 1024
 MiB = 1024 * 1024
 
-DEFAULT_VERSION = "lsdk2606"
+DEFAULT_VERSION = "lsdk2612"
 DEFAULT_BASE_URL = "https://www.nxp.com/lgfiles/sdk"
 
 # ITB offset: 0x4000 in 1K-block units = 16 MiB byte offset
@@ -67,7 +67,7 @@ LS_MACHINES = [
 IMX_MACHINES = [
     "imx8mmevk", "imx8mpevk", "imx8mpfrdm", "imx8qmmek",
     "imx91evk", "imx91frdm", "imx91sfrdm",
-    "imx93evk", "imx93frdm",
+    "imx93evk", "imx93frdm", "imx93wevk", "imx93wfrdm",
     "imx95-15x15-frdm", "imx95-15x15-evk",
     "imx95-19x19-frdm-pro", "imx95-19x19-evk",
 ]

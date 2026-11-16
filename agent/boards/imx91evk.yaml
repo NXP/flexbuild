@@ -1,0 +1,45 @@
+# imx91evk - board-level support facts
+# Rules:
+#   1. Every entry is: <name>: { <fixed fields> }  (max three levels, one line each).
+#   2. features.<name>.supported must be true / false / unknown. Add an optional `note` when useful.
+#   3. To add a new board: copy this file, then update board/name/soc/arch and the config_soc/ref_doc_family/build_profile/flex_board_name fields.
+#   4. Board hardware capabilities are release-independent; no release metadata is stored here.
+#      The active SDK release is declared by `RELEASE` in AGENTS.md.
+
+board: imx91evk
+config_soc: CONFIG_SOC_IMX91EVK
+ref_doc_family: i.MX 91
+build_profile: imx
+flex_board_name: imx91evk
+name: i.MX 91 EVK
+soc: i.MX 91
+arch: arm64
+
+# Board-level capability support: supported=true, not supported=false, not confirmed=unknown
+features:
+  tsn:         { supported: true,    note: "Two 1 Gbps Ethernet ports; Port1 supports TSN, Port2 supports ETER" }
+  ethernet:    { supported: true,    note: "Dual 1 Gbps Ethernet, RJ45 x2" }
+  wifi:        { supported: true,    note: "M.2 Key-E for Wi-Fi/BT/802.15.4 module; module-dependent, not on-board" }
+  bluetooth:   { supported: true,    note: "M.2 Key-E for Wi-Fi/BT/802.15.4 module; module-dependent, not on-board" }
+  display:     { supported: true,    note: "24-bit parallel RGB LCD via 2x20 expansion interface" }
+  npu:         { supported: false,   note: "No dedicated NPU documented for i.MX 91" }
+  gpu:         { supported: false,   note: "No dedicated GPU documented for i.MX 91" }
+  vpu:         { supported: false,   note: "No dedicated VPU documented for i.MX 91" }
+  camera:      { supported: true,    note: "8-bit parallel YUV/RGB camera via 2x20 expansion interface" }
+  audio:       { supported: true,    note: "Audio codec support, PDM MIC array support, audio jack" }
+  usb:         { supported: true,    note: "2x USB 2.0 Type-C, 1x USB Type-C debug, 1x USB Type-C PD-only" }
+  pcie:        { supported: false,   note: "M.2 Key-E is for connectivity modules; PCIe M.2 card support not documented" }
+  can:         { supported: true,    note: "One CAN port with TJA1051 transceiver" }
+  i2c:         { supported: true,    note: "I2C expansion connector" }
+  spi:         { supported: true,    note: "SPI/QSPI available at SoC level; board use is connector/function dependent" }
+  uart:        { supported: true,    note: "UART via USB Type-C debug and expansion paths" }
+  emmc:        { supported: true,    note: "16 GB eMMC 5.1 on compute card" }
+  sd:          { supported: true,    note: "MicroSD 3.0 card slot on base board" }
+  secure_boot: { supported: true,    note: "EdgeLock secure enclave / secure boot / crypto" }
+
+# Network interfaces: key is the interface name, type is the kind, note is free text
+network_interfaces:
+  end0:  { type: ethernet, note: "Ethernet interface used by NXP Debian guide; physical port mapping should be verified" }
+  end1:  { type: ethernet, note: "Second Ethernet interface; board has dual RJ45, Port1 TSN and Port2 ETER" }
+  mlan0: { type: wifi,     note: "Typical NXP Wi-Fi STA interface when a supported M.2 Wi-Fi module is installed; AP=uap0, Direct=wfd0; not wlan0" }
+

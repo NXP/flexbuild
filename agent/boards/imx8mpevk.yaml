@@ -1,0 +1,45 @@
+# imx8mpevk - board-level support facts
+# Rules:
+#   1. Every entry is: <name>: { <fixed fields> }  (max three levels, one line each).
+#   2. features.<name>.supported must be true / false / unknown. Add an optional `note` when useful.
+#   3. To add a new board: copy this file, then update board/name/soc/arch and the config_soc/ref_doc_family/build_profile/flex_board_name fields.
+#   4. Board hardware capabilities are release-independent; no release metadata is stored here.
+#      The active SDK release is declared by `RELEASE` in AGENTS.md.
+
+board: imx8mpevk
+config_soc: CONFIG_SOC_IMX8MPEVK
+ref_doc_family: i.MX-AI (i.MX 8M Plus)
+build_profile: imx
+flex_board_name: imx8mpevk
+name: i.MX 8M Plus LPDDR4 EVK
+soc: i.MX 8M Plus
+arch: arm64
+
+# Board-level capability support: supported=true, not supported=false, not confirmed=unknown
+features:
+  tsn:         { supported: true,    note: "TSN-capable ENET_QOS port is ENET2 / Eth2" }
+  ethernet:    { supported: true,    note: "Dual Gigabit Ethernet, FEC + EQOS, RJ45 J8/J9" }
+  wifi:        { supported: true,    note: "AzureWave AW-CM276MA-07H, NXP 88W8997, Wi-Fi 5 2x2 dual-band" }
+  bluetooth:   { supported: true,    note: "AzureWave AW-CM276MA-07H, NXP 88W8997, Bluetooth 5.1" }
+  display:     { supported: true,    note: "MIPI-DSI / LVDS / HDMI" }
+  npu:         { supported: true,    note: "2.3 TOPS NPU" }
+  gpu:         { supported: true }
+  vpu:         { supported: true,    note: "1080p60 H.264/H.265 hardware encode/decode" }
+  camera:      { supported: true,    note: "2x MIPI-CSI, J12/J13, sensor-dependent" }
+  audio:       { supported: true,    note: "Audio headset connector J18" }
+  usb:         { supported: true,    note: "USB Type-C power, USB 3.0 Type-C, USB 3.0 Type-A host" }
+  pcie:        { supported: true,    note: "M.2 Key-E slot J10 supports PCIe3.0; default Wi-Fi/BT module installed" }
+  can:         { supported: true,    note: "Dual CAN FD via TJA1048T transceiver, DB9 J19/J20" }
+  i2c:         { supported: true,    note: "I2C connector J22 and expansion support" }
+  spi:         { supported: true }
+  uart:        { supported: true,    note: "UART available through debug and expansion paths" }
+  emmc:        { supported: true,    note: "eMMC 5.1 on uSDHC3" }
+  sd:          { supported: true,    note: "SD card slot J11" }
+  secure_boot: { supported: true,    note: "HAB / CAAM" }
+
+# Network interfaces: key is the interface name, type is the kind, note is free text
+network_interfaces:
+  end0:  { type: ethernet, note: "Default Ethernet port, ENET1 / FEC / Eth1" }
+  end1:  { type: ethernet, note: "Secondary Ethernet port, ENET2 / EQOS / Eth2, TSN-capable" }
+  mlan0: { type: wifi,     note: "NXP 88W8997 Wi-Fi STA interface; AP=uap0, Direct=wfd0; not wlan0" }
+

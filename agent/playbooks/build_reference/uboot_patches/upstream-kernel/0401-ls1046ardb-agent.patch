@@ -1,0 +1,32 @@
+From 1d9e35b58ba37705c9df6330053ed030c2832a74 Mon Sep 17 00:00:00 2001
+From: NXP Platform Agent <agent@nxp.com>
+Date: Fri, 18 Sep 2026 09:51:22 +0000
+Subject: [PATCH] ls1046ardb: set fdtfile for upstream kernel
+
+When using an upstream (mainline/LTS) Linux kernel instead of the
+flexbuild SDK kernel, the SDK-specific DTB must be replaced with
+the standard upstream DTB name.
+
+fsl-ls1046a-rdb-sdk.dtb -> fsl-ls1046a-rdb.dtb
+
+Signed-off-by: NXP Platform Agent <agent@nxp.com>
+---
+ include/configs/ls1046ardb.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/include/configs/ls1046ardb.h b/include/configs/ls1046ardb.h
+index dfe5270..2d5aa7a 100644
+--- a/include/configs/ls1046ardb.h
++++ b/include/configs/ls1046ardb.h
+@@ -137,7 +137,7 @@
+ #define CFG_EXTRA_ENV_SETTINGS      \
+ 	EXTRA_ENV_SETTINGS				\
+ 	"board=ls1046ardb\0"            \
+-	"fdtfile=fsl-ls1046a-rdb-sdk.dtb\0"     \
++	"fdtfile=fsl-ls1046a-rdb.dtb\0"        \
+ 	"image=Image\0"					\
+ 	"console_dbg=earlycon=uart8250,mmio,0x21c0500\0"
+ #endif
+-- 
+2.25.1
+

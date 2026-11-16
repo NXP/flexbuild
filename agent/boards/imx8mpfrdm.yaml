@@ -1,0 +1,44 @@
+# imx8mpfrdm - board-level support facts
+# Rules:
+#   1. Every entry is: <name>: { <fixed fields> }  (max three levels, one line each).
+#   2. features.<name>.supported must be true / false / unknown. Add an optional `note` when useful.
+#   3. To add a new board: copy this file, then update board/name/soc/arch and the config_soc/ref_doc_family/build_profile/flex_board_name fields.
+#   4. Board hardware capabilities are release-independent; no release metadata is stored here.
+#      The active SDK release is declared by `RELEASE` in AGENTS.md.
+
+board: imx8mpfrdm
+config_soc: CONFIG_SOC_IMX8MPFRDM
+ref_doc_family: i.MX-AI (i.MX 8M Plus)
+build_profile: imx
+flex_board_name: imx8mpfrdm
+name: i.MX 8M Plus FRDM Development Board
+soc: i.MX 8M Plus
+arch: arm64
+
+# Board-level capability support: supported=true, not supported=false, not confirmed=unknown
+features:
+  tsn:         { supported: true,    note: "TSN port is end1" }
+  ethernet:    { supported: true,    note: "Dual Gigabit, end0/end1" }
+  wifi:        { supported: true,    note: "NXP IW612, needs nxp_apps firmware" }
+  bluetooth:   { supported: true,    note: "IW612 combo, BT 5.x" }
+  display:     { supported: true,    note: "HDMI / MIPI-DSI / LVDS" }
+  npu:         { supported: true,    note: "2.3 TOPS, needs VX delegate runtime" }
+  gpu:         { supported: true }
+  vpu:         { supported: true,    note: "H.264/H.265 hardware codec" }
+  camera:      { supported: true,    note: "MIPI-CSI, depends on the sensor" }
+  audio:       { supported: true }
+  usb:         { supported: true,    note: "USB 3.0" }
+  pcie:        { supported: true }
+  can:         { supported: true }
+  i2c:         { supported: true }
+  spi:         { supported: true }
+  uart:        { supported: true }
+  emmc:        { supported: true }
+  sd:          { supported: true }
+  secure_boot: { supported: true,    note: "HAB / CAAM" }
+
+# Network interfaces: key is the interface name, type is the kind, note is free text
+network_interfaces:
+  end0:  { type: ethernet, note: "Gigabit" }
+  end1:  { type: ethernet, note: "Gigabit, TSN port, PTP clock, imx-dwmac" }
+  mlan0: { type: wifi,     note: "NXP IW612; AP=uap0, Direct=wfd0; not wlan0" }

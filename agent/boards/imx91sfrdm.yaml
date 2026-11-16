@@ -1,0 +1,44 @@
+# imx91sfrdm - board-level support facts
+# Rules:
+#   1. Every entry is: <name>: { <fixed fields> }  (max three levels, one line each).
+#   2. features.<name>.supported must be true / false / unknown. Add an optional `note` when useful.
+#   3. To add a new board: copy this file, then update board/name/soc/arch and the config_soc/ref_doc_family/build_profile/flex_board_name fields.
+#   4. Board hardware capabilities are release-independent; no release metadata is stored here.
+#      The active SDK release is declared by `RELEASE` in AGENTS.md.
+
+board: imx91sfrdm
+config_soc: CONFIG_SOC_IMX91SFRDM
+ref_doc_family: i.MX 91
+build_profile: imx
+flex_board_name: imx91sfrdm
+name: FRDM i.MX 91S Development Board
+soc: i.MX 91S
+arch: arm64
+
+# Board-level capability support: supported=true, not supported=false, not confirmed=unknown
+features:
+  tsn:         { supported: false,   note: "Single 1 Gbps Ethernet is ETER; no board-level TSN port documented" }
+  ethernet:    { supported: true,    note: "Single 1 Gbps Ethernet RJ45, ETER/ENET1" }
+  wifi:        { supported: true,    note: "On-board IW610 tri-radio module, Wi-Fi 6" }
+  bluetooth:   { supported: true,    note: "On-board IW610 tri-radio module, Bluetooth LE 5.4" }
+  display:     { supported: true,    note: "Parallel RGB LCD via 2x20 EXPI expansion" }
+  npu:         { supported: false,   note: "No dedicated NPU documented for i.MX 91S" }
+  gpu:         { supported: false,   note: "No dedicated GPU documented for i.MX 91S" }
+  vpu:         { supported: false,   note: "No dedicated VPU documented for i.MX 91S" }
+  camera:      { supported: true,    note: "Parallel camera via 2x20 EXPI expansion" }
+  audio:       { supported: true,    note: "MQS audio support" }
+  usb:         { supported: true,    note: "USB 2.0 Type-C, USB 2.0 Type-C debug, USB 2.0 Type-A, USB Type-C PD-only power" }
+  pcie:        { supported: false,   note: "No board-level PCIe connector documented" }
+  can:         { supported: true,    note: "One CAN port" }
+  i2c:         { supported: true,    note: "I2C/I3C expansion" }
+  spi:         { supported: true,    note: "QSPI NAND Flash, 256 MB" }
+  uart:        { supported: true,    note: "UART available through expansion/debug paths" }
+  emmc:        { supported: false,   note: "FRDM i.MX 91S uses QSPI NAND, not eMMC" }
+  sd:          { supported: true,    note: "MicroSD 3.0 card slot" }
+  secure_boot: { supported: true,    note: "EdgeLock secure enclave / AHAB / CAAM" }
+
+# Network interfaces: key is the interface name, type is the kind, note is free text
+network_interfaces:
+  end0:  { type: ethernet, note: "Single 1 Gbps Ethernet, ETER/ENET1; verify Debian predictable-name mapping" }
+  mlan0: { type: wifi,     note: "IW610 Wi-Fi STA interface; AP=uap0, Direct=wfd0; not wlan0" }
+

@@ -1,0 +1,44 @@
+# imx8qmmek - board-level support facts
+# Rules:
+#   1. Every entry is: <name>: { <fixed fields> }  (max three levels, one line each).
+#   2. features.<name>.supported must be true / false / unknown. Add an optional `note` when useful.
+#   3. To add a new board: copy this file, then update board/name/soc/arch and the config_soc/ref_doc_family/build_profile/flex_board_name fields.
+#   4. Board hardware capabilities are release-independent; no release metadata is stored here.
+#      The active SDK release is declared by `RELEASE` in AGENTS.md.
+
+board: imx8qmmek
+config_soc: CONFIG_SOC_IMX8QMMEK
+ref_doc_family: i.MX-AI (i.MX 8QM)
+build_profile: imx
+flex_board_name: imx8qmmek
+name: i.MX 8QuadMax MEK
+soc: i.MX 8QuadMax
+arch: arm64
+
+# Board-level capability support: supported=true, not supported=false, not confirmed=unknown
+features:
+  tsn:         { supported: false,   note: "Ethernet supports AVB/IEEE 802.1Qav; no TSN port documented" }
+  ethernet:    { supported: true,    note: "1 Gbps Ethernet on CPU board; optional baseboard adds another 10/100/1000 Ethernet port" }
+  wifi:        { supported: true,    note: "M.2 Key-E Wi-Fi/BT connector; BSP-supported module is NXP 88W8997" }
+  bluetooth:   { supported: true,    note: "M.2 Key-E Wi-Fi/BT connector; BSP-supported module is NXP 88W8997" }
+  display:     { supported: true,    note: "4x LVDS mini-SAS, 2x MIPI-DSI mini-SAS, HDMI receiver" }
+  npu:         { supported: false,   note: "No dedicated NPU documented; use CPU/GPU/DSP/VPU acceleration paths" }
+  gpu:         { supported: true,    note: "Dual 32-bit GPU subsystem, split GPU architecture" }
+  vpu:         { supported: true,    note: "4K H.265 decode, 4K H.264 decode, 2x 1080p30 H.264 encode" }
+  camera:      { supported: true,    note: "2x MIPI-CSI through mini-SAS; optional baseboard also has parallel CSI" }
+  audio:       { supported: true,    note: "Headphone/mic audio codec on CPU board; optional baseboard has audio in/out" }
+  usb:         { supported: true,    note: "USB Type-C on CPU board; optional baseboard adds uUSB OTG" }
+  pcie:        { supported: true,    note: "M.2 Key-E connector supports PCIe for Wi-Fi/BT" }
+  can:         { supported: true,    note: "FlexCAN supported by SoC; optional baseboard provides 2x CAN" }
+  i2c:         { supported: true,    note: "I2C available through M.2 and optional baseboard auxiliary connector" }
+  spi:         { supported: true,    note: "64 MB Octal SPI NOR flash on CPU board" }
+  uart:        { supported: true,    note: "Debug UART via micro-USB; optional baseboard provides UART" }
+  emmc:        { supported: true,    note: "32 GB eMMC 5.0" }
+  sd:          { supported: true,    note: "SD card connector J19" }
+  secure_boot: { supported: true,    note: "AHAB / CAAM" }
+
+# Network interfaces: key is the interface name, type is the kind, note is free text
+network_interfaces:
+  end0:  { type: ethernet, note: "1 Gbps Ethernet on CPU board, connector J14" }
+  mlan0: { type: wifi,     note: "NXP 88W8997 Wi-Fi STA interface; AP=uap0, Direct=wfd0; not wlan0" }
+

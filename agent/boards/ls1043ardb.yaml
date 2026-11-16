@@ -1,0 +1,55 @@
+# ls1043ardb - board-level support facts
+# Rules:
+#   1. Every entry is: <name>: { <fixed fields> }  (max three levels, one line each).
+#   2. features.<name>.supported must be true / false / unknown. Add an optional `note` when useful.
+#   3. To add a new board: copy this file, then update board/name/soc/arch and the config_soc/ref_doc_family/build_profile/flex_board_name fields.
+#   4. Board hardware capabilities are release-independent; no release metadata is stored here.
+#      The active SDK release is declared by `RELEASE` in AGENTS.md.
+
+board: ls1043ardb
+config_soc: CONFIG_SOC_LS1043ARDB
+ref_doc_family: LS (LS1043A)
+build_profile: ls
+flex_board_name: ls1043ardb
+name: LS1043A Reference Design Board
+soc: LS1043A
+arch: arm64
+
+# Board-level capability support: supported=true, not supported=false, not confirmed=unknown
+features:
+  tsn:         { supported: false,   note: "DPAA/FMan Ethernet platform; no ENETC/TSN switch port documented" }
+  ethernet:    { supported: true,    note: "7 Ethernet RJ45 ports: 4x QSGMII, 2x RGMII, 1x 10G copper" }
+  wifi:        { supported: false,   note: "No on-board Wi-Fi; mini-PCIe/USB add-in module required" }
+  bluetooth:   { supported: false,   note: "No on-board Bluetooth; mini-PCIe/USB/UART add-in module required" }
+  display:     { supported: false }
+  npu:         { supported: false }
+  gpu:         { supported: false }
+  vpu:         { supported: false }
+  camera:      { supported: false }
+  audio:       { supported: false }
+  usb:         { supported: true,    note: "USB 3.0 receptacles; documentation differs between 2x Type-A and three receptacles" }
+  pcie:        { supported: true,    note: "One PCIe x1 slot and one mini-PCIe connector" }
+  sata:        { supported: false,   note: "No SATA support documented for LS1043ARDB" }
+  can:         { supported: false }
+  i2c:         { supported: true,    note: "Shared I2C bus for EEPROM, RTC, and mini-PCIe I2C pins" }
+  spi:         { supported: true,    note: "16 MB SPI flash; board does not support QSPI boot" }
+  uart:        { supported: true,    note: "DUART through RS232 transceiver to 2x RJ45 serial connectors" }
+  emmc:        { supported: false }
+  sd:          { supported: true,    note: "Full SD/MMC slot through SDHC" }
+  nor:         { supported: true,    note: "128 MB IFC NOR flash; also 512 MB SLC NAND flash" }
+  serdes:      { supported: true,    note: "SerDes lane 1 to PCIe x1 slot, lane 2 to mini-PCIe x1" }
+  dpaa:        { supported: true,    note: "DPAA1 / FMan Ethernet" }
+  dpaa2:       { supported: false }
+  enetc:       { supported: false }
+  secure_boot: { supported: true,    note: "QorIQ Trust Architecture 2.1 / SEC 5.4 crypto acceleration / TrustZone" }
+
+# Network interfaces: key is the interface name, type is the kind, note is free text
+network_interfaces:
+  fm1-mac1: { type: ethernet, note: "QSGMII.P0, FM1@DTSEC1, Linux tinyDistro eth0" }
+  fm1-mac2: { type: ethernet, note: "QSGMII.P1, FM1@DTSEC2, Linux tinyDistro eth1" }
+  fm1-mac5: { type: ethernet, note: "QSGMII.P2, FM1@DTSEC3, Linux tinyDistro eth2" }
+  fm1-mac6: { type: ethernet, note: "QSGMII.P3, FM1@DTSEC4, Linux tinyDistro eth3" }
+  fm1-mac3: { type: ethernet, note: "RGMII1, FM1@DTSEC5, Linux tinyDistro eth4" }
+  fm1-mac4: { type: ethernet, note: "RGMII2, FM1@DTSEC6, Linux tinyDistro eth5" }
+  fm1-mac9: { type: ethernet, note: "10G Copper, FM1@TGEC1, Linux tinyDistro eth6" }
+

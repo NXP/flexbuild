@@ -1,0 +1,3 @@
+# Stores artifacts for each customer task.
+# One subdirectory per task, named <YYYY-MM-DD>-<board>-<topic>/
+# Example: 2026-07-28-imx8mpfrdm-wifi/

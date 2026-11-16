@@ -1,0 +1,45 @@
+# imx93evk - board-level support facts
+# Rules:
+#   1. Every entry is: <name>: { <fixed fields> }  (max three levels, one line each).
+#   2. features.<name>.supported must be true / false / unknown. Add an optional `note` when useful.
+#   3. To add a new board: copy this file, then update board/name/soc/arch and the config_soc/ref_doc_family/build_profile/flex_board_name fields.
+#   4. Board hardware capabilities are release-independent; no release metadata is stored here.
+#      The active SDK release is declared by `RELEASE` in AGENTS.md.
+
+board: imx93evk
+config_soc: CONFIG_SOC_IMX93EVK
+ref_doc_family: i.MX-AI (i.MX 93)
+build_profile: imx
+flex_board_name: imx93evk
+name: i.MX 93 EVK
+soc: i.MX 93
+arch: arm64
+
+# Board-level capability support: supported=true, not supported=false, not confirmed=unknown
+features:
+  tsn:         { supported: true,    note: "Dual 1 Gbps Ethernet; Port1 supports TSN, Port2 supports ETER" }
+  ethernet:    { supported: true,    note: "Dual 1 Gbps Ethernet, stacked RJ45 x2" }
+  wifi:        { supported: true,    note: "M.2 Key-E Wi-Fi/BT/802.15.4 module LBES5PL2EL, NXP IW612, Wi-Fi 6" }
+  bluetooth:   { supported: true,    note: "M.2 Key-E module LBES5PL2EL, NXP IW612, Bluetooth 5.2 BR/EDR/LE" }
+  display:     { supported: true,    note: "MIPI-DSI connector and 1x4-lane LVDS with backlight" }
+  npu:         { supported: true,    note: "Arm Ethos-U65 microNPU, 0.5 TOPS" }
+  gpu:         { supported: true,    note: "PXP 2D accelerator; no 3D GPU" }
+  vpu:         { supported: false,   note: "No dedicated VPU documented; camera/image path uses ISI/PXP" }
+  camera:      { supported: true,    note: "MIPI-CSI connector; parallel camera also supported by SoC path" }
+  audio:       { supported: true,    note: "Audio codec support, PDM MIC array support, 3.5 mm audio jack" }
+  usb:         { supported: true,    note: "2x USB 2.0 Type-C, USB 2.0 Type-C debug, USB-C PD-only" }
+  pcie:        { supported: true,    note: "M.2 Key-E slot with PCIe signal routing" }
+  can:         { supported: true,    note: "One CAN port" }
+  i2c:         { supported: true,    note: "I2C expansion connector and I3C IMU support" }
+  spi:         { supported: true,    note: "SPI available through SoC/expansion paths; board boot/storage mainly eMMC and MicroSD" }
+  uart:        { supported: true,    note: "USB Type-C debug and expansion I/O" }
+  emmc:        { supported: true,    note: "32 GB eMMC 5.1 on SOM" }
+  sd:          { supported: true,    note: "MicroSD 3.0 card slot" }
+  secure_boot: { supported: true,    note: "EdgeLock secure enclave / AHAB / crypto acceleration" }
+
+# Network interfaces: key is the interface name, type is the kind, note is free text
+network_interfaces:
+  end0:  { type: ethernet, note: "Gigabit Ethernet; Port1 is TSN-capable, verify Debian predictable-name mapping" }
+  end1:  { type: ethernet, note: "Gigabit Ethernet; Port2 supports ETER, verify Debian predictable-name mapping" }
+  mlan0: { type: wifi,     note: "IW612 Wi-Fi STA interface; AP=uap0, Direct=wfd0; not wlan0" }
+

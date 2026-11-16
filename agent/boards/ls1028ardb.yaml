@@ -1,0 +1,55 @@
+# ls1028ardb - board-level support facts
+# Rules:
+#   1. Every entry is: <name>: { <fixed fields> }  (max three levels, one line each).
+#   2. features.<name>.supported must be true / false / unknown. Add an optional `note` when useful.
+#   3. To add a new board: copy this file, then update board/name/soc/arch and the config_soc/ref_doc_family/build_profile/flex_board_name fields.
+#   4. Board hardware capabilities are release-independent; no release metadata is stored here.
+#      The active SDK release is declared by `RELEASE` in AGENTS.md.
+
+board: ls1028ardb
+config_soc: CONFIG_SOC_LS1028ARDB
+ref_doc_family: LS1028A
+build_profile: ls
+flex_board_name: ls1028ardb
+name: LS1028A Reference Design Board
+soc: LS1028A
+arch: arm64
+
+# Board-level capability support: supported=true, not supported=false, not confirmed=unknown
+features:
+  tsn:         { supported: true,    note: "ENETC plus TSN switch; 1x 1GbE TSN/1588 port and 4x 1GbE TSN/1588 switch ports" }
+  ethernet:    { supported: true,    note: "One RJ45 1GbE TSN/1588 port plus four RJ45 1GbE switch ports" }
+  wifi:        { supported: false,   note: "No on-board Wi-Fi; can use USB Wi-Fi dongle or add-in module via expansion" }
+  bluetooth:   { supported: false,   note: "No on-board Bluetooth; BLE click board or add-in module required" }
+  display:     { supported: true,    note: "One DisplayPort interface" }
+  npu:         { supported: false }
+  gpu:         { supported: false }
+  vpu:         { supported: false }
+  camera:      { supported: false }
+  audio:       { supported: true,    note: "3.5 mm audio-out interface" }
+  usb:         { supported: true }
+  pcie:        { supported: true,    note: "Two M.2 Type-E slots with PCIe x1 Gen1/2/3" }
+  sata:        { supported: true,    note: "One M.2 Type-B slot with SATA 3.0; resistor-muxed with one Type-E slot" }
+  can:         { supported: true,    note: "Two CAN interfaces on DB9M connectors" }
+  i2c:         { supported: true }
+  spi:         { supported: true,    note: "QSPI NAND and XSPI NOR flash" }
+  uart:        { supported: true,    note: "Two RS232 interfaces on DB9M connectors" }
+  emmc:        { supported: true,    note: "8 GB eMMC 5.0" }
+  sd:          { supported: true,    note: "External full-size SD card slot" }
+  nor:         { supported: true,    note: "256 MB XSPI NOR flash; board also has 512 MB QSPI NAND flash" }
+  serdes:      { supported: true,    note: "SerDes routes PCIe, SATA, SGMII/QSGMII Ethernet functions" }
+  dpaa:        { supported: false }
+  dpaa2:       { supported: false }
+  enetc:       { supported: true,    note: "ENETC Ethernet controller with integrated TSN-capable switch" }
+  secure_boot: { supported: true,    note: "Secure boot / SEC 5 crypto acceleration / TrustZone" }
+
+# Network interfaces: key is the interface name, type is the kind, note is free text
+network_interfaces:
+  eno0: { type: ethernet, note: "ENETC0 external MAC0; RJ45 1GbE TSN/1588 port" }
+  eno2: { type: ethernet, note: "ENETC2 internal CPU-facing link to TSN switch port swp4" }
+  eno3: { type: ethernet, note: "ENETC3 internal CPU-facing link to TSN switch port swp5" }
+  swp0: { type: ethernet, note: "External TSN switch port P0, RJ45 1GbE TSN/1588" }
+  swp1: { type: ethernet, note: "External TSN switch port P1, RJ45 1GbE TSN/1588" }
+  swp2: { type: ethernet, note: "External TSN switch port P2, RJ45 1GbE TSN/1588" }
+  swp3: { type: ethernet, note: "External TSN switch port P3, RJ45 1GbE TSN/1588" }
+

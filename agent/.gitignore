@@ -1,0 +1,5 @@
+session-*.md
+*.swp
+*.swo
+output/*
+!output/.gitkeep

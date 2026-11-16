@@ -1,0 +1,45 @@
+# imx95-15x15-evk - board-level support facts
+# Rules:
+#   1. Every entry is: <name>: { <fixed fields> }  (max three levels, one line each).
+#   2. features.<name>.supported must be true / false / unknown. Add an optional `note` when useful.
+#   3. To add a new board: copy this file, then update board/name/soc/arch and the config_soc/ref_doc_family/build_profile/flex_board_name fields.
+#   4. Board hardware capabilities are release-independent; no release metadata is stored here.
+#      The active SDK release is declared by `RELEASE` in AGENTS.md.
+
+board: imx95-15x15-evk
+config_soc: CONFIG_SOC_IMX95_15X15_EVK
+ref_doc_family: i.MX-AI (i.MX 95)
+build_profile: imx
+flex_board_name: imx95-15x15-evk
+name: i.MX 95 15x15 EVK
+soc: i.MX 95
+arch: arm64
+
+# Board-level capability support: supported=true, not supported=false, not confirmed=unknown
+features:
+  tsn:         { supported: true,    note: "Dual Gigabit Ethernet supports AVB / IEEE 1588; TSN stack/features are Ethernet-dependent" }
+  ethernet:    { supported: true,    note: "Dual Gigabit Ethernet, ENET1/ENET2, RJ45 J8/J9" }
+  wifi:        { supported: true,    note: "M.2 Key-E J33 with Murata Type-2EL / IW612, Wi-Fi 6" }
+  bluetooth:   { supported: true,    note: "M.2 Key-E J33 with Murata Type-2EL / IW612, Bluetooth 5.3" }
+  display:     { supported: true,    note: "2x 4-lane LVDS connectors J10/J14; MIPI-DSI/CSI shared connector support" }
+  npu:         { supported: true,    note: "eIQ Neutron NPU" }
+  gpu:         { supported: true,    note: "Arm Mali 3D GPU plus 2D GPU" }
+  vpu:         { supported: true,    note: "4K Video Processing Unit" }
+  camera:      { supported: true,    note: "MIPI-CSI via 22-pin connector J18 or Mini-SAS J19; AP1302/AR0144 camera path documented" }
+  audio:       { supported: true,    note: "WM8962 audio codec, audio jacks/speaker connector" }
+  usb:         { supported: true,    note: "USB 3.0/2.0 Type-C DRP plus USB 2.0 Type-A or M.2-routed USB2" }
+  pcie:        { supported: true,    note: "M.2 Key-E J33 supports PCIe1" }
+  can:         { supported: true,    note: "CAN2 FD via TJA1051T/3 transceiver, 4-pin header J22" }
+  i2c:         { supported: true,    note: "I2C1/I2C2/I2C3/I2C4/I2C6 used for PMIC, expanders, audio, Wi-Fi/BT, camera/display" }
+  spi:         { supported: true,    note: "SPI3 routed to M.2 Key-E; SPI also available through expansion paths" }
+  uart:        { supported: true,    note: "UART5 routed to M.2 Key-E; debug/expansion UART paths available" }
+  emmc:        { supported: true,    note: "64 GB Micron eMMC on SDHC1" }
+  sd:          { supported: true,    note: "MicroSD 3.0 slot J28 on uSDHC2" }
+  secure_boot: { supported: true,    note: "EdgeLock secure enclave / secure boot / crypto acceleration" }
+
+# Network interfaces: key is the interface name, type is the kind, note is free text
+network_interfaces:
+  end0:  { type: ethernet, note: "Gigabit Ethernet, ENET1, RJ45 J8; Debian predictable-name mapping should be verified" }
+  end1:  { type: ethernet, note: "Gigabit Ethernet, ENET2, RJ45 J9; Debian predictable-name mapping should be verified" }
+  mlan0: { type: wifi,     note: "IW612 Wi-Fi STA interface; AP=uap0, Direct=wfd0; not wlan0" }
+

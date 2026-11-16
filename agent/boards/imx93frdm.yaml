@@ -1,0 +1,45 @@
+# imx93frdm - board-level support facts
+# Rules:
+#   1. Every entry is: <name>: { <fixed fields> }  (max three levels, one line each).
+#   2. features.<name>.supported must be true / false / unknown. Add an optional `note` when useful.
+#   3. To add a new board: copy this file, then update board/name/soc/arch and the config_soc/ref_doc_family/build_profile/flex_board_name fields.
+#   4. Board hardware capabilities are release-independent; no release metadata is stored here.
+#      The active SDK release is declared by `RELEASE` in AGENTS.md.
+
+board: imx93frdm
+config_soc: CONFIG_SOC_IMX93FRDM
+ref_doc_family: i.MX-AI (i.MX 93)
+build_profile: imx
+flex_board_name: imx93frdm
+name: FRDM i.MX 93 Development Board
+soc: i.MX 93
+arch: arm64
+
+# Board-level capability support: supported=true, not supported=false, not confirmed=unknown
+features:
+  tsn:         { supported: true,    note: "Dual Gigabit Ethernet; one port supports TSN" }
+  ethernet:    { supported: true,    note: "Dual Gigabit Ethernet, 2x RJ45" }
+  wifi:        { supported: true,    note: "On-board u-blox MAYA-W276 / IW612 tri-radio, Wi-Fi 6" }
+  bluetooth:   { supported: true,    note: "On-board u-blox MAYA-W276 / IW612, Bluetooth 5.2/5.4" }
+  display:     { supported: true,    note: "MIPI-DSI and HDMI via LVDS-to-HDMI converter" }
+  npu:         { supported: true,    note: "Arm Ethos-U65 NPU" }
+  gpu:         { supported: true,    note: "2D graphics/display acceleration; no 3D GPU" }
+  vpu:         { supported: false,   note: "No dedicated VPU documented for i.MX 93" }
+  camera:      { supported: true,    note: "MIPI-CSI camera connector; parallel camera signals also available on expansion" }
+  audio:       { supported: true,    note: "MQS audio, 3.5 mm audio jack; audio expansion supported" }
+  usb:         { supported: true,    note: "3x USB 2.0 Type-C, including debug and PD-only power, plus 1x USB 2.0 Type-A" }
+  pcie:        { supported: false,   note: "No board-level PCIe support documented; M.2/SDIO Wi-Fi-BT path requires rework" }
+  can:         { supported: true,    note: "CAN bus via TJA1051T/3 transceiver and CAN header" }
+  i2c:         { supported: true,    note: "I2C available on NXP connector and 2x20 expansion header" }
+  spi:         { supported: true,    note: "SPI available on 2x20 expansion header" }
+  uart:        { supported: true,    note: "Debug UART over USB Type-C; UART also available on expansion" }
+  emmc:        { supported: true,    note: "32 GB eMMC 5.1" }
+  sd:          { supported: true,    note: "MicroSD 3.0 card slot" }
+  secure_boot: { supported: true,    note: "EdgeLock secure enclave / AHAB / crypto acceleration" }
+
+# Network interfaces: key is the interface name, type is the kind, note is free text
+network_interfaces:
+  end0:  { type: ethernet, note: "Gigabit Ethernet; Debian predictable name, verify physical port mapping" }
+  end1:  { type: ethernet, note: "Gigabit Ethernet; one physical port is TSN-capable, verify mapping" }
+  mlan0: { type: wifi,     note: "IW612 Wi-Fi STA interface; AP=uap0, Direct=wfd0; not wlan0" }
+

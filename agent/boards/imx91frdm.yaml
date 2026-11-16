@@ -1,0 +1,45 @@
+# imx91frdm - board-level support facts
+# Rules:
+#   1. Every entry is: <name>: { <fixed fields> }  (max three levels, one line each).
+#   2. features.<name>.supported must be true / false / unknown. Add an optional `note` when useful.
+#   3. To add a new board: copy this file, then update board/name/soc/arch and the config_soc/ref_doc_family/build_profile/flex_board_name fields.
+#   4. Board hardware capabilities are release-independent; no release metadata is stored here.
+#      The active SDK release is declared by `RELEASE` in AGENTS.md.
+
+board: imx91frdm
+config_soc: CONFIG_SOC_IMX91FRDM
+ref_doc_family: i.MX 91
+build_profile: imx
+flex_board_name: imx91frdm
+name: FRDM i.MX 91 Development Board
+soc: i.MX 91
+arch: arm64
+
+# Board-level capability support: supported=true, not supported=false, not confirmed=unknown
+features:
+  tsn:         { supported: true,    note: "Dual Gigabit Ethernet; top/ENET1 port is TSN-capable" }
+  ethernet:    { supported: true,    note: "Dual Gigabit Ethernet RJ45 ports, ENET1/ENET2" }
+  wifi:        { supported: true,    note: "On-board u-blox MAYA-W476-00B / IW610 tri-radio, Wi-Fi 6" }
+  bluetooth:   { supported: true,    note: "On-board u-blox MAYA-W476-00B / IW610, Bluetooth LE 5.4" }
+  display:     { supported: true,    note: "24-bit parallel RGB/YUV display interface via expansion, board-level use is expansion-dependent" }
+  npu:         { supported: false,   note: "No dedicated NPU documented for i.MX 91" }
+  gpu:         { supported: false,   note: "No dedicated GPU documented for i.MX 91" }
+  vpu:         { supported: false,   note: "No dedicated VPU documented for i.MX 91" }
+  camera:      { supported: true,    note: "8-bit parallel RGB/YUV camera interface, expansion-dependent" }
+  audio:       { supported: true,    note: "3.5 mm audio jack" }
+  usb:         { supported: true,    note: "USB 2.0 Type-C, USB 2.0 Type-C debug, USB 2.0 Type-A, USB-C power" }
+  pcie:        { supported: false,   note: "No board-level PCIe connector documented" }
+  can:         { supported: true,    note: "CAN-FD x2 supported at SoC level; board documentation also shows one CAN port" }
+  i2c:         { supported: true,    note: "I2C/I3C expansion" }
+  spi:         { supported: true,    note: "FlexSPI / QSPI NAND Flash supported" }
+  uart:        { supported: true,    note: "USB Type-C debug UART and expansion I/O" }
+  emmc:        { supported: true,    note: "8 GB eMMC" }
+  sd:          { supported: true,    note: "MicroSD 3.0 card slot" }
+  secure_boot: { supported: true,    note: "EdgeLock secure enclave / secure boot / crypto" }
+
+# Network interfaces: key is the interface name, type is the kind, note is free text
+network_interfaces:
+  end0:  { type: ethernet, note: "Gigabit Ethernet, ENET1/top port, TSN-capable; verify Debian predictable-name mapping" }
+  end1:  { type: ethernet, note: "Gigabit Ethernet, ENET2/bottom port; verify Debian predictable-name mapping" }
+  mlan0: { type: wifi,     note: "IW610 Wi-Fi STA interface; AP=uap0, Direct=wfd0; not wlan0" }
+

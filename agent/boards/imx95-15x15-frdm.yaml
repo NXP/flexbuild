@@ -1,0 +1,45 @@
+# imx95-15x15-frdm - board-level support facts
+# Rules:
+#   1. Every entry is: <name>: { <fixed fields> }  (max three levels, one line each).
+#   2. features.<name>.supported must be true / false / unknown. Add an optional `note` when useful.
+#   3. To add a new board: copy this file, then update board/name/soc/arch and the config_soc/ref_doc_family/build_profile/flex_board_name fields.
+#   4. Board hardware capabilities are release-independent; no release metadata is stored here.
+#      The active SDK release is declared by `RELEASE` in AGENTS.md.
+
+board: imx95-15x15-frdm
+config_soc: CONFIG_SOC_IMX95_15X15_FRDM
+ref_doc_family: i.MX-AI (i.MX 95)
+build_profile: imx
+flex_board_name: imx95-15x15-frdm
+name: FRDM i.MX 95 Development Board
+soc: i.MX 95
+arch: arm64
+
+# Board-level capability support: supported=true, not supported=false, not confirmed=unknown
+features:
+  tsn:         { supported: true,    note: "Dual GbE RJ45; i.MX 95 NETC is TSN-capable" }
+  ethernet:    { supported: true,    note: "Dual GbE RJ45, J5/J6" }
+  wifi:        { supported: true,    note: "Included M.2 2EL module with NXP IW612, Wi-Fi 6" }
+  bluetooth:   { supported: true,    note: "Included M.2 2EL module with NXP IW612, Bluetooth / IEEE 802.15.4" }
+  display:     { supported: true,    note: "HDMI J17, LVDS J14, MIPI-DSI/CSI J10" }
+  npu:         { supported: true,    note: "eIQ Neutron N3-1024S NPU, up to 8 eTOPS" }
+  gpu:         { supported: true,    note: "Arm Mali-G310 3D GPU" }
+  vpu:         { supported: true,    note: "4Kp60 H.265/H.264 encode/decode VPU" }
+  camera:      { supported: true,    note: "MIPI-CSI J11 and shared MIPI-DSI/CSI J10; camera modules supported through camera software pack" }
+  audio:       { supported: true,    note: "MQS audio header J18" }
+  usb:         { supported: true,    note: "USB Type-A J4, USB Type-C J3, USB Type-C debug J1, USB Type-C power input J25" }
+  pcie:        { supported: true,    note: "PCIe available for M.2 connectivity path; board includes M.2 2EL wireless module" }
+  can:         { supported: true,    note: "CAN2 J20 and CAN5 J21" }
+  i2c:         { supported: true,    note: "I2C available through NXP custom interface J2 / EXPI J19 and board peripherals" }
+  spi:         { supported: true,    note: "SPI available through expansion/peripheral paths" }
+  uart:        { supported: true,    note: "USB Type-C debug J1; multiple debug UARTs exposed to host" }
+  emmc:        { supported: true,    note: "Linux demo image is preloaded in eMMC; eMMC boot supported by SW1" }
+  sd:          { supported: true,    note: "SD card boot supported by SW1" }
+  secure_boot: { supported: true,    note: "EdgeLock secure enclave / AHAB / CAAM" }
+
+# Network interfaces: key is the interface name, type is the kind, note is free text
+network_interfaces:
+  end0:  { type: ethernet, note: "GbE RJ45, J5/J6 physical mapping should be verified on Debian" }
+  end1:  { type: ethernet, note: "GbE RJ45, J5/J6 physical mapping should be verified on Debian" }
+  mlan0: { type: wifi,     note: "IW612 Wi-Fi STA interface; AP=uap0, Direct=wfd0; not wlan0" }
+

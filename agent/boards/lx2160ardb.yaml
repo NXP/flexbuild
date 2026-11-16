@@ -1,0 +1,56 @@
+# lx2160ardb - board-level support facts
+# Rules:
+#   1. Every entry is: <name>: { <fixed fields> }  (max three levels, one line each).
+#   2. features.<name>.supported must be true / false / unknown. Add an optional `note` when useful.
+#   3. To add a new board: copy this file, then update board/name/soc/arch and the config_soc/ref_doc_family/build_profile/flex_board_name fields.
+#   4. Board hardware capabilities are release-independent; no release metadata is stored here.
+#      The active SDK release is declared by `RELEASE` in AGENTS.md.
+
+board: lx2160ardb
+config_soc: CONFIG_SOC_LX2160ARDB
+ref_doc_family: LS (LX2160A)
+build_profile: ls
+flex_board_name: lx2160ardb
+name: LX2160A Reference Design Board
+soc: LX2160A
+arch: arm64
+
+# Board-level capability support: supported=true, not supported=false, not confirmed=unknown
+features:
+  tsn:         { supported: false, note: "DPAA2 networking platform; board exposes high-speed Ethernet, but no board-level TSN port mapping is captured here" }
+  ethernet:    { supported: true,    note: "2x 10 GbE RJ45 USXGMII, 2x 25 GbE SFP+, 1x 40 GbE QSFP+, 2x 1 GbE RGMII RJ45, plus 1G management RJ45" }
+  wifi:        { supported: false,   note: "No on-board Wi-Fi documented" }
+  bluetooth:   { supported: false,   note: "No on-board Bluetooth documented" }
+  display:     { supported: false }
+  npu:         { supported: false }
+  gpu:         { supported: false }
+  vpu:         { supported: false }
+  camera:      { supported: false }
+  audio:       { supported: false }
+  usb:         { supported: true,    note: "Two standard USB Type-A ports" }
+  pcie:        { supported: true,    note: "One PCIe x4 slot and one PCIe x8 slot, Gen1/2/3/4" }
+  sata:        { supported: true,    note: "Four SATA 3.0 connectors on SerDes2 lanes 4-7" }
+  can:         { supported: false,   note: "No board-level CAN connector documented" }
+  i2c:         { supported: true,    note: "Board management and peripheral I2C support; detailed bus mapping should be verified from schematics" }
+  spi:         { supported: true,    note: "Two 64 MB XSPI/Octal SPI flash devices" }
+  uart:        { supported: true,    note: "One DB9 serial COM port" }
+  emmc:        { supported: true,    note: "128 GB eMMC on SDHC2" }
+  sd:          { supported: true,    note: "External SD card slot on SDHC1" }
+  nor:         { supported: true,    note: "Two 64 MB XSPI/Octal SPI flash devices" }
+  serdes:      { supported: true,    note: "Three SerDes controllers, 24 lanes total; SerDes1 Ethernet, SerDes2 PCIe x4/SATA, SerDes3 PCIe x8" }
+  dpaa:        { supported: false }
+  dpaa2:       { supported: true,    note: "DPAA2 high-speed packet processing platform" }
+  enetc:       { supported: false }
+  secure_boot: { supported: true,    note: "QorIQ Trust Architecture / SEC 5 crypto acceleration / TrustZone / secure boot" }
+
+# Network interfaces: key is the interface name, type is the kind, note is free text
+network_interfaces:
+  dpmac2: { type: ethernet, note: "40 GbE QSFP+ via Inphi CS4223, MAC mapping 40GMAC2; Linux name depends on DPL/DPC" }
+  dpmac3: { type: ethernet, note: "10 GbE RJ45 USXGMII via Aquantia AQR107, MAC mapping 10GMAC3; Linux name depends on DPL/DPC" }
+  dpmac4: { type: ethernet, note: "10 GbE RJ45 USXGMII via Aquantia AQR107, MAC mapping 10GMAC4; Linux name depends on DPL/DPC" }
+  dpmac5: { type: ethernet, note: "25 GbE SFP+ via Inphi IN112525, MAC mapping 25GMAC5; Linux name depends on DPL/DPC" }
+  dpmac6: { type: ethernet, note: "25 GbE SFP+ via Inphi IN112525, MAC mapping 25GMAC6; Linux name depends on DPL/DPC" }
+  eth0:   { type: ethernet, note: "1 GbE RGMII interface EC1/EC2; Linux naming and top/bottom RJ45 mapping should be verified" }
+  eth1:   { type: ethernet, note: "1 GbE RGMII interface EC1/EC2; Linux naming and top/bottom RJ45 mapping should be verified" }
+  mgmt0:  { type: ethernet, note: "1G management RJ45; management interface naming depends on firmware/Linux environment" }
+

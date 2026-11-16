@@ -1,0 +1,43 @@
+# imx8mmevk - board-level support facts
+# Rules:
+#   1. Every entry is: <name>: { <fixed fields> }  (max three levels, one line each).
+#   2. features.<name>.supported must be true / false / unknown. Add an optional `note` when useful.
+#   3. To add a new board: copy this file, then update board/name/soc/arch and the config_soc/ref_doc_family/build_profile/flex_board_name fields.
+#   4. Board hardware capabilities are release-independent; no release metadata is stored here.
+#      The active SDK release is declared by `RELEASE` in AGENTS.md.
+
+board: imx8mmevk
+config_soc: CONFIG_SOC_IMX8MMEVK
+ref_doc_family: i.MX-AI (i.MX 8M Plus)
+build_profile: imx
+flex_board_name: imx8mmevk
+name: i.MX 8M Mini EVK
+soc: i.MX 8M Mini
+arch: arm64
+
+# Board-level capability support: supported=true, not supported=false, not confirmed=unknown
+features:
+  tsn:         { supported: true,    note: "gPTP/TSN stack supported on ENET; no hardware 802.1Qbv, uses software strict priority scheduling" }
+  ethernet:    { supported: true,    note: "Single Gigabit Ethernet, ENETFEC/RJ45" }
+  wifi:        { supported: true,    note: "AzureWave AW-CM358SM, NXP 88W8987, Wi-Fi 5 1x1 dual-band" }
+  bluetooth:   { supported: true,    note: "AzureWave AW-CM358SM, NXP 88W8987, Bluetooth 5.x" }
+  display:     { supported: true,    note: "MIPI-DSI Mini-SAS; HDMI via included MIPI-DSI-to-HDMI adapter" }
+  npu:         { supported: false,   note: "No dedicated NPU; AI/ML is A53-based" }
+  gpu:         { supported: true,    note: "2D GC320 + 3D GC NanoULTRA" }
+  vpu:         { supported: true,    note: "1080p60 decode: H.265/H.264/VP9/VP8; encode: H.264/VP8" }
+  camera:      { supported: true,    note: "MIPI-CSI Mini-SAS, sensor-dependent" }
+  audio:       { supported: true,    note: "3.5 mm stereo line-out plus SAI/audio expansion connector" }
+  usb:         { supported: true,    note: "2x USB 2.0 Type-C; Port2 can be used as power input" }
+  pcie:        { supported: true,    note: "M.2 Key-E slot supports PCIe 2.0 and I2C" }
+  can:         { supported: false,   note: "No board-level CAN transceiver/connector found in EVK hardware facts" }
+  i2c:         { supported: true,    note: "I2C available on expansion connectors" }
+  spi:         { supported: true,    note: "ECSPI2 signals available on J1003 expansion header" }
+  uart:        { supported: true,    note: "UART available on J1003; debug UART via USB" }
+  emmc:        { supported: true,    note: "16 GB eMMC 5.1 on uSDHC3" }
+  sd:          { supported: true,    note: "MicroSD slot J701 on uSDHC2, SD3.0" }
+  secure_boot: { supported: true,    note: "HAB / CAAM" }
+
+# Network interfaces: key is the interface name, type is the kind, note is free text
+network_interfaces:
+  end0:  { type: ethernet, note: "Single Gigabit Ethernet; Debian predictable name used in NXP Debian guide" }
+  mlan0: { type: wifi,     note: "NXP 88W8987 Wi-Fi STA interface; AP=uap0, Direct=wfd0; not wlan0" }

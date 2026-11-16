@@ -1,0 +1,36 @@
+From c93010f4608e8e9ebb858c2f69e4f26b4e8781bc Mon Sep 17 00:00:00 2001
+From: NXP Platform Agent <agent@nxp.com>
+Date: Sat, 19 Sep 2026 02:47:08 +0000
+Subject: [PATCH] lx2160ardb: set DPDK env defaults
+
+Set compile-time defaults for DPDK/DPAA2 data-plane use:
+- othbootargs: 8x1G hugepages, isolcpus=1-15, watchdog suppress
+- fdtfile kept as fsl-lx2160a-rdb.dtb (no DPDK-specific DTB needed)
+- extra_bootargs (pci=pcie_bus_perf) kept intact
+
+LS_boot.txt appends both ${extra_bootargs} and ${othbootargs}
+to bootargs automatically, so no manual setenv/saveenv is needed.
+
+Signed-off-by: NXP Platform Agent <agent@nxp.com>
+---
+ include/configs/lx2160ardb.h | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/include/configs/lx2160ardb.h b/include/configs/lx2160ardb.h
+index 8bcd080..3a6af1b 100644
+--- a/include/configs/lx2160ardb.h
++++ b/include/configs/lx2160ardb.h
+@@ -36,6 +36,10 @@
+ 	"fdtfile=fsl-lx2160a-rdb.dtb\0"			\
+ 	"image=Image\0"				\
+ 	"extra_bootargs=pci=pcie_bus_perf\0"	\
++	"othbootargs=ramdisk_size=0x20000000 " \
++		"default_hugepagesz=1024m hugepagesz=1024m hugepages=8 " \
++		"isolcpus=1-15 nmi_watchdog=0 " \
++		"rcupdate.rcu_cpu_stall_suppress=1\0" \
+ 	"console_dbg=earlycon=pl011,mmio32,0x21c0000\0"		\
+ 	EXTRA_ENV_SETTINGS			\
+ 	"boot_scripts=boot.scr\0"	\
+-- 
+2.25.1
+

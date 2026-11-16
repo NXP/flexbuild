@@ -1,0 +1,40 @@
+From 5cb557818a40b4a16503d78bc56bfaacd061e626 Mon Sep 17 00:00:00 2001
+From: NXP Platform Agent <agent@nxp.com>
+Date: Sat, 19 Sep 2026 02:46:51 +0000
+Subject: [PATCH] ls1028ardb: set DPDK env defaults
+
+Set compile-time defaults for DPDK/ENETC data-plane use:
+- fdtfile: switch to dpdk DTB
+- othbootargs: replace display/cma defaults with DPDK-specific
+  cma=256M, ramdisk_size, isolcpus=1
+
+LS_boot.txt appends ${othbootargs} to bootargs automatically,
+so these values take effect on every boot once the image is
+flashed.
+
+Signed-off-by: NXP Platform Agent <agent@nxp.com>
+---
+ include/configs/ls1028ardb.h | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/include/configs/ls1028ardb.h b/include/configs/ls1028ardb.h
+index a8bf051..b49f92f 100644
+--- a/include/configs/ls1028ardb.h
++++ b/include/configs/ls1028ardb.h
+@@ -53,10 +53,11 @@
+ #define CFG_EXTRA_ENV_SETTINGS		\
+ 	"board=ls1028ardb\0"			\
+ 	"hwconfig=fsl_ddr:bank_intlv=auto\0"	\
+-	"fdtfile=fsl-ls1028a-rdb.dtb\0"         \
++	"fdtfile=fsl-ls1028a-rdb-dpdk.dtb\0"    \
+ 	"image=Image\0"					\
+ 	"extra_bootargs=iommu.passthrough=1 arm-smmu.disable_bypass=0\0"	\
+-	"othbootargs=video=1920x1080-32@60 cma=640M\0"    \
++	"othbootargs=video=1920x1080-32@60 cma=256M ramdisk_size=10000000 " \
++		"isolcpus=1\0"    \
+ 	"ramdisk_addr=0x800000\0"		\
+ 	"ramdisk_size=0x2000000\0"		\
+ 	"bootm_size=0x10000000\0"		\
+-- 
+2.25.1
+

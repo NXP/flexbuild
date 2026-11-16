@@ -1,0 +1,40 @@
+From e36d93e955ae9efffca99006ad964176bcdf0420 Mon Sep 17 00:00:00 2001
+From: NXP Platform Agent <agent@nxp.com>
+Date: Fri, 18 Sep 2026 08:44:23 +0000
+Subject: [PATCH] ls1043ardb: set DPDK env defaults for usdpaa
+
+Set compile-time defaults for DPDK/usdpaa data-plane use:
+- fdtfile: switch to usdpaa DTB (has BMan/QMan portal nodes)
+- othbootargs: pre-set hugepages, portal isolation and DPAA1
+  kernel parameters so no manual setenv/saveenv is required
+  at the U-Boot prompt.
+
+LS_boot.txt appends ${othbootargs} to bootargs automatically,
+so these values take effect on every boot once the image is
+flashed.
+
+Signed-off-by: NXP Platform Agent <agent@nxp.com>
+---
+ include/configs/ls1043ardb.h | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/include/configs/ls1043ardb.h b/include/configs/ls1043ardb.h
+index 90caf8a..a9946f8 100644
+--- a/include/configs/ls1043ardb.h
++++ b/include/configs/ls1043ardb.h
+@@ -206,7 +206,11 @@
+ #define CFG_EXTRA_ENV_SETTINGS      \
+ 	EXTRA_ENV_SETTINGS              \
+ 	"board=ls1043ardb\0"            \
+-	"fdtfile=fsl-ls1043a-rdb-sdk.dtb\0"    \
++	"fdtfile=fsl-ls1043a-rdb-usdpaa.dtb\0" \
++	"othbootargs=ramdisk_size=0x10000000 bportals=s0 qportals=s0 " \
++		"isolcpus=1-3 default_hugepagesz=2MB hugepagesz=2MB " \
++		"hugepages=448 nmi_watchdog=0 " \
++		"rcupdate.rcu_cpu_stall_suppress=1\0" \
+ 	"image=Image\0"					\
+ 	"console_dbg=earlycon=uart8250,mmio,0x21c0500\0"
+ #endif
+-- 
+2.25.1
+

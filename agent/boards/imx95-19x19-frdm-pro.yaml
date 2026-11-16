@@ -1,0 +1,45 @@
+# imx95-19x19-frdm-pro - board-level support facts
+# Rules:
+#   1. Every entry is: <name>: { <fixed fields> }  (max three levels, one line each).
+#   2. features.<name>.supported must be true / false / unknown. Add an optional `note` when useful.
+#   3. To add a new board: copy this file, then update board/name/soc/arch and the config_soc/ref_doc_family/build_profile/flex_board_name fields.
+#   4. Board hardware capabilities are release-independent; no release metadata is stored here.
+#      The active SDK release is declared by `RELEASE` in AGENTS.md.
+
+board: imx95-19x19-frdm-pro
+config_soc: CONFIG_SOC_IMX95_19X19_FRDM_PRO
+ref_doc_family: i.MX-AI (i.MX 95)
+build_profile: imx
+flex_board_name: imx95-19x19-frdm-pro
+name: FRDM i.MX 95 Pro Development Board
+soc: i.MX 95
+arch: arm64
+
+# Board-level capability support: supported=true, not supported=false, not confirmed=unknown
+features:
+  tsn:         { supported: true,    note: "i.MX 95 NETC supports TSN; board exposes 2x GbE RJ45 plus 1x 10 GbE connector" }
+  ethernet:    { supported: true,    note: "2x GbE RJ45 and 1x 10 GbE connector" }
+  wifi:        { supported: true,    note: "M.2 module LBES5PL2EL / IW612, Wi-Fi 6" }
+  bluetooth:   { supported: true,    note: "M.2 module LBES5PL2EL / IW612, Bluetooth plus 802.15.4" }
+  display:     { supported: true,    note: "MIPI-DSI/CSI combo FPC, LVDS-to-HDMI path, HDMI connector J21" }
+  npu:         { supported: true,    note: "eIQ Neutron NPU, up to 8 eTOPS on FRDM-IMX95-PRO" }
+  gpu:         { supported: true,    note: "Arm Mali-G310 GPU" }
+  vpu:         { supported: true,    note: "H.264/H.265 encode/decode VPU; Getting Started documents 4Kp30 usage" }
+  camera:      { supported: true,    note: "MIPI-CSI FPC and MIPI-DSI/CSI combo FPC; OS08A20 camera path documented" }
+  audio:       { supported: true,    note: "3.5 mm MQS audio jack and PDM MIC support" }
+  usb:         { supported: true,    note: "USB 3.0 Type-C, USB 2.0 Type-A, USB Type-C debug, USB-C PD power" }
+  pcie:        { supported: true,    note: "2x M.2 Key-M connectors for Ara240 DNPU modules or SSD expansion" }
+  can:         { supported: true,    note: "2x CAN headers" }
+  i2c:         { supported: true,    note: "1x4-pin I2C/ADC/tamper header and expansion I/O" }
+  spi:         { supported: true,    note: "512 Mbit Quad SPI NOR flash" }
+  uart:        { supported: true,    note: "USB Type-C debug UART J22; four UART interfaces enumerate on host" }
+  emmc:        { supported: true,    note: "32 GB eMMC; board boots preloaded Linux demo image from eMMC by default" }
+  sd:          { supported: true,    note: "MicroSD slot; SD card boot supported" }
+  secure_boot: { supported: true,    note: "EdgeLock secure enclave / AHAB / cryptographic engine" }
+
+# Network interfaces: key is the interface name, type is the kind, note is free text
+network_interfaces:
+  end0:  { type: ethernet, note: "Ethernet interface; physical mapping among 2x GbE RJ45 / 10 GbE should be verified on Debian" }
+  end1:  { type: ethernet, note: "Ethernet interface; physical mapping among 2x GbE RJ45 / 10 GbE should be verified on Debian" }
+  mlan0: { type: wifi,     note: "IW612 Wi-Fi STA interface; AP=uap0, Direct=wfd0; not wlan0" }
+

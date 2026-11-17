@@ -2,7 +2,7 @@
 
 Use an Agent platform (OpenCode / Claude Code / Cline, etc.) running a model that can follow a constrained, tool-grounded workflow to help customers produce a **customized Debian platform image** on NXP officially supported development boards via flexbuild source build, then guide SD-card flashing and post-boot configuration.
 
-- Requirements clarification → Capability check → Environment check → flexbuild source build → Custom rootfs → Flash → Post-boot config → Verify in conversation — the full workflow is traceable.
+- Environment check → Requirements clarification → Capability check → flexbuild source build → Custom rootfs → Flash → Post-boot config → Verify in conversation — the full workflow is traceable.
 - **Model requirement** — the model must reliably follow the current step, execute only the given commands, honor confirmation points, and stop when a gate fails. A chat-only or weakly instruction-following model is not sufficient.
 - **Does not replace domain experts** — only automates known, repeatable NXP platform-specific operations.
 - **Critical dangerous operations require explicit customer confirmation** (flashing, formatting, mount/chroot, etc.).
@@ -15,6 +15,7 @@ Use an Agent platform (OpenCode / Claude Code / Cline, etc.) running a model tha
 agent/
 ├── AGENTS.md                         # Entry point: constants / boundaries / workflow / safety / board mapping
 ├── steps/                            # Per-step workflow files (read only the current step)
+│   ├── 00-environment.md
 │   ├── 01-requirements.md
 │   ├── 02-capability.md
 │   ├── 03-prepare.md
@@ -93,11 +94,11 @@ Generic (non-NXP-specific) user-space provisioning — IP, hostname, timezone, s
 ### Build flow (Agent-driven)
 
 ```
-Requirements analysis
+Host environment check (Ubuntu 22.04/24.04 + Docker)
+  → Requirements analysis
   → Capability check + coverage resolution
       · build coverage: IMX scenario + build-reference files
       · post-boot coverage: active playbook or generic provisioning
-  → Environment check (Ubuntu 22.04/24.04 + Docker)
   → Use the enclosing flexbuild checkout (the workflow is in agent/)
   → make docker  (Agent starts the container)
   → make config CONFIG=change_config  (CONFIG_SOC_<BOARD>=y)

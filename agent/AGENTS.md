@@ -1,6 +1,6 @@
 # AGENTS.md — Debian Platform Construction Assistant
 
-> Read this file in full before starting. Then follow the files under `steps/` in order; read only the current step file.
+> Read this file in full before starting. Then start at `steps/00-environment.md` and follow the `Next:` line in each step; read only the current step file.
 
 ## Execution Contract
 
@@ -38,7 +38,7 @@ Build a customized Debian image on the supported NXP boards via flexbuild, flash
 
 ## 3. Workflow and State
 
-Flow: `01 → 02 → 03 → 06 → (07 if needed) → 08a → 08b → 08c → 09a → 09bc → 10`.
+Flow: `00 → 01 → 02 → 03 → 06 → (07 if needed) → 08a → 08b → 08c → 09a → 09bc → 10`.
 
 - Follow the `Next:` line at the bottom of each step. Do not read future steps ahead of time. Steps 8-i through 8-k are all in `steps/08b-rootfs-packages.md`.
 - `output/<task-id>/build_process_note.md` is a minimal state file. Read or write it at most once per step file, and only when that file needs it. Store only values later steps reuse; never record progress, current substeps, command results, log/exit names, or next files.

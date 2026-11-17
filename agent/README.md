@@ -32,6 +32,9 @@ first. The Agent reads the workflow docs for you.
    the image, and guides SD-card flashing. Do not run the manual `make` commands
    unless the Agent asks you to.
 
+This release builds and flashes the image; generic post-boot configuration
+(IP, hostname, timezone, services) is not supported.
+
 What happens next:
 
 - It checks Ubuntu, Docker, and disk space, and tells you what is missing.
@@ -51,9 +54,9 @@ If your Agent CLI does not read `AGENTS.md` automatically, first tell it:
 
 ---
 
-Use an Agent platform (OpenCode / Claude Code / Codex / Cline, etc.) running a model that can follow a constrained, tool-grounded workflow to help customers produce a **customized Debian platform image** on NXP officially supported development boards via flexbuild source build, then guide SD-card flashing and post-boot configuration.
+Use an Agent platform (OpenCode / Claude Code / Codex / Cline, etc.) running a model that can follow a constrained, tool-grounded workflow to help customers produce a **customized Debian platform image** on NXP officially supported development boards via flexbuild source build, then guide SD-card flashing and supported boot-time guidance.
 
-- Environment check → Requirements clarification → Capability check → flexbuild source build → Custom rootfs → Flash → Post-boot config → Verify in conversation — the full workflow is traceable.
+- Environment check → Requirements clarification → Capability check → flexbuild source build → Custom rootfs → Flash → Boot-time guidance → Report results in the conversation — the full workflow is traceable.
 - **Model requirement** — the model must reliably follow the current step, execute only the given commands, honor confirmation points, and stop when a gate fails. A chat-only or weakly instruction-following model is not sufficient.
 - **Does not replace domain experts** — only automates known, repeatable NXP platform-specific operations.
 - **Critical dangerous operations require explicit customer confirmation** (flashing, formatting, mount/chroot, etc.).
@@ -97,8 +100,8 @@ agent/
 │   ├── poll_exit.sh                 # In-container .exit poller used by build gates
 │   ├── poll_docker.sh               # Host-side Step 3 make docker readiness poller
 │   └── imx-fs-scripts/              # Step 8-i i.MX rootfs assembly scripts
-├── skills/                          # Agent skills invoked explicitly by AGENTS.md
-│   └── debian-boot-provisioning/    # Generic user-space provisioning (BUILD/FIRSTBOOT/IMPOSSIBLE)
+├── skills/                          # Reserved; not loaded in this release
+│   └── debian-boot-provisioning/    # Legacy generic provisioning (disabled)
 └── output/                          # Minimal task state (build_process_note.md per task-id)
 ```
 
@@ -112,9 +115,9 @@ agent/
 | Build path | Agent-driven full flexbuild source build inside Docker |
 | Release | Declared by `RELEASE` in `AGENTS.md` Constants |
 | Build capability | IMX scenario mapping + the two build-reference files |
-| Post-boot procedure | Active playbooks under `playbooks/` when present; otherwise generic provisioning skill |
+| Post-boot procedure | Active playbooks when present (none currently); generic user-space provisioning is not supported in this release |
 
-Capability support is layered: build coverage comes from the IMX scenario mapping and the build-reference files; post-boot coverage comes from an active playbook when one exists, or from the generic provisioning skill. A missing playbook or package row does not by itself mean a capability is unsupported. Only when no source covers a requirement does the Agent report it as **not covered by the current knowledge base** — no improvisation.
+Build coverage comes from the IMX scenario mapping and build references. Post-boot coverage comes only from active playbooks; none are active in this release. Generic user-space provisioning is out of scope. Requirements not covered by an active playbook are reported as **not covered by the current knowledge base** — no improvisation.
 
 ---
 
@@ -140,7 +143,7 @@ Kernel or U-Boot changes are applied only when explicitly listed in `ls_uboot_ke
 
 Where required, `playbooks/build_reference/uboot_patches/` provides ready-to-apply U-Boot patches (DPDK env defaults for Layerscape boards; upstream kernel `fdtfile` overrides for ls1043ardb/ls1046ardb).
 
-Generic (non-NXP-specific) user-space provisioning — IP, hostname, timezone, service enablement, config files — is handled by the **`skills/debian-boot-provisioning`** skill, which buckets each operation into BUILD (rootfs config, injected before `make packrfs`) / FIRSTBOOT (runs once on the board) / IMPOSSIBLE (reported with an alternative). The skill does not install packages; any packages it needs are reported upstream and installed via chroot `apt-get install` at Step 8.
+Generic (non-NXP-specific) user-space provisioning — IP, hostname, timezone, service enablement, config files — is **not supported in this release**. Step 2 sets `provisioning: no` and does not load `skills/debian-boot-provisioning`; requests outside active playbooks are reported as **not covered by the current knowledge base**.
 
 ### Build flow (Agent-driven)
 
@@ -149,7 +152,7 @@ Host environment check (Ubuntu 22.04/24.04 + Docker)
   → Requirements analysis
   → Capability check + coverage resolution
       · build coverage: IMX scenario + build-reference files
-      · post-boot coverage: active playbook or generic provisioning
+      · post-boot coverage: active playbooks only (none currently)
   → Use the enclosing flexbuild checkout (the workflow is in agent/)
   → make docker  (Agent starts the container)
   → make config CONFIG=change_config  (CONFIG_SOC_<BOARD>=y)
@@ -161,25 +164,22 @@ Host environment check (Ubuntu 22.04/24.04 + Docker)
       · scenario-trimmed i.MX (imx8mp/imx95): make rfs-base → deploy_target_rfs.sh
       · fallback i.MX (imx8mm/imx8qm/imx91/imx93) + Layerscape: make board-rfs → make merge-apps
   → [chroot] apt-get install <packages from user_space_package_required.md>
-  → [if skill used] run build_provision.sh (write rootfs config + enable + inject firstboot)
-                    + verify_build.sh  (build-time assertions before packing)
   → make packrfs
   → Flash SD card (Critical: customer confirms)
-  → First boot: firstboot.service runs once (generic runtime provisioning)
-  → Post-boot config via active playbooks (when available) + verify_runtime.sh
+  → Supported boot-time guidance
   → Report results in the conversation
 ```
 
 ### Interaction and completion policy
 
-- Default is to continue automatically. Customer replies are limited to Step 1 requirements confirmation, Step 2 exceptions (uncovered / IMPOSSIBLE / ambiguous scenario), Step 9a safety confirmations, and Step 9c Case B.
+- Default is to continue automatically. Customer replies are limited to Step 1 requirements confirmation, Step 2 exceptions (uncovered / IMPOSSIBLE / ambiguous scenario), Step 9a safety confirmations, and Step 9c Case B (only when an active playbook applies; currently none).
 - Every background build is gated on its `.exit` file via `scripts/poll_exit.sh`. Launching a command is not completion; the next step starts only on `POLL_EXIT=0`. A missing `.exit` means the build is still running.
 - Step 3 is the host-side exception: `make docker` has no `.exit` (flexbuild masks its exit code and keeps the process attached to the interactive container), so `scripts/poll_docker.sh` gates on `DOCKER_READY=` instead.
 - Requirements analysis is restricted to the note, one board YAML, the board key list, and the customer message. Capability lookup is confined to the named build-reference files.
 
 ### Playbooks (post-boot procedures only)
 
-When active playbooks exist under `playbooks/<domain>/`, they cover NXP-specific post-boot configuration steps (driver loading, service config, protocol setup). They do **not** define build capability and do **not** install packages — package installation is handled via chroot `apt-get install` at Step 8 of the build. Playbooks may only *check* that a package is present as a prerequisite. The multimedia and networking playbooks were removed pending completion; build capability in those areas is still governed by the build references and IMX scenario mapping.
+Active playbooks under `playbooks/<domain>/` cover NXP-specific post-boot configuration steps (driver loading, service config, protocol setup); none are active in this release, and generic user-space provisioning is not supported. Playbooks do **not** define build capability and do **not** install packages — package installation is handled via chroot `apt-get install` at Step 8 of the build. Playbooks may only *check* that a package is present as a prerequisite. The multimedia and networking playbooks were removed pending completion; build capability in those areas is still governed by the build references and IMX scenario mapping.
 
 ---
 
@@ -205,13 +205,13 @@ When active playbooks exist under `playbooks/<domain>/`, they cover NXP-specific
 ## Design Principles (summary)
 
 1. **Single source of truth**: `ls_uboot_kernel_change.md`, `user_space_package_required.md`, and the IMX scenario mapping own all build-phase change decisions; active playbooks own NXP-specific post-boot procedure decisions when present.
-2. **Capability support is layered**: build coverage comes from the IMX scenario mapping and build references; post-boot coverage comes from an active playbook or generic provisioning. A missing playbook or package row does not by itself mean a capability is unsupported. The Agent must not improvise.
+2. **Capability support is layered**: build coverage comes from the IMX scenario mapping and build references; post-boot coverage comes only from active playbooks. Generic user-space provisioning is out of scope in this release. The Agent must not improvise.
 3. **Kernel changes are explicit**: modify kernel or U-Boot only when the build references explicitly list the change; otherwise assume the active kernel already supports it.
-4. **Generic Linux/Debian knowledge stays out of the playbooks** — but is applied in a controlled way through the `debian-boot-provisioning` skill (bucketed into BUILD/FIRSTBOOT/IMPOSSIBLE and gated by assertions).
-5. **Package installation belongs in the build** — via chroot `apt-get install` at Step 8, not in playbooks and not in the skill (the skill only reports package names upstream).
+4. **Generic Linux/Debian knowledge stays out of the playbooks**; generic user-space provisioning is not supported in this release.
+5. **Package installation belongs in the build** — via chroot `apt-get install` at Step 8; playbooks do not install packages.
 6. **Workflow is the entry point** — the Agent starts from `AGENTS.md`, then follows only the current file under `steps/`.
 7. **Minimal task state** — `build_process_note.md` carries only values reused by later steps; no progress log and no customer report files.
-8. **Dangerous operations require explicit confirmation** — high-risk provisioning (partition table, Secure Boot, dm-verity, read-only rootfs) requires explicit customer confirmation; flashing is Critical.
+8. **Dangerous operations require explicit confirmation** — flashing is Critical; future provisioning features must follow the same rule.
 
 ---
 

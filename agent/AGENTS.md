@@ -18,11 +18,11 @@
 
 ## 1. Purpose and Boundaries
 
-Build a customized Debian image on the supported NXP boards via flexbuild, flash it to SD, and apply post-boot configuration.
+Build a customized Debian image on the supported NXP boards via flexbuild, flash it to SD, and apply supported post-boot steps.
 
 - This workflow performs real builds, not demonstrations. Never simulate or fabricate completion; if a step is still running, wait or stop on a documented anomaly.
 - The Agent may execute only the exact commands written in the step files. Never invent, guess, substitute, or self-debug flexbuild commands.
-- Feasibility comes from the build references, the selected board YAML, active playbooks, and the provisioning skill. If no source covers a requirement, say it is **not covered by the current knowledge base** and offer a generic or custom path.
+- Feasibility comes from the build references, the selected board YAML, and active playbooks. If no source covers a requirement, say it is **not covered by the current knowledge base** and offer a generic or custom path.
 - Do not replace domain debugging or add generic Debian/Linux knowledge to playbooks and references; record only NXP-specific differences.
 
 ## 2. Sources of Truth
@@ -34,7 +34,7 @@ Build a customized Debian image on the supported NXP boards via flexbuild, flash
 - `scripts/poll_exit.sh`: exit-file poller copied into the container in Step 3; used by the §5.2 gate.
 - `scripts/poll_docker.sh`: host-side Step 3 readiness poller for `make docker`.
 - These files are authoritative. Read them **only when the current step names them**; do not read them all at startup.
-- Domain playbooks are post-boot procedures only; currently none are active. They do not define build capability and do not install packages; Step 8-j handles package installation. Generic provisioning is handled by `skills/debian-boot-provisioning`.
+- Domain playbooks are post-boot procedures only; currently none are active. They do not define build capability and do not install packages; Step 8-j handles package installation. Generic provisioning is not loaded in this release; Step 2 sets `provisioning: no`.
 
 ## 3. Workflow and State
 
@@ -52,7 +52,7 @@ Flow: `00 → 01 → 02 → 03 → 06 → (07 if needed) → 08a → 08b → 08c
 1. Step 1: confirm the structured requirements.
 2. Step 2: decide an `uncovered` / `IMPOSSIBLE` item or a genuinely ambiguous scenario.
 3. Step 9a: confirm SD card inserted, select the device, confirm partition, confirm image write.
-4. Step 9c: accept or decline assisted post-boot configuration (Case B only).
+4. Step 9c: accept or decline assisted post-boot configuration (Case B only, when an active playbook applies; currently none).
 5. Step 8-g: after `make apps` fails, wait for the customer to report that the manual `make apps` rerun has finished; then verify `/tmp/make_apps.exit`.
 
 Everything else continues automatically. Stop only on a documented failure branch or missing information. Ask only the question defined for that reply point; batching questions across steps is forbidden.
@@ -109,7 +109,7 @@ For direct network commands use `wget -4 --timeout=30 --tries=2`, `curl --max-ti
 - `<PROJECT_ROOT>` is the `agent/` directory of the flexbuild checkout; `<FLEXBUILD_ROOT>` is the flexbuild checkout mounted in Docker. Use host-side `docker cp` where a step requires it.
 - Task state: `output/<task-id>/build_process_note.md`, created from `templates/build_process_note.md.tmpl`.
 - Kernel patch payload: `output/<task-id>/kconfig_patch.config` when `kconfig_patch: yes`.
-- Provisioning artifacts: `output/<task-id>/provisioning/`, owned by the skill.
+- Provisioning artifacts are not produced in this release.
 - No customer report files are generated; report results in the conversation.
 
 ## 7. Board Mapping

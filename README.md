@@ -49,9 +49,10 @@ the Agent drive the full flexbuild workflow.
    > output, Wi-Fi connectivity, and a real-time kernel (PREEMPT_RT).
 
 The Agent confirms the extracted requirements once, then starts the flexbuild
-Docker container, runs the build, and guides SD-card flashing. The first
-run can take about 20 minutes to build the Docker image; a full build can take
-several hours. Flashing always requires your explicit confirmation.
+Docker container, runs the build, and guides SD-card flashing. Generic post-boot
+configuration is not supported in this release. The first run can take about
+20 minutes to build the Docker image; a full build can take several hours.
+Flashing always requires your explicit confirmation.
 
 If your Agent CLI does not read `AGENTS.md` automatically, tell it:
 "Read agent/AGENTS.md and follow the workflow."

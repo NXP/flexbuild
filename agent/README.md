@@ -1,5 +1,56 @@
 # Debian Platform Construction Assistant
 
+## Start Here
+
+If you just want to build an image, you do not need to read this whole document
+first. The Agent reads the workflow docs for you.
+
+1. Start your Agent CLI in this directory:
+
+   ```
+   cd <FLEXBUILD_ROOT>/agent
+   opencode   # or: claude, codex
+   ```
+
+2. Paste one of these prompts, or write your own in plain language:
+
+   | I want... | Paste this |
+   |---|---|
+   | Minimal Debian image | `Build a Debian image for imx8mpfrdm.` |
+   | Display + Wi-Fi + real-time | `Build a Debian image for imx8mpfrdm with local display output, Wi-Fi connectivity, and a real-time kernel (PREEMPT_RT).` |
+   | Docker in the target rootfs | `Build a Debian image for imx8mpfrdm with Docker preinstalled.` |
+   | Layerscape DPDK | `Build a Debian image for ls1046ardb with DPDK.` |
+
+   For your own request:
+
+   > Build a Debian image for `<board>` with `<feature 1>`, `<feature 2>`, and `<feature 3>`.
+
+   You can write the request in English or Chinese; the Agent will reply in the
+   same language.
+
+3. The Agent checks the host, confirms the requirements, starts Docker, builds
+   the image, and guides SD-card flashing. Do not run the manual `make` commands
+   unless the Agent asks you to.
+
+What happens next:
+
+- It checks Ubuntu, Docker, and disk space, and tells you what is missing.
+- The Agent confirms the board and features with you once.
+- The first Docker image build takes about 20 minutes; a full build can take hours.
+- Flashing an SD card always requires your explicit confirmation.
+
+If you are not sure what to ask, use the minimal prompt. The Agent will ask
+follow-up questions.
+
+Supported board examples: `imx8mpfrdm`, `imx93evk`, `imx95-19x19-evk`,
+`ls1046ardb`, `lx2160ardb`. See
+[Supported platforms](../README.md#supported-platforms) for the full list.
+
+If your Agent CLI does not read `AGENTS.md` automatically, first tell it:
+`Read AGENTS.md and follow the workflow.`
+
+---
+
 Use an Agent platform (OpenCode / Claude Code / Codex / Cline, etc.) running a model that can follow a constrained, tool-grounded workflow to help customers produce a **customized Debian platform image** on NXP officially supported development boards via flexbuild source build, then guide SD-card flashing and post-boot configuration.
 
 - Environment check → Requirements clarification → Capability check → flexbuild source build → Custom rootfs → Flash → Post-boot config → Verify in conversation — the full workflow is traceable.
@@ -132,22 +183,7 @@ When active playbooks exist under `playbooks/<domain>/`, they cover NXP-specific
 
 ---
 
-## Quick Start
-
-### Customer perspective
-
-1. The flexbuild release already includes this workflow under `<FLEXBUILD_ROOT>/agent`.
-2. Change to the workflow directory and start your Agent CLI:
-
-   ```
-   cd <FLEXBUILD_ROOT>/agent
-   opencode   # or: claude, codex
-   ```
-
-   If your Agent CLI does not read `AGENTS.md` automatically, tell it to read `AGENTS.md`.
-3. Describe your requirements in natural language, for example:
-   > "Build a Debian image for the imx8mpfrdm with Docker preinstalled, local display output, Wi-Fi connectivity, and a real-time kernel (PREEMPT_RT)."
-4. The Agent reads `AGENTS.md`, follows the step files under `steps/` in order, and keeps internal state under `output/<task-id>/`.
+## Contributing
 
 ### Domain contributor perspective (contributing a playbook)
 

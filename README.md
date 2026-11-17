@@ -57,7 +57,9 @@ If your Agent CLI does not read `AGENTS.md` automatically, tell it:
 "Read agent/AGENTS.md and follow the workflow."
 
 See [agent/README.md](agent/README.md) for supported boards, model requirements,
-and the full workflow. The manual commands remain available below.
+and the full workflow. More copy-paste examples:
+[agent/README.md#start-here](agent/README.md#start-here). The manual commands
+remain available below.
 
 
 ## Manual Flexbuild Usage

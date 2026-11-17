@@ -1,7 +1,7 @@
 # NXP Board User-Space Package Reference
 
 > Lists the packages to install in Debian user space for each technology, by board.
-> - **Only packages directly installable with `apt install` from the Debian trixie main repository or the official NXP repository are listed**; they are installed via chroot during the build (see the 8-j chroot block in `steps/08b-rootfs-packages.md`). Source-built software (e.g. ethercat-igh, SOEM, p-net, node-red, canopen stack), closed-source commercial software (e.g. CODESYS, CST), and NXP BSP/LSDK components (e.g. genavb-tsn, eIQ, imx-vpu-hantro, libcamera-imx95, fmc/restool) are **not listed** and must be deployed through their own procedures.
+> - **Only packages directly installable with `apt install` from the Debian trixie main repository are listed.**
 > - "None" means the board does not support this technology.
 > - Only generic **user-space** packages are listed; kernel drivers, board firmware, and closed-source NXP SDK components (e.g. GenAVB binaries, eIQ, CST, CAAM drivers) are out of scope and must be deployed with the respective BSP.
 > - `Kernel dependencies` lists the CONFIG_* options required by the feature.
@@ -123,7 +123,7 @@ CONFIG_INET_ESP=y
 ---
 
 ## Networking - Wi-Fi (STA / AP / WPA/WPA2/WPA3)
-- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95 / i.MX 91**: `iw, wireless-tools, wpasupplicant, hostapd, dnsmasq, rfkill, wireless-regdb` *(kmod is included in the base system)*
+- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95 / i.MX 91**: `iw, wireless-tools, wpasupplicant, hostapd, dnsmasq, rfkill` *(wireless-regdb is provided by the NXP BSP; kmod is included in the base system)*
 - **LS1028A / LS1043A / LS1046A / LX2160A**: None
 
 ---
@@ -175,7 +175,7 @@ CONFIG_INET_ESP=y
 ---
 
 ## System Architecture - Boot / Power / Thermal / Watchdog
-- **All boards**: `systemd-analyze, powertop, fancontrol, watchdog` *(systemd / lm-sensors are included in the base system)*
+- **All boards**: `powertop, fancontrol, watchdog` *(systemd, including systemd-analyze, and lm-sensors are included in the base system)*
 
 ---
 
@@ -226,7 +226,7 @@ CONFIG_FIB_RULES=y
 ---
 
 ## AI / Multimedia - Camera (V4L2 / MIPI-CSI / ISP / USB / GStreamer)
-- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95 / i.MX 91**: `v4l-utils, libcamera-tools, uvcdynctrl, gstreamer1.0-tools, gst-plugins-base, gst-plugins-good, gst-plugins-bad, gstreamer1.0-plugins-ugly` *(libcamera-imx95 is an NXP BSP package, not apt; deploy separately)*
+- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95 / i.MX 91**: `v4l-utils, libcamera-tools, uvcdynctrl, gstreamer1.0-tools, gstreamer1.0-plugins-ugly` *(libcamera-imx95 and the NXP GStreamer base/good/bad packages are provided by the NXP BSP; deploy separately, not via apt)*
 - **LS series**: None
 
 ---
@@ -238,14 +238,14 @@ CONFIG_FIB_RULES=y
 ---
 
 ## AI / Multimedia - Video Codec (H.264 / H.265 VPU)
-- **i.MX 8M Plus / i.MX 95**: `gst-plugins-bad, gstreamer1.0-libav` *(imx-vpu-hantro and gstreamer1.0-imx are NXP BSP components; deploy separately, not via apt)*
+- **i.MX 8M Plus / i.MX 95**: `gstreamer1.0-libav` *(gst-plugins-bad, imx-vpu-hantro, and gstreamer1.0-imx are NXP BSP components; deploy separately, not via apt)*
 - **other boards**: None
 
 ---
 
 ## AI / Multimedia - Streaming (RTP / RTSP / WebRTC)
-- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95**: `gstreamer1.0-rtsp-server, gst-rtsp-server-1.0` *(WebRTC use case; janus has no official Debian trixie package and must be built from source)*
-- **i.MX 91**: `gstreamer1.0-rtsp-server` *(RTP/RTSP supported)*
+- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95**: `gstreamer1.0-rtsp, libgstrtspserver-1.0-0` *(WebRTC use case; janus has no official Debian trixie package and must be built from source)*
+- **i.MX 91**: `gstreamer1.0-rtsp` *(RTP/RTSP supported)*
 - **LS series**: None
 
 ---

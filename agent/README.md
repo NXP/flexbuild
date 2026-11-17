@@ -1,6 +1,6 @@
 # Debian Platform Construction Assistant
 
-Use an Agent platform (OpenCode / Claude Code / Cline, etc.) running a model that can follow a constrained, tool-grounded workflow to help customers produce a **customized Debian platform image** on NXP officially supported development boards via flexbuild source build, then guide SD-card flashing and post-boot configuration.
+Use an Agent platform (OpenCode / Claude Code / Codex / Cline, etc.) running a model that can follow a constrained, tool-grounded workflow to help customers produce a **customized Debian platform image** on NXP officially supported development boards via flexbuild source build, then guide SD-card flashing and post-boot configuration.
 
 - Environment check → Requirements clarification → Capability check → flexbuild source build → Custom rootfs → Flash → Post-boot config → Verify in conversation — the full workflow is traceable.
 - **Model requirement** — the model must reliably follow the current step, execute only the given commands, honor confirmation points, and stop when a gate fails. A chat-only or weakly instruction-following model is not sufficient.
@@ -137,9 +137,16 @@ When active playbooks exist under `playbooks/<domain>/`, they cover NXP-specific
 ### Customer perspective
 
 1. The flexbuild release already includes this workflow under `<FLEXBUILD_ROOT>/agent`.
-2. Open an Agent platform (OpenCode, Claude Code, Cline, etc.) with a model that meets the workflow-execution requirement above, and point the working directory to `<FLEXBUILD_ROOT>/agent`.
+2. Change to the workflow directory and start your Agent CLI:
+
+   ```
+   cd <FLEXBUILD_ROOT>/agent
+   opencode   # or: claude, codex
+   ```
+
+   If your Agent CLI does not read `AGENTS.md` automatically, tell it to read `AGENTS.md`.
 3. Describe your requirements in natural language, for example:
-   > "Help me build a Debian image for the imx8mpfrdm. Preinstall Docker and set the hostname to my-board."
+   > "Build a Debian image for the imx8mpfrdm with Docker preinstalled, local display output, Wi-Fi connectivity, and a real-time kernel (PREEMPT_RT)."
 4. The Agent reads `AGENTS.md`, follows the step files under `steps/` in order, and keeps internal state under `output/<task-id>/`.
 
 ### Domain contributor perspective (contributing a playbook)
@@ -177,4 +184,5 @@ When active playbooks exist under `playbooks/<domain>/`, they cover NXP-specific
 - Ubuntu 22.04 or 24.04 (host OS)
 - A flexbuild checkout that includes the `agent/` workflow directory
 - Docker (for the flexbuild container)
+- An Agent CLI (OpenCode, Claude Code, Codex, etc.)
 - Python 3.8+ (for `scripts/imx-fs-scripts/`)

@@ -25,8 +25,43 @@ imx93frdm, imx93wevk, imx93wfrdm, imx95-15x15-frdm, imx95-15x15-evk, imx95-19x19
 ls1028ardb, ls1043ardb, ls1046ardb, lx2160ardb
 
 
-## Flexbuild Usage
-------------------
+## Agent-Assisted Build (Quick Start)
+-------------------------------------
+If you use an Agent CLI such as OpenCode, Claude Code, or Codex, you can let
+the Agent drive the full flexbuild workflow.
+
+1. Prepare an Ubuntu 22.04/24.04 host with Docker. The Agent checks Ubuntu,
+   Docker, and disk space first and tells you what is missing. See
+   [docs/FAQ-docker-setup.md](docs/FAQ-docker-setup.md) if Docker is not
+   installed.
+2. Start the Agent inside the workflow directory so it reads `AGENTS.md`:
+
+   ```
+   $ cd flexbuild/agent
+   $ opencode        # OpenCode
+   $ claude          # Claude Code
+   $ codex           # Codex CLI
+   ```
+
+3. Describe the target image in natural language, for example:
+
+   > Build a Debian image for imx8mpfrdm with Docker preinstalled, local display
+   > output, Wi-Fi connectivity, and a real-time kernel (PREEMPT_RT).
+
+The Agent confirms the extracted requirements once, then starts the flexbuild
+Docker container, runs the build, and guides SD-card flashing. The first
+run can take about 20 minutes to build the Docker image; a full build can take
+several hours. Flashing always requires your explicit confirmation.
+
+If your Agent CLI does not read `AGENTS.md` automatically, tell it:
+"Read agent/AGENTS.md and follow the workflow."
+
+See [agent/README.md](agent/README.md) for supported boards, model requirements,
+and the full workflow. The manual commands remain available below.
+
+
+## Manual Flexbuild Usage
+------------------------
 
 Build all images in 3 steps:
 ```

@@ -77,15 +77,9 @@ linux-deb: $(KERNEL_IMAGE)
 	# every build, and the old files are never cleaned by the kernel tree, so
 	# without this the *.deb glob below would pick up every past revision.
 	rm -f $(KERNEL_OUTPUT_PATH)/*.deb
-	$(MAKE) bindeb-pkg -C $(KERNEL_PATH) O=$(KOUTDIR) $(LOG_MUTE)
+	$(MAKE) bindeb-pkg -C $(KERNEL_PATH) O=$(KOUTDIR) LOCALVERSION=-$(socfamily) $(LOG_MUTE)
 	mkdir -p $(FBOUTDIR)/images
-# 	cp -f $(KERNEL_OUTPUT_PATH)/*.deb $(FBOUTDIR)/images/
-	for deb in $(KERNEL_OUTPUT_PATH)/*.deb; do \
-		base=$$(basename "$$deb"); \
-		pkgname=$${base%%_*}; \
-		rest=$${base#*_}; \
-		cp -f "$$deb" "$(FBOUTDIR)/images/$${pkgname}-$(socfamily)_$${rest}"; \
-	done
+	cp -f $(KERNEL_OUTPUT_PATH)/*.deb $(FBOUTDIR)/images/
 	$(call fbprint_d,"linux-deb in: $(FBOUTDIR)/images")
 
 

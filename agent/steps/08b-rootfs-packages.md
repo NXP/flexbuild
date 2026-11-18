@@ -21,7 +21,7 @@ Use `scenarios` from the note only for the scenario-trimmed path. For that path 
 
 - Build commands run inside the flexbuild Docker container; `docker cp` is issued from the host.
 - The Step 8 make retry policy from `steps/08a-build.md` applies to `make rfs-base`, `make board-rfs`, and `make merge-apps`; it does not apply to `deploy_target_rfs.sh`.
-- Every gate below uses the full poll command `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh <LOG> 120` with bash tool `timeout=180000`, substituting the gate's log name for `<LOG>`; the script performs the wait, so do not add a host `sleep` or shorten the command.
+- Every gate below uses the full poll command `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh <LOG> 110` with bash tool `timeout=180000`, substituting the gate's log name for `<LOG>`; the script performs the wait, so do not add a host `sleep` or shorten the command.
 - Both paths produce the target rootfs consumed by Step 8-j. Continue with 8-j (chroot package install), 8-k (generic provisioning injection), 8-l (`make packrfs`), and optional 8-m (`make wic`).
 
 ### Scenario-trimmed IMX (`imx8mp` / `imx95` boards)
@@ -40,7 +40,7 @@ This is a normal Step 8 make step; apply the Step 8 make retry policy.
 docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_rfs_base.exit; cd <FLEXBUILD_ROOT> && make rfs-base > /tmp/make_rfs_base.log 2>&1; echo $? > /tmp/make_rfs_base.exit'
 ```
 
-**Gate 8-i.1:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_rfs_base 120` with bash tool `timeout=180000`; continue only on `POLL_EXIT=0`.
+**Gate 8-i.1:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_rfs_base 110` with bash tool `timeout=180000`; continue only on `POLL_EXIT=0`.
 
 #### 2. Copy the IMX filesystem scripts into the container
 
@@ -62,7 +62,7 @@ do not quote `<SCENARIOS>`.
 docker exec -d -u root -e FBDIR=<FLEXBUILD_ROOT> -e MACHINE=<MACHINE> <CONTAINER_ID> bash -c 'rm -f /tmp/deploy_target_rfs.exit; cd <FLEXBUILD_ROOT> && bash /tmp/imx-fs-scripts/deploy_target_rfs.sh -s <SCENARIOS> > /tmp/deploy_target_rfs.log 2>&1; echo $? > /tmp/deploy_target_rfs.exit'
 ```
 
-**Gate 8-i.3:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh deploy_target_rfs 120` with bash tool `timeout=180000`; continue only on `POLL_EXIT=0`.
+**Gate 8-i.3:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh deploy_target_rfs 110` with bash tool `timeout=180000`; continue only on `POLL_EXIT=0`.
 
 The script:
 - Clones `rootfs_lsdk2612_debian_base_arm64` to `rootfs_lsdk2612_debian_<MACHINE>`;
@@ -92,13 +92,13 @@ Applies to every board routed here in the table above: unclassified IMX boards a
 docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_rfs_runtime.exit; cd <FLEXBUILD_ROOT> && make board-rfs > /tmp/make_rfs_runtime.log 2>&1; echo $? > /tmp/make_rfs_runtime.exit'
 ```
 
-**Gate 8-i (board-rfs):** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_rfs_runtime 120` with bash tool `timeout=180000`; run `make merge-apps` only on `POLL_EXIT=0`.
+**Gate 8-i (board-rfs):** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_rfs_runtime 110` with bash tool `timeout=180000`; run `make merge-apps` only on `POLL_EXIT=0`.
 
 ```bash
 docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_mergeapps.exit; cd <FLEXBUILD_ROOT> && make merge-apps > /tmp/make_mergeapps.log 2>&1; echo $? > /tmp/make_mergeapps.exit'
 ```
 
-**Gate 8-i (merge-apps):** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_mergeapps 120` with bash tool `timeout=180000`; continue only on `POLL_EXIT=0`.
+**Gate 8-i (merge-apps):** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_mergeapps 110` with bash tool `timeout=180000`; continue only on `POLL_EXIT=0`.
 
 Continue to Step 8-j — do not stop here; continue now.
 
@@ -125,7 +125,7 @@ Use `extra_packages` from the note. If it is `none` or empty, pass `PKG=''`.
 docker exec -d -u root -e FS_ROOT=<FLEXBUILD_ROOT> -e MACHINE=<MACHINE> -e PKG='<package-list>' -e DISTRIB_VERSION='<RELEASE>' <CONTAINER_ID> bash -c 'rm -f /tmp/chroot_install.exit; bash /tmp/chroot_install.sh > /tmp/chroot_install.log 2>&1; echo $? > /tmp/chroot_install.exit'
 ```
 
-**Gate 8-j:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh chroot_install 120` with bash tool `timeout=180000`; start 8-k only on `POLL_EXIT=0`. If non-zero, show the last 20 lines of `/tmp/chroot_install.log`, stop, and wait for the customer.
+**Gate 8-j:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh chroot_install 110` with bash tool `timeout=180000`; start 8-k only on `POLL_EXIT=0`. If non-zero, show the last 20 lines of `/tmp/chroot_install.log`, stop, and wait for the customer.
 
 ## 8-k. Generic user-space provisioning injection (~2 min)
 
@@ -148,7 +148,7 @@ docker cp <PROJECT_ROOT>/output/<task-id>/provisioning/. <CONTAINER_ID>:/tmp/pro
 docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/provision.exit; cd <FLEXBUILD_ROOT> && bash /tmp/provisioning/build_provision.sh > /tmp/provision.log 2>&1; echo $? > /tmp/provision.exit'
 ```
 
-**Gate 8-k:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh provision 120` with bash tool `timeout=180000`; run the Step 3 assertions only on `POLL_EXIT=0`. If non-zero, show the last 20 lines of `/tmp/provision.log`, stop, and wait for the customer.
+**Gate 8-k:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh provision 110` with bash tool `timeout=180000`; run the Step 3 assertions only on `POLL_EXIT=0`. If non-zero, show the last 20 lines of `/tmp/provision.log`, stop, and wait for the customer.
 
 **Step 3** — build-time assertions (must pass BEFORE packrfs; runtime assertions in `verify_runtime.sh` are injected into the rootfs and executed on real hardware at Step 10):
 

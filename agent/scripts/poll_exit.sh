@@ -7,7 +7,7 @@ fi
 
 log="/tmp/$1.log"
 exit_file="/tmp/$1.exit"
-interval="${2:-120}"
+interval="${2:-110}"
 
 case "$interval" in
     ''|*[!0-9]*)

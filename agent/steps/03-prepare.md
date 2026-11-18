@@ -19,7 +19,7 @@ rm -f /tmp/poll_docker_$(id -u).start
 cd <FLEXBUILD_ROOT> && nohup setsid -f script -qec 'cd <FLEXBUILD_ROOT> && make docker' /tmp/make_docker_$(id -u).typescript > /tmp/make_docker_$(id -u).log 2>&1 &
 ```
 
-3. Wait for `make docker` and identify the container. Run this with `timeout=180000`; each call waits 120 seconds:
+3. Wait for `make docker` and identify the container. The script itself has a built-in delay of about 2 minutes:
 
 ```bash
 bash <PROJECT_ROOT>/scripts/poll_docker.sh <FLEXBUILD_ROOT>
@@ -32,11 +32,13 @@ bash <PROJECT_ROOT>/scripts/poll_docker.sh <FLEXBUILD_ROOT>
 
 Never treat the `make docker` process exit as success.
 
-4. Clean stale log/exit files inside the container, then copy the poll helper:
+4. Clean stale log/exit files inside the container, then copy the poll and askpass helpers:
 
 ```bash
 docker exec <CONTAINER_ID> bash -c 'rm -f /tmp/*.log /tmp/*.exit'
 docker cp <PROJECT_ROOT>/scripts/poll_exit.sh <CONTAINER_ID>:/tmp/poll_exit.sh
+docker cp <PROJECT_ROOT>/scripts/git-askpass-empty.sh <CONTAINER_ID>:/tmp/git-askpass-empty.sh
+docker exec <CONTAINER_ID> bash -c 'chmod 700 /tmp/git-askpass-empty.sh'
 ```
 
 5. Read the note once for `board`. Announce that build artifacts from the previous task are being cleaned, then run the cleanup. No confirmation is required:

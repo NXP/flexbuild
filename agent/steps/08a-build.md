@@ -21,7 +21,7 @@ The chroot block (steps 8-j through 8-k) runs **inside the Docker container** vi
 docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_rfs.exit; cd <FLEXBUILD_ROOT> && make rfs > /tmp/make_rfs.log 2>&1; echo $? > /tmp/make_rfs.exit'
 ```
 
-**Gate 8-a:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_rfs 120` with bash tool `timeout=180000`; start 8-b only on `POLL_EXIT=0`.
+**Gate 8-a:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_rfs 110` with bash tool `timeout=180000`; start 8-b only on `POLL_EXIT=0`.
 
 ## 8-b. Build kernel (~20–40 min)
 
@@ -29,7 +29,7 @@ docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_rfs.exit; cd <FLEXBUILD_R
 docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_linux.exit; cd <FLEXBUILD_ROOT> && make linux > /tmp/make_linux.log 2>&1; echo $? > /tmp/make_linux.exit'
 ```
 
-**Gate 8-b:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_linux 120` with bash tool `timeout=180000`; start 8-c only on `POLL_EXIT=0`.
+**Gate 8-b:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_linux 110` with bash tool `timeout=180000`; start 8-c only on `POLL_EXIT=0`.
 
 ## 8-c. Build kernel headers (~5 min)
 
@@ -37,7 +37,7 @@ docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_linux.exit; cd <FLEXBUILD
 docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_linux_headers.exit; cd <FLEXBUILD_ROOT> && make linux-headers > /tmp/make_linux_headers.log 2>&1; echo $? > /tmp/make_linux_headers.exit'
 ```
 
-**Gate 8-c:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_linux_headers 120` with bash tool `timeout=180000`; start 8-d only on `POLL_EXIT=0`.
+**Gate 8-c:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_linux_headers 110` with bash tool `timeout=180000`; start 8-d only on `POLL_EXIT=0`.
 
 ## 8-d. Build kernel modules Debian package (~5 min)
 
@@ -45,7 +45,7 @@ docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_linux_headers.exit; cd <F
 docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_linux_modules_deb.exit; cd <FLEXBUILD_ROOT> && make linux-modules_deb > /tmp/make_linux_modules_deb.log 2>&1; echo $? > /tmp/make_linux_modules_deb.exit'
 ```
 
-**Gate 8-d:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_linux_modules_deb 120` with bash tool `timeout=180000`; start 8-e only on `POLL_EXIT=0`.
+**Gate 8-d:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_linux_modules_deb 110` with bash tool `timeout=180000`; start 8-e only on `POLL_EXIT=0`.
 
 ## 8-e. Build bootloader image (~10 min)
 
@@ -59,7 +59,7 @@ docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_flashbin.exit; cd <FLEXBU
 docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_bsp.exit; cd <FLEXBUILD_ROOT> && make bsp > /tmp/make_bsp.log 2>&1; echo $? > /tmp/make_bsp.exit'
 ```
 
-**Gate 8-e:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh <LOG> 120` with bash tool `timeout=180000`, where `<LOG>` is `make_flashbin` or `make_bsp`; start 8-f only on `POLL_EXIT=0`.
+**Gate 8-e:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh <LOG> 110` with bash tool `timeout=180000`, where `<LOG>` is `make_flashbin` or `make_bsp`; start 8-f only on `POLL_EXIT=0`.
 
 ## 8-f. Build boot partition artifacts (~5 min)
 
@@ -67,15 +67,15 @@ docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_bsp.exit; cd <FLEXBUILD_R
 docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_boot.exit; cd <FLEXBUILD_ROOT> && make boot > /tmp/make_boot.log 2>&1; echo $? > /tmp/make_boot.exit'
 ```
 
-**Gate 8-f:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_boot 120` with bash tool `timeout=180000`; start 8-g only on `POLL_EXIT=0`.
+**Gate 8-f:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_boot 110` with bash tool `timeout=180000`; start 8-g only on `POLL_EXIT=0`.
 
 ## 8-g. Build NXP apps (~20–30 min)
 
 ```bash
-docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_apps.exit; cd <FLEXBUILD_ROOT> && make apps > /tmp/make_apps.log 2>&1; echo $? > /tmp/make_apps.exit'
+docker exec -d -e GIT_ASKPASS=/tmp/git-askpass-empty.sh -e GIT_ASKPASS_REQUIRE=force -e GIT_TERMINAL_PROMPT=0 <CONTAINER_ID> bash -c 'rm -f /tmp/make_apps.exit; cd <FLEXBUILD_ROOT> && make LOG_LEVEL=1 apps > /tmp/make_apps.log 2>&1; echo $? > /tmp/make_apps.exit'
 ```
 
-**Gate 8-g:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_apps 120` with bash tool `timeout=180000`; start 8-h only on `POLL_EXIT=0`.
+**Gate 8-g:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_apps 110` with bash tool `timeout=180000`; start 8-h only on `POLL_EXIT=0`.
 
 **If 8-g fails (`POLL_EXIT` is non-zero):** stop immediately. Do not retry, do not inspect logs further, and do not run any other command before the customer notifies you. Tell the customer the failure may be a network issue (for example GitHub/proxy authentication or a transient download failure), and ask them to run the following manually in an interactive container shell:
 
@@ -99,6 +99,6 @@ Continue to 8-h only if it prints exactly `0`. Do not use `/tmp/make_apps.log` o
 docker exec -d <CONTAINER_ID> bash -c 'rm -f /tmp/make_packapps.exit; cd <FLEXBUILD_ROOT> && make packapps > /tmp/make_packapps.log 2>&1; echo $? > /tmp/make_packapps.exit'
 ```
 
-**Gate 8-h:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_packapps 120` with bash tool `timeout=180000`; enter Step 8b only on `POLL_EXIT=0`.
+**Gate 8-h:** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh make_packapps 110` with bash tool `timeout=180000`; enter Step 8b only on `POLL_EXIT=0`.
 
 Next: steps/08b-rootfs-packages.md — do not stop here; continue now after the gate passes.

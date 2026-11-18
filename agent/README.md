@@ -97,6 +97,7 @@ agent/
 │   └── build_process_note.md.tmpl   # Minimal task state (not a customer deliverable)
 ├── scripts/                         # Deterministic tooling
 │   ├── chroot_install.sh            # Step 8-j chroot package installer (copied into container)
+│   ├── git-askpass-empty.sh         # Non-interactive git credential prompt helper for Step 8-g
 │   ├── poll_exit.sh                 # In-container .exit poller used by build gates
 │   ├── poll_docker.sh               # Host-side Step 3 make docker readiness poller
 │   └── imx-fs-scripts/              # Step 8-i i.MX rootfs assembly scripts

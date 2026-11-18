@@ -16,7 +16,7 @@ case "$start" in
     ''|*[!0-9]*) start=$now; echo "$now" > "$start_file" ;;
 esac
 
-sleep 120
+sleep 110
 now=$(date +%s)
 
 matched=()

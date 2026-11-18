@@ -2,6 +2,10 @@
 
 > Read this file in full before starting. Then start at `steps/00-environment.md` and follow the `Next:` line in each step; read only the current step file.
 
+## Language
+
+- Reply in the same language the user uses.
+
 ## Execution Contract
 
 - A step boundary is not a turn boundary.
@@ -20,7 +24,7 @@
 
 Build a customized Debian image on the supported NXP boards via flexbuild, flash it to SD, and apply supported post-boot steps.
 
-- This workflow performs real builds, not demonstrations. Never simulate or fabricate completion; if a step is still running, wait or stop on a documented anomaly.
+- This workflow runs in a real flexbuild environment and performs real builds, not demonstrations or simulations: commands really modify the container, rootfs, and artifacts. Never simulate, assume, skip, or fabricate a build, wait, or completion; if a step is still running, keep waiting or stop only on a documented anomaly.
 - The Agent may execute only the exact commands written in the step files. Never invent, guess, substitute, or self-debug flexbuild commands.
 - Feasibility comes from the build references, the selected board YAML, and active playbooks. If no source covers a requirement, say it is **not covered by the current knowledge base** and offer a generic or custom path.
 - Do not replace domain debugging or add generic Debian/Linux knowledge to playbooks and references; record only NXP-specific differences.
@@ -69,14 +73,14 @@ Everything else continues automatically. Stop only on a documented failure branc
 
 ### 5.2 Long-Running Commands
 
-A launched command is not complete. Only a launch-written `/tmp/<LOG>.exit` containing exactly `0` means success; a `/tmp/<LOG>.log` that stops growing does not mean it is stuck — it is still running, so keep waiting.
+A launched command is not complete. Only a launch-written `/tmp/<LOG>.exit` containing exactly `0` means success; a `/tmp/<LOG>.log` that stops growing does not mean it is stuck — it is still running, so keep waiting. Long builds taking tens of minutes are normal; a gate passes only on its documented success signal, so never skip or pre-empt one because of elapsed time.
 
 Host-side exception: Step 3 `make docker` has no `.exit` (flexbuild masks its exit code with `|| true` and keeps the process attached to the interactive container). Poll `scripts/poll_docker.sh <FLEXBUILD_ROOT>` instead; only `DOCKER_READY=` means success, and `DOCKER_POLL=RUNNING` means poll again.
 
 Step 3 copies `scripts/poll_exit.sh` into the container as `/tmp/poll_exit.sh`. The full poll command is exactly this, with `<LOG>` as the bare log name (without `/tmp/` or `.exit`):
 
 ```bash
-docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh <LOG> 120
+docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh <LOG> 110
 ```
 
 Step 9a uses the same form with 30 seconds:
@@ -85,7 +89,7 @@ Step 9a uses the same form with 30 seconds:
 docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh <LOG> 30
 ```
 
-- The second argument to `poll_exit.sh` is the poll interval in seconds (`120`; Step 9a uses `30`). It intentionally blocks for up to that interval when `.exit` is absent; no output during the sleep is normal, so do not inspect the script or add a host `sleep`. If `.exit` already exists, it returns immediately.
+- The second argument to `poll_exit.sh` is the poll interval in seconds (`110`; Step 9a uses `30`). It intentionally blocks for up to that interval when `.exit` is absent; no output during the sleep is normal, so do not inspect the script or add a host `sleep`. If `.exit` already exists, it returns immediately.
 - Never use a different interval; every poll call must set the bash tool `timeout=180000`.
 - If the bash tool times out, the build continues: re-run the same full command; do not shorten or change it.
 

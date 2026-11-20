@@ -342,6 +342,11 @@ merge_apps() {
         exit 1
     fi
 
+    # Create cert.pem symlink to prevent OpenSSL from removing it
+    if [ ! -L "$target_rfs/usr/lib/ssl/cert.pem" ] && [ ! -e "$target_rfs/usr/lib/ssl/cert.pem" ]; then
+        ln -sf /etc/ssl/certs/ca-certificates.crt "$target_rfs/usr/lib/ssl/cert.pem"
+    fi
+
     # Apply platform configuration to the freshly populated target rootfs.
     "$FBDIR/src/system/distroplatcfg" "$target_rfs"
 

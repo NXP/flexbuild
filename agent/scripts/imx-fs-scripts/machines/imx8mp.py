@@ -155,10 +155,12 @@ PKG_TO_LIB_CLASSES: dict[str, list[str]] = {
     "dpdk": [
         "multimedia_net_libs",
         "multimedia_net_tools",
+        "perf_tools",
     ],
     "firmwared": [
         "glib_libs",
         "glib_tools",
+        "base_libs_tools",
     ],
     "gst-plugins-bad": [
         "multimedia_net_libs",
@@ -258,8 +260,14 @@ PKG_TO_LIB_CLASSES: dict[str, list[str]] = {
     "sof-zephyr-imx8": [],
     "tim-vx-imx8": [],
     "isp-vvcam-module": [],
-    "alsa-lib": [],
-    "alsa-state": [],
+    "alsa-lib": [
+        "audio_bt_libs",
+        "audio_bt_tools",
+    ],
+    "alsa-state": [
+        "audio_bt_libs",
+        "audio_bt_tools",
+    ],
     "ecc-example": [],
     "firmware-imx": [],
     "flatbuffers": [],

@@ -174,8 +174,12 @@ PKG_TO_LIB_CLASSES: dict[str, list[str]] = {
         "qt6_wayland_qml_libs",
     ],
     # ── nxp_imx_common ──────────────────────────────────────────────────────
-    "alsa-lib": [],
+    "alsa-lib": [
+        "audio_bt_libs",
+        "audio_bt_tools",
+    ],
     "alsa-state": [
+        "audio_bt_libs",
         "audio_bt_tools",
     ],
     "dpdk": [

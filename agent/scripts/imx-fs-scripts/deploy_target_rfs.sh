@@ -3,8 +3,8 @@
 #
 # Full deployment from base rootfs to target rootfs:
 #   1. Clone base rootfs -> target rootfs
-#   2. Install NXP app debs + kernel module debs (dpkg)
-#   3. Install Debian official runtime packages (apt-get)
+#   2. Install Debian official runtime packages (apt-get)
+#   3. Install NXP app debs + kernel module debs (dpkg)
 #
 # Usage:
 #   FBDIR=/root/flexbuild MACHINE=imx8mpfrdm bash deploy_target_rfs.sh -s foundation ara2 graphics
@@ -243,32 +243,10 @@ _staged_count=$(find "$DEB_STAGE" -name '*.deb' | wc -l)
 [[ "$_staged_count" -eq 0 ]] && _die "No .deb packages staged. Aborting."
 _info "  Total staged: $_staged_count .deb files."
 
-# ── Step 5: chroot + dpkg -i to install NXP packages ─────────────────────────
-_info "Step 5: Installing NXP app and kernel-module .deb packages via dpkg ..."
+# ── Step 5: chroot + apt-get install Debian official runtime packages ─────────
+_info "Step 5: Installing Debian official runtime packages via apt-get ..."
 
 rfs_mount $DESTRFSDIR
-
-_install_ok=1
-if ! chroot "$DESTRFSDIR" /usr/bin/env LC_ALL=C LANG=C \
-        /bin/bash -c 'dpkg -i --force-overwrite /tmp/nxp_apps_deb/*.deb'; then
-    _warn "dpkg reported errors (likely unmet deps), running apt-get install --fix-broken ..."
-    chroot "$DESTRFSDIR" /usr/bin/env LC_ALL=C LANG=C \
-        apt-get install -y --fix-broken || _install_ok=0
-    if [[ "$_install_ok" -eq 1 ]]; then
-        chroot "$DESTRFSDIR" /usr/bin/env LC_ALL=C LANG=C \
-            /bin/bash -c 'dpkg -i --force-overwrite /tmp/nxp_apps_deb/*.deb' || _install_ok=0
-    fi
-fi
-
-if [[ "$_install_ok" -ne 1 ]]; then
-    trap - EXIT
-    _cleanup
-    _die "Failed to install NXP .deb packages into $DESTRFSDIR"
-fi
-_info "  NXP packages installed successfully."
-
-# ── Step 6: chroot + apt-get install Debian official runtime packages ─────────
-_info "Step 6: Installing Debian official runtime packages via apt-get ..."
 
 chroot "$DESTRFSDIR" /usr/bin/env LC_ALL=C LANG=C \
     apt-get update || _die "apt-get update failed"
@@ -288,6 +266,28 @@ done
 
 [[ "$_apt_ok" -eq 1 ]] || _die "apt-get install failed after 3 attempts"
 _info "  Debian runtime packages installed successfully."
+
+# ── Step 6: chroot + dpkg -i to install NXP packages ─────────────────────────
+_info "Step 6: Installing NXP app and kernel-module .deb packages via dpkg ..."
+
+_install_ok=1
+if ! chroot "$DESTRFSDIR" /usr/bin/env LC_ALL=C LANG=C \
+        /bin/bash -c 'dpkg -i --force-overwrite /tmp/nxp_apps_deb/*.deb'; then
+    _warn "dpkg reported errors (likely unmet deps), running apt-get install --fix-broken ..."
+    chroot "$DESTRFSDIR" /usr/bin/env LC_ALL=C LANG=C \
+        apt-get install -y --fix-broken || _install_ok=0
+    if [[ "$_install_ok" -eq 1 ]]; then
+        chroot "$DESTRFSDIR" /usr/bin/env LC_ALL=C LANG=C \
+            /bin/bash -c 'dpkg -i --force-overwrite /tmp/nxp_apps_deb/*.deb' || _install_ok=0
+    fi
+fi
+
+if [[ "$_install_ok" -ne 1 ]]; then
+    trap - EXIT
+    _cleanup
+    _die "Failed to install NXP .deb packages into $DESTRFSDIR"
+fi
+_info "  NXP packages installed successfully."
 
 # ── Step 7: Apply platform configuration ─────────────────────────────────────
 _info "Step 7: Applying platform configuration via distroplatcfg ..."

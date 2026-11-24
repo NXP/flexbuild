@@ -17,8 +17,11 @@ SCENARIOS: dict[str, list[str]] = {
         "gstreamer-plugins-ara240", "imx-nxp-ara2", "llm-edge-studio",
         "optimum-ara", "vlm-edge-studio", "uv",
         "gstreamer", "gst-plugins-base-imx95", "gst-plugins-good",
-        "gst-plugins-bad", "alsa-lib", "libdrm", "wayland-protocols",
+        "gst-plugins-bad", "gst-python", "alsa-lib", "libdrm", "wayland-protocols",
         "imx-dpu-g2d-imx95", "mali-imx-imx95",
+        "imx-gst-plugin-imx95", "imx-codec", "imx-parser",
+        "weston-imx95", "imx-g2d-samples-imx95", "vulkan-headers",
+        "libgpuperfcnt-imx95", "gputop-imx95",
         "nnstreamer", "nnstreamer-edge", "tflite", "flatbuffers",
     ],
     "graphics": [

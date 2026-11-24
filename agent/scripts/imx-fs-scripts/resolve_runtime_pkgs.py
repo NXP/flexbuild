@@ -60,6 +60,7 @@ LIB_CLASSES: dict[str, list[str]] = {
     "base_libs_tools": [
         "init", "systemd", "coreutils", "procps", "util-linux-extra",
         "grep", "sed", "initramfs-tools", "kmod", "dpkg",
+        "perl", "perl-modules-5.40"
     ],
     "gpu_gl_vulkan_libs": [
         "libepoxy0", "libevdev2", "libglib2.0-0t64", "libharfbuzz0b",
@@ -211,7 +212,6 @@ LIB_CLASSES: dict[str, list[str]] = {
         "python3-debianbts", "python3-idna", "python3-reportbug",
         "python3-requests", "python3-urllib3", "python-apt-common",
         "dbus-bin", "dbus-session-bus-common", "dbus-system-bus-common",
-        "perl", "perl-modules-5.40",
         "bzip2", "xz-utils", "cpio",
         "cron", "cron-daemon-common",
         "logrotate", "logsave", "wtmpdb",

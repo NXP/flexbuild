@@ -45,7 +45,6 @@ docker exec <CONTAINER_ID> bash -c 'chmod 700 /tmp/git-askpass-empty.sh'
 
 ```bash
 docker exec <CONTAINER_ID> bash -c 'rm -f <FLEXBUILD_ROOT>/patch/uboot/*agent.patch'
-docker exec <CONTAINER_ID> bash -c 'rm -rf <FLEXBUILD_ROOT>/components_<RELEASE>/bsp/uboot'
 docker exec <CONTAINER_ID> bash -c 'rm -rf <FLEXBUILD_ROOT>/build_<RELEASE>/bsp/u-boot'
 docker exec <CONTAINER_ID> bash -c 'cd <FLEXBUILD_ROOT> && make clean-apps && echo clean_apps_ok'
 docker exec <CONTAINER_ID> bash -c 'rm -rf <FLEXBUILD_ROOT>/build_<RELEASE>/pkgroot/kmod/lib/modules'

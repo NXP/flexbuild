@@ -11,6 +11,10 @@ SCENARIOS: dict[str, list[str]] = {
     "foundation": [
         "kernel-modules-imx", "firmware-imx", "imx-firmware",
         "firmwared", "mcore-demo-imx95",
+        # ── graphics ──────────────────────────────────────────────────
+        "weston-imx95", "wayland-protocols", "libdrm", "mali-imx-imx95",
+        "imx-dpu-g2d-imx95", "imx-g2d-samples-imx95", "vulkan-headers",
+        "libgpuperfcnt-imx95", "gputop-imx95",
     ],
     "ara2": [
         "uiodma-module", "ara2-vision-examples", "eiq-aaf-connector",

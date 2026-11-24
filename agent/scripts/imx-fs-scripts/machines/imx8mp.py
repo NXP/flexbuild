@@ -6,11 +6,15 @@ SCENARIOS: dict[str, list[str]] = {
     "foundation": [
         "kernel-modules-imx", "firmware-imx", "imx-firmware",
         "firmwared", "mcore-demo-imx8mp",
+        # ── graphics ──────────────────────────────────────────────────
+        "weston-imx8m", "wayland-protocols", "libdrm", "gpu-viv-imx8",
+        "imx-gpu-g2d-imx8m", "imx-g2d-samples-imx8m", "vulkan-headers",
+        "libgpuperfcnt-imx8", "gputop-imx8",
     ],
     "ara2": [
         "uiodma-module", "ara2-vision-examples", "eiq-aaf-connector",
         "gstreamer-plugins-ara240", "imx-nxp-ara2", "llm-edge-studio",
-        "optimum-ara", "vlm-edge-studio", "uv",
+        "optimum-ara", "vlm-edge-studio", "uv", "alsa-lib",
         "gstreamer", "gst-plugins-base-imx8m", "gst-plugins-good",
         "gst-plugins-bad", "gst-python", "libdrm", "wayland-protocols",
         "imx-gpu-g2d-imx8m", "gpu-viv-imx8",
@@ -35,7 +39,7 @@ SCENARIOS: dict[str, list[str]] = {
     ],
     "video_vpu": [
         "imx-gst-plugin-imx8mp", "imx-codec", "imx-parser",
-        "imx-vpuwrap-imx8mp", "imx-vpu-hantro-imx8mp",
+        "imx-vpuwrap-imx8mp", "imx-vpu-hantro-imx8mp", "alsa-lib",
         "imx-vpu-hantro-vc-imx8mp", "imx-vpu-hantro-daemon-imx8mp",
         "gstreamer", "gst-plugins-base-imx8m", "gst-plugins-bad",
         "libdrm", "imx-gpu-g2d-imx8m", "gpu-viv-imx8", "wayland-protocols",
@@ -43,15 +47,15 @@ SCENARIOS: dict[str, list[str]] = {
     "camera_isp": [
         "imx-isp-imx8mp", "isp-vvcam-module",
         "imx-camera-rotation-imx8m", "libdrm",
-        "imx-gpu-g2d-imx8m", "gpu-viv-imx8",
+        "imx-gpu-g2d-imx8m", "gpu-viv-imx8","alsa-lib",
     ],
     "ml_inference": [
         "tflite", "flatbuffers", "tim-vx-imx8", "tflite-vx-delegate-imx8",
-        "nnstreamer", "nnstreamer-edge", "gstreamer",
+        "nnstreamer", "nnstreamer-edge", "gstreamer", "alsa-lib",
         "gst-plugins-base-imx8m", "libdrm", "imx-gpu-g2d-imx8m", "gpu-viv-imx8",
     ],
     "ml_demos": [
-        "imx-nnstreamer-examples", "imx-smart-fitness", "imx-smart-kitchen",
+        "imx-nnstreamer-examples", "imx-smart-fitness", "imx-smart-kitchen", "alsa-lib",
         "nnshark-imx8mp", "nnstreamer", "nnstreamer-edge", "tflite", "flatbuffers",
         "gstreamer", "gst-plugins-base-imx8m", "gst-plugins-good", "gst-plugins-bad",
         "libdrm", "wayland-protocols", "imx-gpu-g2d-imx8m", "gpu-viv-imx8",

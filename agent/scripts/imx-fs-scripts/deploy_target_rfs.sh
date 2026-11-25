@@ -308,6 +308,11 @@ _info "  Platform configuration applied successfully."
 _info "Step 8: Cleaning up staged .deb files ..."
 rm -rf "$DEB_STAGE"
 
+chroot "$DESTRFSDIR" /usr/bin/env LC_ALL=C LANG=C apt-get clean
+chroot "$DESTRFSDIR" /usr/bin/env LC_ALL=C LANG=C apt-get autoclean
+rm -rf "$DESTRFSDIR/var/lib/apt/lists/"*
+rm -rf "$DESTRFSDIR/tmp/"*
+
 rfs_umount $DESTRFSDIR
 
 _info "===== deploy_target_rfs.sh completed successfully ====="

@@ -282,6 +282,11 @@ if ! chroot "$DESTRFSDIR" /usr/bin/env LC_ALL=C LANG=C \
     fi
 fi
 
+# Create cert.pem symlink to prevent OpenSSL from removing it(work around)
+if [ ! -L "$DESTRFSDIR/usr/lib/ssl/cert.pem" ] && [ ! -e "$DESTRFSDIR/usr/lib/ssl/cert.pem" ]; then
+    ln -sf /etc/ssl/certs/ca-certificates.crt "$DESTRFSDIR/usr/lib/ssl/cert.pem"
+fi
+
 if [[ "$_install_ok" -ne 1 ]]; then
     trap - EXIT
     _cleanup

@@ -132,18 +132,6 @@ repo:
     url: https://github.com/NXP/Optimum-Ara.git
     ver: v1.0.1
 
-  ara2_vision_examples:
-    url: https://github.com/nxp-imx-support/ara2-vision-examples.git
-    ver: main
-
-  llm_edge_studio:
-    url: https://github.com/nxp-imx-support/llm-edge-studio.git
-    ver: main
-
-  vlm_edge_studio:
-    url: https://github.com/nxp-imx-support/vlm-edge-studio.git
-    ver: main
-
 
 # networking component repositories
 # --------------------------------------------------------------------------------------
@@ -518,4 +506,16 @@ repo:
   imx_camera_rotation:
     url: https://github.com/nxp-imx-support/imx-camera-rotation.git
     ver: a4cb655
+
+  ara2_vision_examples:
+    url: https://github.com/nxp-imx-support/ara2-vision-examples.git
+    ver: lf-6.18.20-2.0.0_Q2-2026
+
+  llm_edge_studio:
+    url: https://github.com/nxp-imx-support/llm-edge-studio.git
+    ver: aa5edaa
+
+  vlm_edge_studio:
+    url: https://github.com/nxp-imx-support/vlm-edge-studio.git
+    ver: a59be29
 

@@ -15,6 +15,10 @@ SCENARIOS: dict[str, list[str]] = {
         "weston-imx95", "wayland-protocols", "libdrm", "mali-imx-imx95",
         "imx-dpu-g2d-imx95", "imx-g2d-samples-imx95", "vulkan-headers",
         "libgpuperfcnt-imx95", "gputop-imx95",
+        # ── gstreamer ──────────────────────────────────────────────────
+        "imx-nnstreamer-examples", "nnstreamer", "nnstreamer-edge", "gstreamer",
+        "gst-plugins-good", "gst-plugins-bad", "gst-python",
+        "gst-plugins-base-imx95", "imx-gst-plugin-imx95",
     ],
     "ara2": [
         # ── nxp_imx_common ──────────────────────────────────────────────────
@@ -156,6 +160,7 @@ PKG_TO_LIB_CLASSES: dict[str, list[str]] = {
     "imx-secure-enclave-imx95": [],
     "imx-smw-imx95": [
         "unclassified_libs",
+        "network_tool_libs",
     ],
     "libcamera-imx95": [
         "libcamera_libs",
@@ -286,6 +291,7 @@ PKG_TO_LIB_CLASSES: dict[str, list[str]] = {
         "python_libs",
         "python_tools",
         "unclassified_libs",
+        "network_tool_libs",
     ],
     "secure-obj": [],
     "ssat": [],
@@ -307,6 +313,8 @@ PKG_TO_LIB_CLASSES: dict[str, list[str]] = {
 SCENARIO_TO_LIB_CLASSES: dict[str, list[str]] = {
     "foundation": [
         "base_libs_tools",
+        "gpu_gl_vulkan_libs",
+        "demo3d_libs",
     ],
     "graphics": [
         "gpu_gl_vulkan_libs",
@@ -318,6 +326,12 @@ SCENARIO_TO_LIB_CLASSES: dict[str, list[str]] = {
     ],
     "ml_demos": [
         "gpu_gl_vulkan_libs",
+    ],
+    "networking": [
+        "unclassified_libs",
+        "network_tool_libs",
+        "audio_bt_libs",
+        "audio_bt_tools",
     ],
     "ara2": [
         "gpu_gl_vulkan_libs",
@@ -345,6 +359,7 @@ SCENARIO_TO_LIB_CLASSES: dict[str, list[str]] = {
         "perf_tools",
         "ncurses_libs",
         "unclassified_libs",
+        "network_tool_libs",
         "unclassified_tools",
     ],
     "all_gopoint_demos": [
@@ -373,6 +388,7 @@ SCENARIO_TO_LIB_CLASSES: dict[str, list[str]] = {
         "perf_tools",
         "ncurses_libs",
         "unclassified_libs",
+        "network_tool_libs",
         "unclassified_tools",
     ],
 }

@@ -10,6 +10,10 @@ SCENARIOS: dict[str, list[str]] = {
         "weston-imx8m", "wayland-protocols", "libdrm", "gpu-viv-imx8",
         "imx-gpu-g2d-imx8m", "imx-g2d-samples-imx8m", "vulkan-headers",
         "libgpuperfcnt-imx8", "gputop-imx8",
+        # ── gstreamer ──────────────────────────────────────────────────
+        "imx-nnstreamer-examples", "nnstreamer", "nnstreamer-edge", "gstreamer",
+        "gst-plugins-good", "gst-plugins-bad", "gst-python",
+        "gst-plugins-base-imx8m", "imx-gst-plugin-imx8mp"
     ],
     "ara2": [
         # ── nxp_imx_common ──────────────────────────────────────────────────
@@ -53,6 +57,12 @@ SCENARIOS: dict[str, list[str]] = {
         "imx-alsa-plugin", "imx-sw-pdm", "nxp-afe", "imx-dspc-asrc",
         "imx-dsp-imx8mp", "imx-dsp-codec-ext-imx8mp", "sof-zephyr-imx8",
         "libdrm", "wayland-protocols", "imx-gpu-g2d-imx8m", "gpu-viv-imx8",
+        # ── from video_vpu ──────────────────────────────────────────────────
+        "imx-gst-plugin-imx8mp", "imx-codec", "imx-parser",
+        "imx-vpuwrap-imx8mp", "imx-vpu-hantro-imx8mp", "alsa-lib",
+        "imx-vpu-hantro-vc-imx8mp", "imx-vpu-hantro-daemon-imx8mp",
+        "gstreamer", "gst-plugins-base-imx8m", "gst-plugins-bad",
+        "libdrm", "imx-gpu-g2d-imx8m", "gpu-viv-imx8", "wayland-protocols",
     ],
     "video_vpu": [
         "imx-gst-plugin-imx8mp", "imx-codec", "imx-parser",
@@ -60,11 +70,29 @@ SCENARIOS: dict[str, list[str]] = {
         "imx-vpu-hantro-vc-imx8mp", "imx-vpu-hantro-daemon-imx8mp",
         "gstreamer", "gst-plugins-base-imx8m", "gst-plugins-bad",
         "libdrm", "imx-gpu-g2d-imx8m", "gpu-viv-imx8", "wayland-protocols",
+        # ── from multimedia_audio_dsp ──────────────────────────────────────────────────
+        "gstreamer", "gst-plugins-base-imx8m", "gst-plugins-good",
+        "gst-plugins-bad", "gst-python", "alsa-lib", "alsa-state",
+        "imx-alsa-plugin", "imx-sw-pdm", "nxp-afe", "imx-dspc-asrc",
+        "imx-dsp-imx8mp", "imx-dsp-codec-ext-imx8mp", "sof-zephyr-imx8",
+        "libdrm", "wayland-protocols", "imx-gpu-g2d-imx8m", "gpu-viv-imx8",
     ],
     "camera_isp": [
         "imx-isp-imx8mp", "isp-vvcam-module",
         "imx-camera-rotation-imx8m", "libdrm",
         "imx-gpu-g2d-imx8m", "gpu-viv-imx8","alsa-lib",
+        # ── from multimedia_audio_dsp ──────────────────────────────────────────────────
+        "gstreamer", "gst-plugins-base-imx8m", "gst-plugins-good",
+        "gst-plugins-bad", "gst-python", "alsa-lib", "alsa-state",
+        "imx-alsa-plugin", "imx-sw-pdm", "nxp-afe", "imx-dspc-asrc",
+        "imx-dsp-imx8mp", "imx-dsp-codec-ext-imx8mp", "sof-zephyr-imx8",
+        "libdrm", "wayland-protocols", "imx-gpu-g2d-imx8m", "gpu-viv-imx8",
+        # ── from video_vpu ──────────────────────────────────────────────────
+        "imx-gst-plugin-imx8mp", "imx-codec", "imx-parser",
+        "imx-vpuwrap-imx8mp", "imx-vpu-hantro-imx8mp", "alsa-lib",
+        "imx-vpu-hantro-vc-imx8mp", "imx-vpu-hantro-daemon-imx8mp",
+        "gstreamer", "gst-plugins-base-imx8m", "gst-plugins-bad",
+        "libdrm", "imx-gpu-g2d-imx8m", "gpu-viv-imx8", "wayland-protocols",
     ],
     "ml_inference": [
         "tflite", "flatbuffers", "tim-vx-imx8", "tflite-vx-delegate-imx8",
@@ -162,6 +190,7 @@ PKG_TO_LIB_CLASSES: dict[str, list[str]] = {
     ],
     "imx-smw-imx8mp": [
         "unclassified_libs",
+        "network_tool_libs",
     ],
     "nnshark-imx8mp": [
         "multimedia_net_libs",
@@ -247,6 +276,7 @@ PKG_TO_LIB_CLASSES: dict[str, list[str]] = {
         "python_libs",
         "python_tools",
         "unclassified_libs",
+        "network_tool_libs",
     ],
     "tflite": [
         "python_libs",
@@ -329,6 +359,8 @@ PKG_TO_LIB_CLASSES: dict[str, list[str]] = {
 SCENARIO_TO_LIB_CLASSES: dict[str, list[str]] = {
     "foundation": [
         "base_libs_tools",
+        "gpu_gl_vulkan_libs",
+        "demo3d_libs",
     ],
     "graphics": [
         "gpu_gl_vulkan_libs",
@@ -340,6 +372,12 @@ SCENARIO_TO_LIB_CLASSES: dict[str, list[str]] = {
     ],
     "ml_demos": [
         "gpu_gl_vulkan_libs",
+    ],
+    "networking": [
+        "unclassified_libs",
+        "network_tool_libs",
+        "audio_bt_libs",
+        "audio_bt_tools",
     ],
     "ara2": [
         "gpu_gl_vulkan_libs",
@@ -367,6 +405,7 @@ SCENARIO_TO_LIB_CLASSES: dict[str, list[str]] = {
         "perf_tools",
         "ncurses_libs",
         "unclassified_libs",
+        "network_tool_libs",
         "unclassified_tools",
     ],
     "all_gopoint_demos": [
@@ -395,6 +434,7 @@ SCENARIO_TO_LIB_CLASSES: dict[str, list[str]] = {
         "perf_tools",
         "ncurses_libs",
         "unclassified_libs",
+        "network_tool_libs",
         "unclassified_tools",
     ],
 }

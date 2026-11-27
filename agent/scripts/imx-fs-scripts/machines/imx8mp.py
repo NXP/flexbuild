@@ -13,7 +13,8 @@ SCENARIOS: dict[str, list[str]] = {
         # ── gstreamer ──────────────────────────────────────────────────
         "imx-nnstreamer-examples", "nnstreamer", "nnstreamer-edge", "gstreamer",
         "gst-plugins-good", "gst-plugins-bad", "gst-python",
-        "gst-plugins-base-imx8m", "imx-gst-plugin-imx8mp"
+        "gst-plugins-base-imx8m", "imx-gst-plugin-imx8mp",
+        "alsa-lib", "alsa-state", "imx-codec", "imx-parser",
     ],
     "ara2": [
         # ── nxp_imx_common ──────────────────────────────────────────────────

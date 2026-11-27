@@ -104,6 +104,7 @@ Continue to Step 8-j — do not stop here; continue now.
 
 ## 8-j. Install user-space packages into rootfs via chroot (~5–20 min)
 
+If `extra_packages` in the note is empty or `none`, skip this step and continue to 8-k.
 The installer is maintained in `<PROJECT_ROOT>/scripts/chroot_install.sh`; copy it into the container.
 
 **Step 1** — copy the installer from the HOST into the container:
@@ -118,8 +119,6 @@ docker cp <PROJECT_ROOT>/scripts/chroot_install.sh <CONTAINER_ID>:/tmp/chroot_in
 - `<MACHINE>`: `board` from the note (e.g. `ls1043ardb`, `imx8mpevk`)
 - `<package-list>`: `extra_packages` from the note; do not re-read the package reference
 - `<RELEASE>`: the value from `AGENTS.md` **Constants**
-
-Use `extra_packages` from the note. If it is `none` or empty, pass `PKG=''`.
 
 ```bash
 docker exec -d -u root -e FS_ROOT=<FLEXBUILD_ROOT> -e MACHINE=<MACHINE> -e PKG='<package-list>' -e DISTRIB_VERSION='<RELEASE>' <CONTAINER_ID> bash -c 'rm -f /tmp/chroot_install.exit; bash /tmp/chroot_install.sh > /tmp/chroot_install.log 2>&1; echo $? > /tmp/chroot_install.exit'

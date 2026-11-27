@@ -34,7 +34,8 @@ Build a customized Debian image on the supported NXP boards via flexbuild, flash
 - `playbooks/build_reference/ls_uboot_kernel_change.md`: Layerscape kernel extra-config files and U-Boot changes.
 - `playbooks/build_reference/user_space_package_required.md`: user-space packages and `Kernel dependencies` blocks, transcribed verbatim into `kconfig_patch.config`.
 - `references/imx_debian_scenario_selection.md`: IMX scenario arrays.
-- `scripts/chroot_install.sh`: Step 8-j installer; `scripts/imx-fs-scripts/deploy_target_rfs.sh`: Step 8-i scenario-trimmed IMX assembly.
+- `scripts/imx-fs-scripts/deploy_target_rfs.sh`: Step 8-i, builds the scenario-selected IMX target rootfs and installs runtime/NXP packages.
+- `scripts/chroot_install.sh`: Step 8-j, installs requested Debian packages into the existing rootfs via chroot.
 - `scripts/poll_exit.sh`: exit-file poller copied into the container in Step 3; used by the §5.2 gate.
 - `scripts/poll_docker.sh`: host-side Step 3 readiness poller for `make docker`.
 - These files are authoritative. Read them **only when the current step names them**; do not read them all at startup.

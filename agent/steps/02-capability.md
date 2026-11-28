@@ -11,9 +11,9 @@ Read only: the note; `references/imx_debian_scenario_selection.md` once for `imx
 
 ## Actions
 
-1. **Scenario coverage (IMX only).** For an `imx*` board, read the scenario reference once and select the smallest scenario combination covering each requirement. Always include `foundation`; never combine `all_gopoint_demos` with another scenario. For `ls` boards, set `scenarios: none` and skip to action 2.
+1. **Scenario coverage (IMX only).** For an `imx*` board, read the scenario reference once and select the smallest scenario combination covering each requirement. Include `foundation` in normal selections; For `ls` boards, set `scenarios: none` and skip to action 2.
 2. **Package and kernel-dependency coverage.**
-   - **Packages:** Pure media capabilities (audio, graphics, camera, ML, VPU) covered by a scenario need no further lookup. For system-level requirements (real-time, industrial protocols, networking, security, OTA/filesystem, containers), read `user_space_package_required.md` once, match the requirement to its `##` section, and use the row for `ref_doc_family`; record package names only when the section matches. If no section matches, record `none`.
+   - **Packages:** Pure media capabilities (audio, Qt Base graphics, camera, ML, VPU) covered by a scenario need no further lookup. For system-level requirements (real-time, industrial protocols, networking, security, OTA/filesystem, containers), read `user_space_package_required.md` once, match the requirement to its `##` section, and use the row for `ref_doc_family`; record package names only when the section matches. If no section matches, record `none`.
    - **kconfig_patch.config:** For each matched section, copy only the `CONFIG_*` lines inside its `Kernel dependencies` fenced block, in the order the matched sections appear in `user_space_package_required.md`. Do not copy fences, headings, or prose. Concatenate the lines into `output/<task-id>/kconfig_patch.config` and set `kconfig_patch: yes`; if no matched section has such a block, set `kconfig_patch: no`. These lines belong only to `kconfig_patch.config`; never put them in `kernel_extra_configs`.
 3. **Kernel/U-Boot coverage.**
    - For `ls*`: read `ls_uboot_kernel_change.md` once for every Layerscape build. Select only rows matching the board and requirements.

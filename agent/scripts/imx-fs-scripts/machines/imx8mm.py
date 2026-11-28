@@ -4,13 +4,8 @@
 
 SCENARIOS: dict[str, list[str]] = {
     "foundation": [],
-    "ara2": [],
-    "graphics": [],
-    "multimedia_audio_dsp": [],
-    "video_vpu": [],
-    "camera_isp": [],
-    "ml_inference": [],
-    "ml_demos": [],
+    "multimedia": [],
+    "ml": [],
     "security": [],
     "networking": [],
     "platform_test": [],

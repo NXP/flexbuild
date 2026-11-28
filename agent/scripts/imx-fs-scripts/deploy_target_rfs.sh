@@ -7,7 +7,7 @@
 #   3. Install NXP app debs + kernel module debs (dpkg)
 #
 # Usage:
-#   FBDIR=/root/flexbuild MACHINE=imx8mpfrdm bash deploy_target_rfs.sh -s foundation ara2 graphics
+#   FBDIR=/root/flexbuild MACHINE=imx8mpfrdm bash deploy_target_rfs.sh -s foundation multimedia
 
 set -euo pipefail
 
@@ -44,13 +44,8 @@ VALID_MACHINES=(
 # ── Valid scenario list (universal across all machines) ───────────────────────
 VALID_SCENARIOS=(
     foundation
-    ara2
-    graphics
-    multimedia_audio_dsp
-    video_vpu
-    camera_isp
-    ml_inference
-    ml_demos
+    multimedia
+    ml
     security
     networking
     platform_test

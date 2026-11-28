@@ -1,6 +1,6 @@
 """
 Usage:
-    python resolve_runtime_pkgs.py -m imx8mpevk -s foundation ara2 graphics
+    python resolve_runtime_pkgs.py -m imx8mpevk -s foundation multimedia
 
 Output: all required runtime package names (deduplicated and sorted)
 """
@@ -30,13 +30,8 @@ VALID_MACHINES: list[str] = sorted(MACHINE_TO_CONFIG.keys())
 # ── Scenario names (valid for all boards; values come from machine config) ───
 VALID_SCENARIOS: list[str] = [
     "foundation",
-    "ara2",
-    "graphics",
-    "multimedia_audio_dsp",
-    "video_vpu",
-    "camera_isp",
-    "ml_inference",
-    "ml_demos",
+    "multimedia",
+    "ml",
     "security",
     "networking",
     "platform_test",
@@ -205,6 +200,7 @@ LIB_CLASSES: dict[str, list[str]] = {
         "python3-idna", "python3-requests", "python3-urllib3",
         "bind9-dnsutils", "bind9-host",
         "dhcpcd-base", "inetutils-telnet",
+        "iperf3", "iperf", "netperf",
     ],
     "unclassified_tools": [
         "systemd-sysv",
@@ -328,7 +324,7 @@ if __name__ == "__main__":
         "-s", nargs="*",
         metavar="SCENARIO",
         help=(
-            'select multiple SCENARIOs (must include "foundation"):\n'
+            'select scenarios (include "foundation" unless selecting "all_gopoint_demos" alone):\n'
             f'  {", ".join(VALID_SCENARIOS)}'
         ),
     )

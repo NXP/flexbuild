@@ -2,7 +2,7 @@
 
 > Lists the packages to install in Debian user space for each technology, by board.
 > - **Only packages directly installable with `apt install` from the Debian trixie main repository are listed.**
-> - "None" means the board does not support this technology.
+> - "None" means no package is specified here; the technology may be unsupported on that board or its packages may be installed in another step.
 > - Only generic **user-space** packages are listed; kernel drivers, board firmware, and closed-source NXP SDK components (e.g. GenAVB binaries, eIQ, CST, CAAM drivers) are out of scope and must be deployed with the respective BSP.
 > - `Kernel dependencies` lists the CONFIG_* options required by the feature.
 
@@ -83,13 +83,8 @@ CONFIG_PREEMPT_RT=y
 ---
 
 ## Multi-SoC Framework - NETC Switch (DSA / Bridge / PTP / TSN on Switch / HSR)
-- **i.MX 93 / i.MX 95 / i.MX 91**: None *(iproute2 / bridge-utils / ethtool / linuxptp are included in the base system)*
+- **i.MX 93 / i.MX 95 / i.MX 91**: None *(iproute2 / bridge-utils / ethtool / linuxptp are packages are provided by NXP BSP)*
 - **other boards**: None
-
----
-
-## Networking - Basic (systemd-networkd / NM / DHCP / Static / Bonding)
-- **All boards**: `ifenslave, libteam-utils` *(isc-dhcp-client / iproute2 / ethtool / iputils-ping are included in the base system; netplan.io and network-manager are mutually exclusive — choose one)*
 
 ---
 
@@ -123,21 +118,20 @@ CONFIG_INET_ESP=y
 ---
 
 ## Networking - Wi-Fi (STA / AP / WPA/WPA2/WPA3)
-- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95 / i.MX 91**: `iw, wireless-tools, wpasupplicant, hostapd, dnsmasq, rfkill` *(wireless-regdb is provided by the NXP BSP; kmod is included in the base system)*
+- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95 / i.MX 91**: `iw, wireless-tools, wpasupplicant, hostapd, dnsmasq, rfkill`
 - **LS1028A / LS1043A / LS1046A / LX2160A**: None
 
 ---
 
 ## Networking - Bluetooth (BLE / GATT / Mesh)
-- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95 / i.MX 91**: `bluez, bluez-tools`
+- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95 / i.MX 91**: `bluez-tools`
 - **LS1028A / LS1043A / LS1046A / LX2160A**: None
 
 ---
 
 ## IEEE 1588 / PTP (Boundary / Transparent / Ordinary Clock)
-- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95**: None *(linuxptp is preinstalled in the rootfs)*
-- **LS1028A**: None *(linuxptp is preinstalled in the rootfs)*
-- **LS1043A / LS1046A / LX2160A**: None *(linuxptp is preinstalled in the rootfs)*
+- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95**: None
+- **LS1028A / LS1043A / LS1046A / LX2160A**: None
 - **i.MX 91**: None
 
 ---
@@ -226,13 +220,13 @@ CONFIG_FIB_RULES=y
 ---
 
 ## AI / Multimedia - Camera (V4L2 / MIPI-CSI / ISP / USB / GStreamer)
-- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95 / i.MX 91**: `v4l-utils, libcamera-tools, uvcdynctrl, gstreamer1.0-tools, gstreamer1.0-plugins-ugly` *(libcamera-imx95 and the NXP GStreamer base/good/bad packages are provided by the NXP BSP; deploy separately, not via apt)*
+- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95 / i.MX 91**: None *(libcamera-imx* and the NXP GStreamer base/good/bad packages are provided by NXP BSP; deploy separately, not via apt)*
 - **LS series**: None
 
 ---
 
-## AI / Multimedia - Display (DRM/KMS / Weston / Wayland / HDMI-LVDS-DSI)
-- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95 / i.MX 91**: `wayland-utils, kmscube, mesa-utils` *(Weston is provided by the NXP BSP package `weston-imx*` through the `graphics` scenario; do not install Debian `weston`; libdrm-tests provides modetest and other debug tools; optional)*
+## AI / Multimedia - Display (DRM / KMS / Weston / Wayland)
+- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95 / i.MX 91**: None *(The relevant packages have been provided by NXP BSP)*
 - **LS series**: None
 
 ---
@@ -242,33 +236,3 @@ CONFIG_FIB_RULES=y
 - **other boards**: None
 
 ---
-
-## AI / Multimedia - Streaming (RTP / RTSP / WebRTC)
-- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95**: `gstreamer1.0-rtsp, libgstrtspserver-1.0-0` *(WebRTC use case; janus has no official Debian trixie package and must be built from source)*
-- **i.MX 91**: `gstreamer1.0-rtsp` *(RTP/RTSP supported)*
-- **LS series**: None
-
----
-
-## AI / Multimedia - AI Runtime (eIQ / TFLite / ONNX / NNStreamer / OpenVINO / TVM)
-- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95**: `python3-numpy, python3-pillow, python3-opencv` *(eIQ is provided by the NXP BSP, not apt; onnxruntime / libtensorflow-lite have no standard Debian packages and require source builds or NXP prebuilt binaries; python3-tflite-runtime / nnstreamer likewise have no official Debian packages)*
-- **i.MX 91 / LS series**: None
-
----
-
-## HMI / Application - Kiosk / Qt / Electron / Touch
-- **i.MX 8M Plus / i.MX 93 / i.MX 943 / i.MX 95 / i.MX 91**: `chromium, firefox-esr, cage, libqt6widgets6, libqt6quick6, qml6-module-*, libinput-tools, evtest, xinput` *(tslib was renamed to libts0t64 in Debian trixie; do not apt install tslib)*
-- **LS series**: None
-
----
-
-## HMI / Application - Web HMI
-- **All boards**: `nginx, nodejs, npm` *(static deployment of built React/Vue assets)*
-
----
-
-## Remote Management (SSH / WebUI / Serial / REST API)
-- **All boards**: `cockpit, cockpit-networkmanager, cockpit-storaged, minicom, screen, cu, python3-flask, python3-fastapi, uvicorn` *(openssh-server is included in the base system)*
-
-## Upstream Kernel (Mainline Kernel / Vanilla Kernel )
-- **All boards**: None *(iperf is included in the base system)*

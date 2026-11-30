@@ -35,7 +35,7 @@ features:
   uart:        { supported: true,    note: "UART available through expansion/debug paths" }
   emmc:        { supported: false,   note: "FRDM i.MX 91S uses QSPI NAND, not eMMC" }
   sd:          { supported: true,    note: "MicroSD 3.0 card slot" }
-  secure_boot: { supported: true,    note: "EdgeLock secure enclave / AHAB / CAAM" }
+  secure_boot: { supported: false,   note: "Not supported yet" }
 
 # Network interfaces: key is the interface name, type is the kind, note is free text
 network_interfaces:

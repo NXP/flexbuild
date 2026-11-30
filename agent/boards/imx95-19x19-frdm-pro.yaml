@@ -35,7 +35,7 @@ features:
   uart:        { supported: true,    note: "USB Type-C debug UART J22; four UART interfaces enumerate on host" }
   emmc:        { supported: true,    note: "32 GB eMMC; board boots preloaded Linux demo image from eMMC by default" }
   sd:          { supported: true,    note: "MicroSD slot; SD card boot supported" }
-  secure_boot: { supported: true,    note: "EdgeLock secure enclave / AHAB / cryptographic engine" }
+  secure_boot: { supported: false,   note: "Not supported yet" }
 
 # Network interfaces: key is the interface name, type is the kind, note is free text
 network_interfaces:

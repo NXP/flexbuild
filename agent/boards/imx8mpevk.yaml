@@ -35,7 +35,7 @@ features:
   uart:        { supported: true,    note: "UART available through debug and expansion paths" }
   emmc:        { supported: true,    note: "eMMC 5.1 on uSDHC3" }
   sd:          { supported: true,    note: "SD card slot J11" }
-  secure_boot: { supported: true,    note: "HAB / CAAM" }
+  secure_boot: { supported: false,   note: "Not supported yet" }
 
 # Network interfaces: key is the interface name, type is the kind, note is free text
 network_interfaces:

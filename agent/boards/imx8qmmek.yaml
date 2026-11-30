@@ -35,7 +35,7 @@ features:
   uart:        { supported: true,    note: "Debug UART via micro-USB; optional baseboard provides UART" }
   emmc:        { supported: true,    note: "32 GB eMMC 5.0" }
   sd:          { supported: true,    note: "SD card connector J19" }
-  secure_boot: { supported: true,    note: "AHAB / CAAM" }
+  secure_boot: { supported: false,   note: "Not supported yet" }
 
 # Network interfaces: key is the interface name, type is the kind, note is free text
 network_interfaces:

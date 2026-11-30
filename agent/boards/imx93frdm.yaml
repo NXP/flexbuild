@@ -28,14 +28,14 @@ features:
   camera:      { supported: true,    note: "MIPI-CSI camera connector; parallel camera signals also available on expansion" }
   audio:       { supported: true,    note: "MQS audio, 3.5 mm audio jack; audio expansion supported" }
   usb:         { supported: true,    note: "3x USB 2.0 Type-C, including debug and PD-only power, plus 1x USB 2.0 Type-A" }
-  pcie:        { supported: false,   note: "No board-level PCIe support documented; M.2/SDIO Wi-Fi-BT path requires rework" }
+  pcie:        { supported: false,   note: "Not available on this board" }
   can:         { supported: true,    note: "CAN bus via TJA1051T/3 transceiver and CAN header" }
   i2c:         { supported: true,    note: "I2C available on NXP connector and 2x20 expansion header" }
   spi:         { supported: true,    note: "SPI available on 2x20 expansion header" }
   uart:        { supported: true,    note: "Debug UART over USB Type-C; UART also available on expansion" }
   emmc:        { supported: true,    note: "32 GB eMMC 5.1" }
   sd:          { supported: true,    note: "MicroSD 3.0 card slot" }
-  secure_boot: { supported: true,    note: "EdgeLock secure enclave / AHAB / crypto acceleration" }
+  secure_boot: { supported: false,   note: "Not supported yet" }
 
 # Network interfaces: key is the interface name, type is the kind, note is free text
 network_interfaces:

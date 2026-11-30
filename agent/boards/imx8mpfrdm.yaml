@@ -19,10 +19,10 @@ arch: arm64
 features:
   tsn:         { supported: true,    note: "TSN port is end1" }
   ethernet:    { supported: true,    note: "Dual Gigabit, end0/end1" }
-  wifi:        { supported: true,    note: "NXP IW612, needs nxp_apps firmware" }
+  wifi:        { supported: true,    note: "NXP IW612" }
   bluetooth:   { supported: true,    note: "IW612 combo, BT 5.x" }
   display:     { supported: true,    note: "HDMI / MIPI-DSI / LVDS" }
-  npu:         { supported: true,    note: "2.3 TOPS, needs VX delegate runtime" }
+  npu:         { supported: true,    note: "2.3 TOPS, VX delegate based" }
   gpu:         { supported: true }
   vpu:         { supported: true,    note: "H.264/H.265 hardware codec" }
   camera:      { supported: true,    note: "MIPI-CSI, depends on the sensor" }
@@ -35,7 +35,7 @@ features:
   uart:        { supported: true }
   emmc:        { supported: true }
   sd:          { supported: true }
-  secure_boot: { supported: true,    note: "HAB / CAAM" }
+  secure_boot: { supported: false,   note: "Not supported yet" }
 
 # Network interfaces: key is the interface name, type is the kind, note is free text
 network_interfaces:

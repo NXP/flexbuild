@@ -35,7 +35,7 @@ features:
   uart:        { supported: true,    note: "UART via USB Type-C debug and expansion paths" }
   emmc:        { supported: true,    note: "16 GB eMMC 5.1 on compute card" }
   sd:          { supported: true,    note: "MicroSD 3.0 card slot on base board" }
-  secure_boot: { supported: true,    note: "EdgeLock secure enclave / secure boot / crypto" }
+  secure_boot: { supported: false,   note: "Not supported yet" }
 
 # Network interfaces: key is the interface name, type is the kind, note is free text
 network_interfaces:

@@ -35,7 +35,7 @@ features:
   uart:        { supported: true,    note: "USB Type-C debug J1; multiple debug UARTs exposed to host" }
   emmc:        { supported: true,    note: "Linux demo image is preloaded in eMMC; eMMC boot supported by SW1" }
   sd:          { supported: true,    note: "SD card boot supported by SW1" }
-  secure_boot: { supported: true,    note: "EdgeLock secure enclave / AHAB / CAAM" }
+  secure_boot: { supported: false,   note: "Not supported yet" }
 
 # Network interfaces: key is the interface name, type is the kind, note is free text
 network_interfaces:

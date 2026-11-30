@@ -35,7 +35,7 @@ features:
   uart:        { supported: true,    note: "USB Type-C debug and expansion I/O" }
   emmc:        { supported: true,    note: "32 GB eMMC 5.1 on SOM" }
   sd:          { supported: true,    note: "MicroSD 3.0 card slot" }
-  secure_boot: { supported: true,    note: "EdgeLock secure enclave / AHAB / crypto acceleration" }
+  secure_boot: { supported: false,   note: "Not supported yet" }
 
 # Network interfaces: key is the interface name, type is the kind, note is free text
 network_interfaces:

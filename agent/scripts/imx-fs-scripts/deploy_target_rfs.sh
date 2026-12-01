@@ -45,7 +45,6 @@ VALID_MACHINES=(
 VALID_SCENARIOS=(
     foundation
     multimedia
-    ml
     security
     networking
     platform_test

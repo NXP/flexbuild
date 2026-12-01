@@ -5,6 +5,7 @@
 SCENARIOS: dict[str, list[str]] = {
     "foundation": [],
     "multimedia": [],
+    # ML is under validation and temporarily unsupported as a standalone scenario.
     "ml": [],
     "security": [],
     "networking": [],

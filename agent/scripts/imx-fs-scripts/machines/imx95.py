@@ -37,6 +37,7 @@ SCENARIOS: dict[str, list[str]] = {
         "gstreamer", "gst-plugins-base-imx95", "gst-plugins-bad", "alsa-lib",
         "libdrm", "wayland-protocols", "imx-dpu-g2d-imx95", "mali-imx-imx95",
     ],
+    # ML is under validation and temporarily unsupported as a standalone scenario.
     "ml": [
         # ── ml_inference ──────────────────────────────────────────────────
         "tflite", "flatbuffers", "neutron-imx95", "tflite-neutron-delegate-imx95",

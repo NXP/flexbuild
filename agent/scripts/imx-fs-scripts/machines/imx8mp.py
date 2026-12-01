@@ -34,6 +34,7 @@ SCENARIOS: dict[str, list[str]] = {
         "gstreamer", "gst-plugins-base-imx8m", "gst-plugins-bad",
         "libdrm", "imx-gpu-g2d-imx8m", "gpu-viv-imx8", "wayland-protocols",
     ],
+    # ML is under validation and temporarily unsupported as a standalone scenario.
     "ml": [
         "tflite", "flatbuffers", "tim-vx-imx8", "tflite-vx-delegate-imx8",
         "nnstreamer", "nnstreamer-edge", "gstreamer", "alsa-lib",

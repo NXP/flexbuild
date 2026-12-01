@@ -2,7 +2,11 @@
 
 ## Purpose
 
-Map user requirements to the minimum required scenario arrays. Select array names only.
+Select the smallest set of scenarios that meets the user's needs while minimizing rootfs footprint.
+
+The scenario package mappings in this reference are currently implemented only for i.MX 8MP and i.MX 95 boards. Do not assume these scenario selections or package sets apply to other i.MX families; treat them as unsupported by this reference unless their mappings are added.
+
+The selection result is the scenario array names to pass to the rootfs build workflow.
 
 ## Selection Rules
 
@@ -15,15 +19,12 @@ Map user requirements to the minimum required scenario arrays. Select array name
 
 - `foundation`
   - Baseline package; `all_gopoint_demos` includes it.
-  - Provides basic NXP platform support, graphics support limited to Qt Base, and common GStreamer-related packages.
+  - Provides core NXP platform support and a baseline set of graphics/GStreamer packages. The current board mappings also include GPU/G2D tools or samples (such as `gputop` and `imx-g2d-samples`) and some NNStreamer examples. Do not select the full GoPoint suite just to request baseline GPU/G2D capability or tools.
 
 - `multimedia`
   - Combines the former camera/ISP, video/VPU, and multimedia audio/DSP package sets.
-  - Select for camera capture, image sensors, ISP, hardware video encoding/decoding, VPU codecs, GStreamer multimedia pipelines, audio playback/capture, ALSA, DSP audio, or voice front end.
-
-- `ml`
-  - Combines the former ML inference and ML demo package sets.
-  - Select for deployed AI/ML inference, such as classification, detection, or segmentation, and for NXP ML/smart-application demos, ML pipelines, or profiling.
+  - Select for the underlying media capability: camera capture, image sensors, ISP, hardware video encoding/decoding, VPU codecs, GStreamer pipelines, audio playback/capture, ALSA, DSP audio, or voice front end.
+  - This is a capability/runtime stack, not a way to select an individual GoPoint demo. It may include demo-adjacent packages (for example camera rotation), but should not be treated as the complete demo application set.
 
 - `security`
   - Select for OP-TEE, trusted execution, secure storage, hardware-backed keys, cryptographic middleware, or security validation.
@@ -38,8 +39,10 @@ Map user requirements to the minimum required scenario arrays. Select array name
   - Avoid in trimmed production images unless testing, diagnostics, or profiling is required.
 
 - `all_gopoint_demos`
-  - Select when the user requests GoPoint demos or a full image of the complete demo environment, including ARA2 accelerator support, VLM/LLM demos, and a preinstalled Chrome browser.
-  - Includes all scenario package sets, all NXP Debian packages, and all runtime packages. Selecting this option automatically includes all available scenarios.
+  - Select when the user explicitly requests GoPoint demo applications or a full image.
+  - Covers demo-level experiences such as ML inference/demos, OpenCV-based camera examples, GStreamer demos, video test demos, camera/VPU demos, GPU/G2D showcases, ARA2 accelerator examples, and VLM/LLM demos, subject to the selected board's package mapping.
+  - This is the only scenario to select when Chrome/Chromium browser support is required.
+  - Includes all GoPoint demos, supporting packages, and all other scenarios.
 
 ## Combination Logic
 
@@ -51,12 +54,24 @@ foundation
 
 Then add arrays according to the requested capabilities:
 
-- Camera, ISP, audio, or hardware video codec -> `multimedia`
-- ML inference or ML demos -> `ml`
+- Need to use media hardware or build/run a media pipeline (camera/ISP, audio/DSP, VPU codec, or GStreamer capability), without asking for GoPoint demo applications -> `multimedia`
+- Need a GoPoint demo application (ML/OpenCV/GStreamer/video-test/camera-using-VPU/GPU showcase) -> `all_gopoint_demos` alone. Do not add `multimedia`; the full GoPoint scenario already includes it.
+- Need baseline GPU/G2D drivers, tools, or samples only -> `foundation`; the current foundation board mappings already include these baseline packages. Use `all_gopoint_demos` only when the user wants the complete GoPoint demo suite, not merely GPU support.
 - Specialized NXP networking -> `networking`
 - Trusted or hardware-backed security -> `security`
 - Testing, benchmarks, diagnostics, or profiling -> `platform_test`
-- GoPoint demos, including ARA2 acceleration or VLM/LLM demos -> `all_gopoint_demos` alone
+- ML demos, OpenCV/GStreamer demo apps, video test/camera-VPU demos, ARA2 examples, or VLM/LLM demos -> `all_gopoint_demos` alone
+
+### Distinguishing GoPoint Demos from Multimedia
+
+Classify by what the user wants to do, not by the technology named:
+
+- **Multimedia = enable a hardware/media path.** Examples: capture from a camera, use ISP, encode/decode with the VPU, run a custom GStreamer pipeline, play/capture audio, or use DSP audio features.
+- **GoPoint demos = run NXP's packaged showcase applications.** Examples: ML inference demos, OpenCV camera samples, GoPoint GStreamer/video-test demos, camera-using-VPU demos, and GPU/G2D visual demos.
+- If the user asks for both the media capability and a named GoPoint demo, choose `all_gopoint_demos` alone; it includes the multimedia packages. If they only want to build their own pipeline or app using the capability, choose `foundation` plus `multimedia`.
+- GPU/G2D support is already part of the current `foundation` package mappings. A request for GPU acceleration alone does not mean the user wants every GoPoint demo. Choose `all_gopoint_demos` only for the complete GoPoint showcase/demo environment.
+- A Chrome/Chromium browser requirement always selects `all_gopoint_demos` alone;
+- If the user says only “camera/video/GPU” and it is unclear whether they want a hardware capability or a packaged demo, ask whether they want to use that capability in their own workload or run NXP's demo application. If a specific demo is named, treat it as a GoPoint demo request.
 
 ## Required Agent Output
 

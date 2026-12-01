@@ -31,7 +31,6 @@ VALID_MACHINES: list[str] = sorted(MACHINE_TO_CONFIG.keys())
 VALID_SCENARIOS: list[str] = [
     "foundation",
     "multimedia",
-    "ml",
     "security",
     "networking",
     "platform_test",

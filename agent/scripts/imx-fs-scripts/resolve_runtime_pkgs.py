@@ -59,7 +59,7 @@ LIB_CLASSES: dict[str, list[str]] = {
     ],
     "gpu_gl_vulkan_libs": [
         "libepoxy0", "libevdev2", "libglib2.0-0t64", "libharfbuzz0b",
-        "libinput10", "libjpeg62-turbo", "libpng16-16t64",
+        "libgles2", "libinput10", "libjpeg62-turbo", "libpng16-16t64",
         "libqt6core6t64", "libqt6gui6", "libqt6opengl6", "libvulkan1",
         "libx11-6", "libx11-xcb1", "libxcb-cursor0",
         "libxkbcommon-x11-0", "libxkbcommon0", "xkb-data",
@@ -130,7 +130,7 @@ LIB_CLASSES: dict[str, list[str]] = {
     ],
     "audio_bt_tools": [
         "alsa-utils", "alsa-ucm-conf", "alsa-topology-conf",
-        "bluez", "pipewire", "pipewire-audio", "pipewire-alsa",
+        "bluez", "ofono", "pipewire", "pipewire-audio", "pipewire-alsa",
         "pipewire-pulse", "wireplumber",
     ],
     "multimedia_net_libs": [
@@ -191,7 +191,7 @@ LIB_CLASSES: dict[str, list[str]] = {
         "systemd-timesyncd",
         "iputils-ping", "isc-dhcp-client", "iproute2", "ethtool",
         "wget", "curl", "net-tools", "iptables", "bridge-utils",
-        "wpasupplicant", "iw", "traceroute", "netbase", "netcat-traditional",
+        "wpasupplicant", "hostapd", "iw", "traceroute", "netbase", "netcat-traditional",
         "nftables", "libnftables1", "libnftnl11", "libxtables12",
         "openssh-server", "openssh-client",
         "ca-certificates", "openssl",

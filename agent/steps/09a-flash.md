@@ -49,21 +49,21 @@ If this fails, stop and tell the customer the container cannot access the device
 
 ## Step 1 — Identify build artifacts
 
-Run the following command and match the three required files automatically:
+List the images directories with modification times, then match artifacts using the patterns below:
 
 ```bash
-ls <FLEXBUILD_ROOT>/build_lsdk*/images/
+ls -lt --full-time <FLEXBUILD_ROOT>/build_lsdk*/images/
 ```
 
-Match files by these patterns:
+For the target board, select the newest matching file for each variable. If there is no match or the newest time is tied, stop and report it. The selected files must be from the same `images` directory. Record their exact paths as `FIRMWARE_IMG`, `BOOTPART_IMG`, and `ROOTFS_IMG`; use them in Step 3 without expanding the patterns again.
 
-| Artifact | Filename pattern |
+| Variable | Filename pattern |
 |---|---|
-| Firmware | `<MACHINE>-sd-flash.bin`(i.MX boards) or `firmware_<MACHINE>_sdboot.img`(LayerScape boards) |
-| Boot partition | `boot_IMX_arm64_lts_*.tar.zst`(i.MX boards) or `boot_LS_arm64_lts_*.tar.zst`(LayerScape boards) |
-| Root filesystem | `rootfs_<RELEASE>_debian_<MACHINE>.tar.zst` |
+| `FIRMWARE_IMG` | `<MACHINE>-sd-flash.bin` (i.MX) or `firmware_<MACHINE>_sdboot.img` (Layerscape) |
+| `BOOTPART_IMG` | `boot_IMX_arm64_lts_*.tar.zst` (i.MX) or `boot_LS_arm64_lts_*.tar.zst` (Layerscape) |
+| `ROOTFS_IMG` | `rootfs_<RELEASE>_debian_<MACHINE>.tar.zst` |
 
-Use the matched filenames in the commands below. Do not ask the customer to confirm at this point — the actual filenames will be shown in the partition and write commands for final verification.
+Show the selected paths in the write command before asking for confirmation.
 
 ## Step 2 — Partition and format SD card (**Critical** — destructive, not reversible)
 
@@ -84,7 +84,7 @@ Display the full command below with all placeholders substituted with actual val
 
 > **Warning**: This will erase **all data** on `<SD_DEVICE>` and cannot be undone.
 
-Replace `<MACHINE>` with `board` from the note and `<RELEASE>` with the value from `AGENTS.md` **Constants**. The command below selects the matching boot archive automatically (`boot_LS_arm64_lts_*.tar.zst` for Layerscape, `boot_IMX_arm64_lts_*.tar.zst` for i.MX).
+Replace `<MACHINE>` with `board` from the note and the artifact placeholders with the exact paths selected in Step 1.
 
 ```bash
 # Launch (inside container — immune to bash tool timeout; container runs as root, no sudo needed)
@@ -92,17 +92,12 @@ docker exec -d <CONTAINER_ID> bash -c '
     MACHINE=<MACHINE>
     ROOTDIR=<FLEXBUILD_ROOT>
     DEV=<SD_DEVICE>
+    FIRMWARE_IMG="<FIRMWARE_IMG>"
+    BOOTPART_IMG="<BOOTPART_IMG>"
+    ROOTFS_IMG="<ROOTFS_IMG>"
     rm -f /tmp/flex_write.exit
 
-    if [[ $MACHINE =~ ^(ls1028ardb|ls1043ardb|ls1046ardb|lx2160ardb)$ ]]; then
-        IMAGE_FILE=(${ROOTDIR}/build_lsdk*/images/firmware_${MACHINE}_sdboot.img)
-        BOOT_FILE=(${ROOTDIR}/build_lsdk*/images/boot_LS_arm64_lts_*.tar.zst)
-    else
-        IMAGE_FILE=(${ROOTDIR}/build_lsdk*/images/${MACHINE}-sd-flash.bin)
-        BOOT_FILE=(${ROOTDIR}/build_lsdk*/images/boot_IMX_arm64_lts_*.tar.zst)
-    fi
-
-    ${ROOTDIR}/tools/flex-installer -m ${MACHINE} -f ${IMAGE_FILE} -b ${BOOT_FILE} -r ${ROOTDIR}/build_lsdk*/images/rootfs_<RELEASE>_debian_<MACHINE>.tar.zst -d ${DEV} > /tmp/flex_write.log 2>&1; echo $? > /tmp/flex_write.exit'
+    ${ROOTDIR}/tools/flex-installer -m ${MACHINE} -f "$FIRMWARE_IMG" -b "$BOOTPART_IMG" -r "$ROOTFS_IMG" -d ${DEV} > /tmp/flex_write.log 2>&1; echo $? > /tmp/flex_write.exit'
 ```
 
 **Gate 9a (write):** run `docker exec <CONTAINER_ID> bash /tmp/poll_exit.sh flex_write 30` with bash tool `timeout=180000`; continue only on `POLL_EXIT=0`. If non-zero, show the last 20 lines of `/tmp/flex_write.log`, stop, and wait for the customer.

@@ -14,7 +14,7 @@ Map user requirements to the minimum required scenario arrays. Select array name
 ## Scenario Mapping
 
 - `foundation`
-  - Mandatory baseline for every image.
+  - Baseline package; `all_gopoint_demos` includes it.
   - Provides basic NXP platform support, graphics support limited to Qt Base, and common GStreamer-related packages.
 
 - `multimedia`

@@ -73,8 +73,6 @@ Classify by what the user wants to do, not by the technology named:
 - A Chrome/Chromium browser requirement always selects `all_gopoint_demos` alone;
 - If the user says only “camera/video/GPU” and it is unclear whether they want a hardware capability or a packaged demo, ask whether they want to use that capability in their own workload or run NXP's demo application. If a specific demo is named, treat it as a GoPoint demo request.
 
-## Required Agent Output
+## Scenario Selection Result
 
-Return only the selected array names, one per line. Place `foundation` first for normal selections. If `all_gopoint_demos` is selected, return it alone because it includes the foundation package set.
-
-> Step 2 uses this result directly, writes the selected array to the task note, and reports it in the conversation. A separate scenario confirmation is needed only when the selection is ambiguous.
+Represent the scenario selection result using only the selected array names, separated by spaces on a single line. Place `foundation` first for normal selections. If `all_gopoint_demos` is selected, list it alone because it includes the foundation package set.

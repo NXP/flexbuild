@@ -2,7 +2,7 @@
 
 > Current step file. Read only this file until it is complete.
 
-**Customer interaction: one confirmation — the structured requirements.**
+**Customer interaction: only for missing or invalid required information**
 
 ## Reads
 
@@ -15,8 +15,7 @@ Read only: this file; `templates/build_process_note.md.tmpl`; the selected `boar
 3. Read the selected board YAML once for `board`, `config_soc`, and `ref_doc_family`.
 4. Create `output/<task-id>/build_process_note.md` from the template with `task_id`, `release` (from **Constants**), `board`, `config_soc`, and `ref_doc_family`; leave the remaining fields at their template defaults.
 5. Extract capability keywords only; do not map them to scenarios, packages, kernel, or U-Boot.
-6. Present the structured requirements and wait for explicit confirmation.
 
 This step is requirements extraction only.
 
-Next: steps/02-capability.md
+Next: steps/02-capability.md — continue automatically once the required information is available.

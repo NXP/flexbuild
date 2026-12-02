@@ -52,10 +52,10 @@ Flow: `00 → 01 → 02 → 03 → 06 → (07 if needed) → 08a → 08b → 08c
 
 ## 4. Customer Interaction
 
-**Default = continue.** A step boundary is not a confirmation point. Only these customer replies are allowed:
+**Default = continue.** A step boundary alone is not a confirmation point. Only these customer replies are allowed:
 
-1. Step 1: confirm the structured requirements.
-2. Step 2: decide an `uncovered` / `IMPOSSIBLE` item or a genuinely ambiguous scenario.
+1. Step 1: provide missing required information or correct invalid input, including a supported board key; no requirements confirmation.
+2. Step 2: explicitly confirm the complete proposed build plan before its selections are written to the note or Step 3 begins. Resolve any `uncovered` / `IMPOSSIBLE` item or genuinely ambiguous scenario before requesting this confirmation.
 3. Step 9a: confirm SD card inserted, select the device, confirm partition, confirm image write.
 4. Step 9c: accept or decline assisted post-boot configuration (Case B only, when an active playbook applies; currently none).
 5. Step 8-g: after `make apps` fails, wait for the customer to report that the manual `make apps` rerun has finished; then verify `/tmp/make_apps.exit`.

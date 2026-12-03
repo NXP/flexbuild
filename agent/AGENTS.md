@@ -54,11 +54,12 @@ Flow: `00 → 01 → 02 → 03 → 06 → (07 if needed) → 08a → 08b → 08c
 
 **Default = continue.** A step boundary alone is not a confirmation point. Only these customer replies are allowed:
 
-1. Step 1: no plan-confirmation stop. Continue automatically; only ask if required input is missing or invalid (for example, unsupported board key).
-2. Step 2: must stop before Step 3 and wait for explicit customer confirmation of the complete proposed build plan. Resolve any `uncovered` / `IMPOSSIBLE` item or genuinely ambiguous scenario before requesting this confirmation.
-3. Step 9a: confirm SD card inserted, select the device, confirm partition, confirm image write.
-4. Step 9c: accept or decline assisted post-boot configuration (Case B only, when an active playbook applies; currently none).
-5. Step 8-g: after `make apps` fails, wait for the customer to report that the manual `make apps` rerun has finished; then verify `/tmp/make_apps.exit`.
+- Step 1: no plan-confirmation stop. Continue automatically; only ask if required input is missing or invalid (for example, unsupported board key).
+- Step 2: must stop before Step 3 and wait for explicit customer confirmation of the complete proposed build plan. Resolve any `uncovered` / `IMPOSSIBLE` item or genuinely ambiguous scenario before requesting this confirmation.
+- Step 7a: If the U-Boot source directory already exists, require an explicit choice to back up, delete, or handle it manually.
+- Step 8-g: after `make apps` fails, wait for the customer to report that the manual `make apps` rerun has finished; then verify `/tmp/make_apps.exit`.
+- Step 9a: confirm SD card inserted, select the device, confirm partition, confirm image write.
+- Step 9c: accept or decline assisted post-boot configuration (Case B only, when an active playbook applies; currently none).
 
 Everything else continues automatically. Stop only on a documented failure branch or missing information. Ask only the question defined for that reply point; batching questions across steps is forbidden.
 

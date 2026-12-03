@@ -1,0 +1,162 @@
+# Project Guide
+
+## Directory Structure
+
+```
+agent/
+├── AGENTS.md                         # Entry point: constants / boundaries / workflow / safety / board mapping
+├── steps/                            # Per-step workflow files (read only the current step)
+│   ├── 00-environment.md
+│   ├── 01-requirements.md
+│   ├── 02-capability.md
+│   ├── 03-prepare.md
+│   ├── 06-generate-config.md
+│   ├── 07-uboot-customization.md
+│   ├── 08a-build.md
+│   ├── 08b-rootfs-packages.md
+│   ├── 08c-pack.md
+│   ├── 09a-flash.md
+│   ├── 09bc-postboot.md
+│   └── 10-assisted-config.md
+├── boards/                          # Board facts (single source of truth)
+│   ├── imx8mpfrdm.yaml              # 17 boards total, all populated:
+│   ├── imx93frdm.yaml               #   features / network_interfaces / board mapping fields
+│   └── <board>.yaml                 #   (imx8mpfrdm & imx93frdm real-hardware verified)
+├── playbooks/                       # Post-boot procedure docs (currently only build_reference)
+│   ├── _schema.md                   # Playbook authoring guide
+│   └── build_reference/             # Build-phase reference docs (single source of truth)
+│       ├── ls_uboot_kernel_change.md # Layerscape kernel extra-configs / U-Boot changes
+│       ├── user_space_package_required.md  # Which apt packages to chroot-install per capability × board
+│       └── uboot_patches/           # U-Boot source patches applied before build
+│           ├── dpdk/                #   DPDK env defaults (ls1043/ls1046/ls1028/lx2160)
+│           └── upstream-kernel/     #   Upstream kernel fdtfile overrides (ls1043/ls1046)
+├── templates/                       # Internal-state templates
+│   └── build_process_note.md.tmpl   # Minimal task state (not a customer deliverable)
+├── scripts/                         # Deterministic tooling
+│   ├── chroot_install.sh            # Step 8-j chroot package installer (copied into container)
+│   ├── git-askpass-empty.sh         # Non-interactive git credential prompt helper for Step 8-g
+│   ├── poll_exit.sh                 # In-container .exit poller used by build gates
+│   ├── poll_docker.sh               # Host-side Step 3 make docker readiness poller
+│   └── imx-fs-scripts/              # Step 8-i i.MX rootfs assembly scripts
+├── skills/                          # Reserved; not loaded in this release
+│   └── debian-boot-provisioning/    # Legacy generic provisioning (disabled)
+└── output/                          # Minimal task state (build_process_note.md per task-id)
+```
+
+---
+
+## Scope
+
+| Dimension | Current scope |
+|---|---|
+| Boards | 17 boards across i.MX and Layerscape families (see the board key list in `AGENTS.md` Constants) |
+| Build path | Agent-driven full flexbuild source build inside Docker |
+| Release | Declared by `RELEASE` in `AGENTS.md` Constants |
+| Build capability | IMX scenario mapping + the two build-reference files |
+| Post-boot procedure | Active playbooks when present (none currently); generic user-space provisioning is not supported in this release |
+
+Build coverage comes from the IMX scenario mapping and build references. Post-boot coverage comes only from active playbooks; none are active in this release. Generic user-space provisioning is out of scope. Requirements not covered by an active playbook are reported as **not covered by the current knowledge base** — no improvisation.
+
+---
+
+## How It Works
+
+### Board data
+
+Each `boards/<board>.yaml` is the single source for hardware facts and the build mapping fields `config_soc`, `ref_doc_family`, `build_profile`, and `flex_board_name`. Step 1 reads only the selected board YAML once and records `board`, `config_soc`, and `ref_doc_family` in the task note; `build_profile` and `flex_board_name` are derived from `board`.
+
+### Build-reference files (drive the build)
+
+The files under `playbooks/build_reference/` and the IMX scenario mapping are the **single source of truth** for customizing the build:
+
+| File | Role |
+|---|---|
+| `ls_uboot_kernel_change.md` | Layerscape kernel extra-config filenames (and their order/dependencies); U-Boot changes (DPDK/upstream kernel); MAC address is manual guidance; Secure Boot automation is not supported yet |
+| `user_space_package_required.md` | Which apt packages to install into the rootfs (via chroot `apt-get install` at Step 8) per capability × board family |
+| `references/imx_debian_scenario_selection.md` | IMX rootfs scenario arrays, executed by `deploy_target_rfs.sh` at Step 8-i for package-classified IMX boards |
+
+Family-specific Step 8-i rootfs assembly commands for scenario-trimmed IMX, fallback IMX, and Layerscape are in the Step 8-i section of `steps/08b-rootfs-packages.md`.
+
+Kernel or U-Boot changes are applied only when explicitly listed in `ls_uboot_kernel_change.md` or a `Kernel dependencies` block in `user_space_package_required.md`. If neither file mentions a change, the active kernel is assumed to support it.
+
+Where required, `playbooks/build_reference/uboot_patches/` provides ready-to-apply U-Boot patches (DPDK env defaults for Layerscape boards; upstream kernel `fdtfile` overrides for ls1043ardb/ls1046ardb).
+
+Generic (non-NXP-specific) user-space provisioning — IP, hostname, timezone, service enablement, config files — is **not supported in this release**. Step 2 sets `provisioning: no` and does not load `skills/debian-boot-provisioning`; requests outside active playbooks are reported as **not covered by the current knowledge base**.
+
+### Build flow (Agent-driven)
+
+```
+Host environment check (Ubuntu 22.04/24.04 + Docker)
+  → Requirements analysis
+  → Capability check + coverage resolution
+      · build coverage: IMX scenario + build-reference files
+      · post-boot coverage: active playbooks only (none currently)
+  → Use the enclosing flexbuild checkout (the workflow is in agent/)
+  → make docker  (Agent starts the container)
+  → make config CONFIG=change_config  (CONFIG_SOC_<BOARD>=y)
+  → [optional] make dl-uboot / dl-linux + edit kernel extra-config / U-Boot config
+  → make rfs
+  → make linux linux-headers linux-modules_deb
+  → make flash.bin (i.MX) / make bsp (LS) → make boot → make apps → make packapps
+  → rootfs assembly:
+      · scenario-trimmed i.MX (imx8mp/imx95): make rfs-base → deploy_target_rfs.sh
+      · fallback i.MX (imx8mm/imx8qm/imx91/imx93) + Layerscape: make board-rfs → make merge-apps
+  → [chroot] apt-get install <packages from user_space_package_required.md>
+  → make packrfs
+  → Flash SD card (Critical: customer confirms)
+  → Supported boot-time guidance
+  → Report results in the conversation
+```
+
+### Interaction and completion policy
+
+- Default is to continue automatically. Step 1 asks only for missing or invalid input; Step 2 confirms the complete build plan after resolving uncovered, IMPOSSIBLE, or ambiguous items. Step 8-g waits for a customer-assisted manual retry only if `make apps` fails. Step 9a requires SD-card safety confirmations; Step 9c offers assisted post-boot configuration only when an active playbook applies (none currently).
+- Every background build is gated on its `.exit` file via `scripts/poll_exit.sh`. Launching a command is not completion; the next step starts only on `POLL_EXIT=0`. A missing `.exit` means the build is still running.
+- Step 3 is the host-side exception: `make docker` has no `.exit` (flexbuild masks its exit code and keeps the process attached to the interactive container), so `scripts/poll_docker.sh` gates on `DOCKER_READY=` instead.
+- Requirements analysis is restricted to the note, one board YAML, the board key list, and the customer message. Capability lookup is confined to the named build-reference files.
+
+### Playbooks (post-boot procedures only)
+
+Active playbooks under `playbooks/<domain>/` cover NXP-specific post-boot configuration steps (driver loading, service config, protocol setup); none are active in this release, and generic user-space provisioning is not supported. Playbooks do **not** define build capability and do **not** install packages — package installation is handled via chroot `apt-get install` at Step 8 of the build. Playbooks may only *check* that a package is present as a prerequisite. The multimedia and networking playbooks were removed pending completion; build capability in those areas is still governed by the build references and IMX scenario mapping.
+
+---
+
+## Contributing
+
+### Domain contributor perspective (contributing a playbook)
+
+> No active domain playbooks are present right now. This section applies when adding them back.
+
+1. Claim a capability and create a new `.md` file under `playbooks/<domain>/`.
+2. Fill in the frontmatter and fixed sections per `playbooks/_schema.md`.
+3. In `## Build Phase Notes`, reference the relevant rows in `ls_uboot_kernel_change.md` and `user_space_package_required.md` — do not duplicate their content.
+4. Verify the frontmatter and required sections manually against `playbooks/_schema.md`, then submit a PR.
+
+### Board maintainer perspective (filling a board yaml)
+
+1. Open `boards/<board>.yaml` (all 17 boards are already populated; edit to update or correct facts).
+2. Fill in `board`, `name`, `soc`, `arch`, `config_soc`, `ref_doc_family`, `build_profile`, `flex_board_name`, `features`, `network_interfaces`, etc. following the pattern in `boards/imx8mpfrdm.yaml`.
+3. The `board` value must exactly match one of the supported board keys in `AGENTS.md` Constants.
+
+---
+
+## Design Principles (summary)
+
+1. **Single source of truth**: `ls_uboot_kernel_change.md`, `user_space_package_required.md`, and the IMX scenario mapping own all build-phase change decisions; active playbooks own NXP-specific post-boot procedure decisions when present.
+2. **Capability support is layered**: build coverage comes from the IMX scenario mapping and build references; post-boot coverage comes only from active playbooks. Generic user-space provisioning is out of scope in this release. The Agent must not improvise.
+3. **Kernel changes are explicit**: modify kernel or U-Boot only when the build references explicitly list the change; otherwise assume the active kernel already supports it.
+4. **Generic Linux/Debian knowledge stays out of the playbooks**; generic user-space provisioning is not supported in this release.
+5. **Package installation belongs in the build** — via chroot `apt-get install` at Step 8; playbooks do not install packages.
+6. **Workflow is the entry point** — the Agent starts from `AGENTS.md`, then follows only the current file under `steps/`.
+7. **Minimal task state** — `build_process_note.md` carries only values reused by later steps; no progress log and no customer report files.
+8. **Dangerous operations require explicit confirmation** — flashing is Critical; future provisioning features must follow the same rule.
+
+---
+
+## Dependencies
+
+- Ubuntu 22.04 or 24.04 (host OS)
+- A flexbuild checkout that includes the `agent/` workflow directory
+- Docker (for the flexbuild container)
+- An Agent CLI (OpenCode, Claude Code, Codex, Copilot etc.)
+- Python 3.8+ (for `scripts/imx-fs-scripts/`)

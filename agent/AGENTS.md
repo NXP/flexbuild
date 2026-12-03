@@ -54,8 +54,8 @@ Flow: `00 → 01 → 02 → 03 → 06 → (07 if needed) → 08a → 08b → 08c
 
 **Default = continue.** A step boundary alone is not a confirmation point. Only these customer replies are allowed:
 
-1. Step 1: provide missing required information or correct invalid input, including a supported board key; no requirements confirmation.
-2. Step 2: explicitly confirm the complete proposed build plan before its selections are written to the note or Step 3 begins. Resolve any `uncovered` / `IMPOSSIBLE` item or genuinely ambiguous scenario before requesting this confirmation.
+1. Step 1: no plan-confirmation stop. Continue automatically; only ask if required input is missing or invalid (for example, unsupported board key).
+2. Step 2: must stop before Step 3 and wait for explicit customer confirmation of the complete proposed build plan. Resolve any `uncovered` / `IMPOSSIBLE` item or genuinely ambiguous scenario before requesting this confirmation.
 3. Step 9a: confirm SD card inserted, select the device, confirm partition, confirm image write.
 4. Step 9c: accept or decline assisted post-boot configuration (Case B only, when an active playbook applies; currently none).
 5. Step 8-g: after `make apps` fails, wait for the customer to report that the manual `make apps` rerun has finished; then verify `/tmp/make_apps.exit`.

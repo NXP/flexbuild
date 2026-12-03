@@ -2,7 +2,7 @@
 
 > Current step file. Read only this file until it is complete.
 
-**Customer interaction: resolve any uncovered / IMPOSSIBLE item or genuinely ambiguous scenario, then require explicit confirmation of the complete build plan before Step 3.**
+**Customer interaction: this step includes required customer interactions.**
 
 ## Reads
 
@@ -12,6 +12,7 @@ Read only:
       - `references/imx_debian_scenario_selection.md` (once);
     - for `LS` boards only:
       - `playbooks/build_reference/ls_uboot_kernel_change.md` (once).
+      - `playbooks/build_reference/uboot_patches/` (list filenames only, and only when requirements include DPDK or upstream kernel).
     - for both `i.MX` and `LS` boards: `playbooks/build_reference/user_space_package_required.md`(Supplementary information for specific features and applications);
 
     These board-specific references are mutually exclusive:
@@ -35,16 +36,15 @@ Keep all selections and any kernel patch payload in context as a proposed plan u
      - If no section applies, record `none` for both.
    - For `i.MX`: record `none` for both; do not read the file.
 4. **Provisioning.** Set `provisioning: no` and do not load `debian-boot-provisioning` in this release. Generic user-space configuration is out of scope; report it as not covered. Do not read playbooks.
-5. **Resolve coverage exceptions.** Ask if a requirement is uncovered, an IMPOSSIBLE item needs a decision, or scenario selection is genuinely ambiguous.
-6. **Show the complete build plan and ask the user to approve it.** Explain what will be installed or changed, emphasizing `extra_packages`, `kernel_extra_configs`, and `uboot_changes`. Include:
+5. **Show the complete build plan and stop for customer confirmation.** Explain what will be installed or changed, Include:
    - `scenarios`(for `i.MX` boards only): the final scenario names and their brief purpose.
    - `kernel_extra_configs`(for `LS` boards only): the exact selected config filenames in application order and their purpose.
    - `kconfig_patch`: whether a supplementary config file will be generated and which requirements its kernel dependencies support; do not print all `CONFIG_*` lines by default.
-   - `uboot_changes` (only for `LS` boards requiring DPDK or an upstream kernel): explain the relevant U-Boot change and that any required patches will be selected and applied during later customization. Do not require patch filenames at this stage. Omit this item otherwise.
+   - `uboot_changes` (only for `LS` boards requiring DPDK or an upstream kernel): explain that the relevant U-Boot change patches DTS and related U-Boot environment-variable settings, list the matching patch filename(s) from `playbooks/build_reference/uboot_patches/`, and show them to the customer in this step. Omit this item otherwise.
    - `extra_packages`: the exact additional package names and the requirements they support.
 
-   For the items shown, explicitly state when no extra packages or changes are needed. Ask for explicit confirmation of the complete plan and wait; do not enter Step 3. If the customer revises the requirements, recompute the affected selections and present the revised complete plan for confirmation.
-7. **Persist the confirmed plan and continue.** Only after explicit confirmation, write the note once with `scenarios`, `extra_packages`, `kernel_extra_configs`, `uboot_changes`, `kconfig_patch`, and `provisioning`. If `kconfig_patch: yes`, write the confirmed `CONFIG_*` lines to `output/<task-id>/kconfig_patch.config`; otherwise, do not create the file. Then immediately read `steps/03-prepare.md` in the same turn without another confirmation.
+   If a requirement is uncovered, an IMPOSSIBLE item needs a decision, or scenario selection is genuinely ambiguous, stop and ask the customer within this step before proceeding. For the items shown, explicitly state when no extra packages or changes are needed. Ask for explicit confirmation of the complete plan and wait; do not enter Step 3. If the customer revises the requirements, recompute the affected selections and present the revised complete plan for confirmation.
+6. **Persist the confirmed plan and continue.** Only after explicit confirmation, write the note once with `scenarios`, `extra_packages`, `kernel_extra_configs`, `uboot_changes`, `kconfig_patch`, and `provisioning`. If `kconfig_patch: yes`, write the confirmed `CONFIG_*` lines to `output/<task-id>/kconfig_patch.config`; otherwise, do not create the file. Then immediately read `steps/03-prepare.md` in the same turn without another confirmation.
 
 Do not record requirements, progress, or per-step results in the note.
 

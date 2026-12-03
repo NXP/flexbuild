@@ -2,7 +2,7 @@
 
 > Current step file. Read only this file until it is complete.
 
-**Customer interaction: only for missing or invalid required information**
+**Customer interaction: none — continue automatically.**
 
 ## Reads
 

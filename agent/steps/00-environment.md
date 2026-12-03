@@ -4,6 +4,16 @@
 
 **Customer interaction: none — continue automatically.**
 
+## Permission Notice
+
+Before any checks, show this notice once per session:
+
+This workflow uses shell commands, Docker, downloads, and build-file writes.
+
+If the Agent lacks permissions required to execute the workflow without repeated approval prompts, advise the user to adjust the Agent's shell and task execution permissions before continuing. After displaying the notice, pause the workflow so the user has an opportunity to review or adjust Agent permissions.
+
+Do not ask confirmation questions. Wait until the user explicitly resumes the workflow.
+
 ## Actions
 
 1. Run the environment checks (Low, read-only):

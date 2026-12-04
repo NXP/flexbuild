@@ -3,11 +3,11 @@
 > Current step file. Do not read ahead until complete; pause for the source-cleanup interaction in 7a when required.
 > Read the note once for `uboot_changes`.
 
-**Customer interaction: when 7a finds an existing source directory, request backup, deletion, or manual handling; otherwise continue automatically.**
+**Customer interaction: when 7a finds an existing source directory, offer a menu to delete, back up, or back up manually.**
 
 **When to run this step**: only when Step 2 recorded a non-`none` `uboot_changes` value. Kernel extra-config is handled in Step 6 via `change_config` and does not require this step.
 
-> **Note**: This step covers U-Boot env patch injection (7a) and U-Boot defconfig modification (7c). Support for RCW, standalone kernel config patches, and other source-level changes will be added in future playbook updates.
+> **Note**: Currently, this playbook supports only U-Boot patch application. Support for RCW updates, kernel configuration patches, and other source-level modifications will be added in future playbook releases.
 
 ## 7a. U-Boot env patch injection (DPDK / upstream kernel)
 
@@ -34,87 +34,137 @@ Pre-built patch files are stored in `<PROJECT_ROOT>/playbooks/build_reference/ub
 cp <PROJECT_ROOT>/playbooks/build_reference/<PATCH_FILE> <FLEXBUILD_ROOT>/patch/uboot/
 ```
 
-### Existing U-Boot source gate
+## Step 7a - Existing U-Boot Source Directory
 
-Run this gate only if this run copied a `*-agent.patch` in 7a.
-Source directory: `<FLEXBUILD_ROOT>/components_<RELEASE>/bsp/uboot`.
+### Inspect
 
-Existing sources may contain `.patchdone`, causing flexbuild to skip new patches.
-Never remove only `.patchdone` or manually apply the patch. Flexbuild extracts
-sources only when the source directory is absent, not when it exists but is empty.
-
-**Inspect** (includes hidden entries; nonzero exit means stop and report the error):
+Run now and whenever Inspect is referenced below. `ABSENT` means the directory does not exist; `EXISTS` alone means it is empty; entries after `EXISTS` mean it is non-empty (including hidden entries). On nonzero exit, stop and report the error.
 
 ```bash
 docker exec <CONTAINER_ID> bash -c 'src=<FLEXBUILD_ROOT>/components_<RELEASE>/bsp/uboot; if [ -L $src ]; then exit 1; elif [ ! -e $src ]; then echo ABSENT; else test -d $src && echo EXISTS && ls -A -- $src; fi'
 ```
 
-If output is `ABSENT`, continue to 7b. Otherwise (including an empty directory),
-explain that fresh sources are needed to ensure the new agent patch is applied.
-Obtain `<TIME>` with this command:
+### Trigger
 
-```bash
-docker exec <CONTAINER_ID> date +%Y%m%d-%H%M%S
+If the U-Boot source directory exists:
+
+```text
+<FLEXBUILD_ROOT>/components_<RELEASE>/bsp/uboot
 ```
 
-Show the exact source path, backup destination, and fully substituted backup/delete
-commands below, then offer these choices in the customer's language. Never assume
-whether the customer modified the sources or select a default.
+stop the workflow and present the customer menu below.
 
-| Reply | Choice | Action |
-|---|---|---|
-| `1 confirmed` | Back up (sources modified, or unsure) | Agent renames the source directory to sibling `uboot-<TIME>-backup`, preserving all contents. Report the backup path; sources can be restored from it. |
-| `2 confirmed` | Delete (sources never modified) | Agent permanently deletes only the source directory. No backup or rollback; local changes would be lost. |
-| `3` | Handle manually | Customer backs up/clears or moves the source directory, including hidden entries, then replies. Agent waits and rechecks. |
+If it does not exist, proceed directly to 7c.
 
-STOP and wait for the choice. Options 1/2 require explicit action-specific
-`confirmed` before execution; if omitted, request confirmation and keep waiting.
-Declining or cancelling stops the step without touching sources.
+---
 
-**Option 1 only** (never overwrite an existing backup):
+### Customer Menu
 
-```bash
-docker exec <CONTAINER_ID> bash -c 'cd <FLEXBUILD_ROOT>/components_<RELEASE>/bsp && test -d uboot && test ! -L uboot && test ! -e uboot-<TIME>-backup && test ! -L uboot-<TIME>-backup && mv -T --no-clobber -- uboot uboot-<TIME>-backup'
-```
+Use the customer's language. Replace <PATH> with the U-Boot source directory path and show only the following text:
 
-**Option 2 only** (irreversible; no wildcards or broader cleanup):
+> The U-Boot source directory already exists:
+> `<PATH>`
+> The selected U-Boot patch can only be applied to freshly extracted sources.
+
+Choices:
+
+- Delete directly(if unmodified)
+- Back up to `uboot-backup`
+- Back up manually
+
+Do not show any other explanation.
+
+### Agent Only
+
+- Use a single-select menu.
+- Do not preselect an option.
+- The selected option authorizes the action.
+- Cancellation stops this step.
+
+---
+
+### Agent Actions
+
+#### Delete directly
+
+Run:
 
 ```bash
 docker exec <CONTAINER_ID> bash -c 'cd <FLEXBUILD_ROOT>/components_<RELEASE>/bsp && test -d uboot && test ! -L uboot && rm -rf --one-file-system -- uboot'
 ```
 
-```text
-After option 1/2 succeeds, or after the option 3 customer replies:
-    Run the inspection command again; never assume cleanup is complete.
-    IF output is ABSENT:
-        PASS.
-    IF option 3 and output is only EXISTS (empty directory):
-        Run rmdir below, then inspect again; PASS only if output is ABSENT.
-    OTHERWISE:
-        Keep the build blocked and offer the three choices again.
-        Never repeat backup/deletion without a new confirmed choice.
+#### Back up to `uboot-backup`
 
-After PASS, continue to 7b. Run make uboot later at its existing build step.
+Run:
+
+```bash
+docker exec <CONTAINER_ID> bash -c 'cd <FLEXBUILD_ROOT>/components_<RELEASE>/bsp && test -d uboot && test ! -L uboot && rm -rf --one-file-system -- uboot-backup && mv -T -- uboot uboot-backup'
 ```
 
-**Option 3 only**, after verifying the directory is empty (not non-empty):
+#### Back up manually
+
+Do not perform any filesystem changes, Wait for the customer to report completion.
+
+---
+
+### Recheck
+
+After:
+
+- a successful deletion,
+- a successful backup,
+- or the customer's manual-cleanup completion reply,
+
+run Inspect again.
+
+For manual handling only:
+
+If Inspect returns:
+
+```text
+EXISTS
+```
+
+meaning the directory exists but is empty, remove it:
 
 ```bash
 docker exec <CONTAINER_ID> rmdir <FLEXBUILD_ROOT>/components_<RELEASE>/bsp/uboot
 ```
 
-Any command failure stops the step; report the error without broadening the
-operation. Never back up or delete sources without the corresponding confirmation.
+Then run Inspect again.
 
-## 7b. Download sources
+---
+
+### Completion Criteria
+
+Proceed to Step 7c only when Inspect returns:
+
+```text
+ABSENT
+```
+---
+
+### Failure Handling
+
+If Inspect still finds remaining entries:
+
+- Keep the build blocked.
+- Present the customer menu again.
+- Do not repeat backup or deletion without a new menu selection.
+
+If any command fails:
+
+- Stop this step immediately.
+- Report the error.
+- Do not broaden the operation.
+
+## 7c. Download U-Boot sources
 
 ```bash
 docker exec <CONTAINER_ID> bash -c "cd <FLEXBUILD_ROOT> && make dl-uboot"   # output includes: [INFO] u-boot source:<uboot-src-dir>
 ```
 
-Capture the source directory path from the `[INFO] ... source:<dir>` output line; it is needed in step 7c. If that line is absent, stop and ask the customer.
-
-## 7c. U-Boot config (IMX defaults to Secure Boot; Layerscape not supported yet — skip)
+## 7d. U-Boot config (IMX defaults to Secure Boot; Layerscape not supported yet — skip)
 
 - IMX: U-Boot config defaults to Secure Boot; no change required.
 - Layerscape: Secure Boot automation is not supported yet. Skip this section for now, but keep the procedure for future support.

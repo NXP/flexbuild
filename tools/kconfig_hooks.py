@@ -31,17 +31,19 @@ def check_and_fix_config():
         except ValueError:
             print("Warning: JOBS is not a valid integer, skipping auto-set.")
 
-    # Logic 2: Check LINUX_EXTRA_CONFIG file existence
-    # If file is missing, clear the value
+    # Logic 2: Check each LINUX_EXTRA_CONFIG file before continuing
     linux_sym = kconf.syms.get("LINUX_EXTRA_CONFIG")
     if linux_sym and linux_sym.str_value.strip():
-        file_name = linux_sym.str_value.strip()
-        path = os.path.join(project_root, "configs", "linux", file_name)
-        if not os.path.exists(path):
-            print(f"[!] File not found: {path}. Clearing LINUX_EXTRA_CONFIG.")
-            linux_sym.set_value("")
-            needs_rewrite = True
-        else:
+        paths = [
+            os.path.join(project_root, "configs", "linux", name)
+            for name in linux_sym.str_value.split()
+        ]
+        missing = [path for path in paths if not os.path.isfile(path)]
+        if missing:
+            for path in missing:
+                print(f"[!] File not found: {path}", file=sys.stderr)
+            sys.exit(1)
+        for path in paths:
             print(f"[*] Linux extra config verified: {path}")
 
     # Logic 3: Check CUSTOM_SDK_CONFIG file existence

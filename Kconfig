@@ -193,6 +193,7 @@ config LINUX_EXTRA_CONFIG
 	help
 	  Specify custom Linux kernel configuration file(s) to append to the default.
 	  The configuration file(s) must be located in configs/linux/ directory.
+	  Separate multiple filenames with whitespace; filenames must not contain whitespace.
 	  For LayerScape platform, default is: defconfig lsdk.config
 	  For i.MX platform, default is: imx_v8_defconfig
 

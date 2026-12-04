@@ -9,6 +9,7 @@
 # Point KMODULE_DIR at that pkgroot; 'make linux' runs modules_install here.
 $(eval $(call pkg_dirs,kmod,linux))
 KMODULE_DIR := $(kmod_PKGROOT)
+LINUX_EXTRA_CONFIGS := $(strip $(subst ",,$(CONFIG_LINUX_EXTRA_CONFIG)))
 
 
 dl-kernel dl-linux:
@@ -16,13 +17,13 @@ dl-kernel dl-linux:
 	$(call patch_apply,linux,linux)
 	$(call fbprint_b,"linux with $(KERNEL_BRANCH)")
 	mkdir -p $(KOUTDIR)/tmp
-	for cfg in $(CONFIG_LINUX_EXTRA_CONFIG); do \
+	for cfg in $(LINUX_EXTRA_CONFIGS); do \
 		if [ -f "$(FBDIR)/configs/linux/$$cfg" ]; then \
 			cp -f "$(FBDIR)/configs/linux/$$cfg" $(KERNEL_PATH)/arch/arm64/configs/; \
 		fi; \
 	done
-	$(call fbprint_n,"Total Config List = $(KERNEL_CFG) $(CONFIG_LINUX_EXTRA_CONFIG)")
-	$(MAKE) $(KERNEL_CFG) $(CONFIG_LINUX_EXTRA_CONFIG) -C $(KERNEL_PATH) O=$(KOUTDIR) 1>/dev/null 2>&1
+	$(call fbprint_n,"Total Config List = $(KERNEL_CFG) $(LINUX_EXTRA_CONFIGS)")
+	$(MAKE) $(KERNEL_CFG) $(LINUX_EXTRA_CONFIGS) -C $(KERNEL_PATH) O=$(KOUTDIR) 1>/dev/null 2>&1
 	$(call FB_OUT,kernel source: $(PKGDIR)/linux/linux)
 
 

@@ -150,7 +150,7 @@ repo:
 
   dpdk:
     url: https://github.com/nxp-qoriq/dpdk.git
-    ver: lf-6.18.20-2.0.0
+    ver: cdc714a
 
   vpp:
     url: https://github.com/nxp-qoriq/vpp.git
@@ -165,6 +165,7 @@ repo:
 
   mtcp_dpdk:
     url: https://github.com/nxpmicro/mtcp.git
+    ver: lf-6.18.37-2.1.0
 
   aiopsl:
     url: https://github.com/nxp-qoriq/aiopsl.git
